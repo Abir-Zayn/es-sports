@@ -2,7 +2,7 @@ import type { enMatchFriendly } from '../en/match-friendly';
 
 export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
   'friendly.title': 'ফ্রেন্ডলি ম্যাচ সেটআপ',
-  'friendly.step': 'ধাপ 1 / 2 · দল ও ফরম্যাট, এরপর টস',
+  'friendly.step': 'ধাপ 1 / 2',
   'friendly.closeA11y': 'ফ্রেন্ডলি ম্যাচ সেটআপ বন্ধ করুন',
   'friendly.sectionFormat': 'ফরম্যাট',
   'friendly.sectionScorer': 'স্কোরার',
@@ -22,8 +22,7 @@ export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
 
   'friendly.hero.overs': 'ওভার',
   'friendly.hero.aSide': 'প্রতি দলে',
-  'friendly.hero.perBowler': 'বোলার প্রতি',
-  'friendly.hero.a11y': '{{teamA}} বনাম {{teamB}}। {{overs}} ওভার, প্রতি দলে {{players}} জন, বোলার প্রতি সর্বোচ্চ {{quota}} ওভার।',
+  'friendly.hero.a11y': '{{teamA}} বনাম {{teamB}}। {{overs}} ওভার, প্রতি দলে {{players}} জন।',
   'friendly.hero.vs': 'বনাম',
   'friendly.hero.inSquad': 'স্কোয়াডে {{count}} জন',
   'friendly.hero.editNameA11y': '{{label}}-এর নাম বদলান',
@@ -37,11 +36,11 @@ export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
   'friendly.actions.searchTeamsDetail': 'এই দিকটি আপনার কোনো দল হিসেবে খেলুন',
   'friendly.actions.unlink': '{{team}} আনলিঙ্ক করুন',
   'friendly.actions.unlinkDetail': 'স্কোয়াড থাকবে, দল হিসেবে খেলা বন্ধ হবে',
-  'friendly.actions.findPlayer': 'খেলোয়াড় খুঁজুন',
+  'friendly.actions.findPlayer': 'খেলোয়াড় যোগ করুন',
   'friendly.actions.findPlayerDetail': 'অ্যাপ ব্যবহারকারী কাউকে যোগ করুন',
-  'friendly.actions.quickAdd': 'অতিথি যোগ করুন',
+  'friendly.actions.quickAdd': 'খেলোয়াড় আমন্ত্রণ করুন',
   'friendly.actions.quickAddDetail': 'শুধু নাম, অ্যাকাউন্ট লাগবে না',
-  'friendly.actions.addMe': 'আমাকে যোগ করুন',
+  'friendly.actions.addMe': 'আমাকে অন্তর্ভুক্ত করুন',
   'friendly.actions.addMeDetail': 'নিজে এই দিকে খেলুন',
   'friendly.actions.squadFull': 'স্কোয়াড পূর্ণ',
 

@@ -19,7 +19,7 @@ jest.mock('../server/team-image-sweep', () => ({ sweepOrphanTeamImagesDaily: jes
 jest.mock('../server/team-images', () => ({
   uploadTeamImage: jest.fn().mockResolvedValue('https://example.com/team.png'),
 }));
-jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]) }));
+jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]), suggestPlayers: jest.fn().mockResolvedValue([]) }));
 jest.mock('../components/saved-friendlies', () => ({ SavedFriendlies: () => null }));
 jest.mock('@/lib/share', () => ({ shareText: jest.fn().mockResolvedValue(undefined), appLink: (path: string) => `essports://${path}` }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));

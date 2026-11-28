@@ -8,7 +8,7 @@ import { AddGuestSheet } from '@/features/tournament/squad';
 import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-import { searchPlayers } from '../server/search-players';
+import { searchPlayers, suggestPlayers } from '../server/search-players';
 import { roleLabel } from '../utils/match-details';
 import type { FriendlyMatchSetup, FriendlySide } from '../types';
 
@@ -27,16 +27,19 @@ type Props = {
 };
 
 /**
- * The sheets of friendly setup: find an app user, quick add a guest, or choose the scorer. People already in
- * either squad are left out of search, since one person plays for one side.
+ * The sheets of friendly setup: find an app user, quick add a guest, or choose the scorer. The find sheet opens with
+ * suggested players, so names show without searching. People already on this side are left out, and players taken by
+ * the other side show as booked, since one person plays for one side.
  */
 export function FriendlySheets({ sheet, error, meId, setup, onClose, onAddMember, onAddGuest, onPickScorer }: Props) {
   const { t, locale } = useTranslation();
   const [role, setRole] = useState<PlayerRole>('Batter');
-  const everyone = [...setup.teamA.players, ...setup.teamB.players];
-  const taken = everyone.flatMap((p) => (p.userId ? [p.userId] : []));
   const side = sheet && sheet.kind !== 'scorer' ? sheet.side : 'teamA';
-  const sideName = setup[side].name.trim() || (side === 'teamA' ? t('friendly.teamA') : t('friendly.teamB'));
+  const other = side === 'teamA' ? 'teamB' : 'teamA';
+  const nameOf = (s: FriendlySide) => setup[s].name.trim() || (s === 'teamA' ? t('friendly.teamA') : t('friendly.teamB'));
+  const sideName = nameOf(side);
+  const own = setup[side].players.flatMap((p) => (p.userId ? [p.userId] : []));
+  const booked = Object.fromEntries(setup[other].players.flatMap((p) => (p.userId ? [[p.userId, nameOf(other)]] : [])));
   const roleOptions = playerRoles.map((id) => ({
     id,
     label: id === 'All-rounder' ? t('friendly.sheets.allRound') : roleLabel(id, locale),
@@ -44,7 +47,7 @@ export function FriendlySheets({ sheet, error, meId, setup, onClose, onAddMember
   return <>
     <UserSearchSheet visible={sheet?.kind === 'find'} title={t('friendly.sheets.addToTitle', { team: sideName })}
       hint={t('friendly.sheets.findHint')}
-      search={searchPlayers} excludeIds={taken} inviting={false} error={error} actionLabel={t('friendly.sheets.addLabel')} onClose={onClose}
+      search={searchPlayers} suggest={suggestPlayers} excludeIds={own} bookedBy={booked} inviting={false} error={error} actionLabel={t('friendly.sheets.addLabel')} onClose={onClose}
       onInvite={(user) => onAddMember(side, user, role)}>
       <SegmentedControl options={roleOptions} selected={role} onSelect={setRole} accessibilityLabel={t('friendly.sheets.playingRoleA11y')} />
     </UserSearchSheet>

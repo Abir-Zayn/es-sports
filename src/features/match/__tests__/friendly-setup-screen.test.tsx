@@ -18,7 +18,7 @@ jest.mock('@/features/scoring/data/friendly-create', () => ({
   FriendlySetupExpiredError: class FriendlySetupExpiredError extends Error {},
 }));
 jest.mock('../server/team-image-sweep', () => ({ sweepOrphanTeamImagesDaily: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]) }));
+jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]), suggestPlayers: jest.fn().mockResolvedValue([]) }));
 jest.mock('../components/saved-friendlies', () => ({ SavedFriendlies: () => null }));
 jest.mock('../server/team-images', () => ({
   uploadTeamImage: jest.fn().mockResolvedValue('https://example.com/team.png'),
@@ -75,20 +75,20 @@ describe('friendly match setup', () => {
     await fillForm();
     expect(screen.getAllByText('4 in squad')).toHaveLength(2);
     expect(screen.queryByText('Organiser Me')).toBeNull();
-    await sideAction('Team A', 'View squad');
+    await sideAction('Team A', 'View Squad');
     expect(screen.getByText('Karnaphuli Kings squad')).toBeTruthy();
     expect(screen.getByText('Organiser Me')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Close karnaphuli kings squad' }));
     expect(screen.queryByText('Organiser Me')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'More options for Team B' }));
-    expect(screen.queryByRole('button', { name: /^Add me\./ })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: /^View squad\./ }));
+    expect(screen.queryByRole('button', { name: /^Include me\./ })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /^View Squad\./ }));
     expect(screen.queryByText('Playing')).toBeNull();
     expect(screen.queryByRole('switch', { name: 'Liton Roy playing' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Close chattogram strikers squad' }));
     await quickAdd('Team B', 'Reserve Player');
     expect(screen.getByText('5 in squad')).toBeTruthy();
-    await sideAction('Team B', 'View squad');
+    await sideAction('Team B', 'View Squad');
     expect(screen.getByText('Select the players in the lineup.')).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Reserve Player playing', checked: false })).toBeTruthy();
     await fireEvent.press(screen.getByRole('switch', { name: 'Reserve Player playing' }));
@@ -104,10 +104,10 @@ describe('friendly match setup', () => {
     const avatarUrl = 'https://example.com/rafi.jpg';
     jest.mocked(searchPlayers).mockResolvedValueOnce([{ id: 'user-rafi', name: 'Rafi Hasan', area: 'Agrabad', avatarUrl }]);
     await show();
-    await sideAction('Team A', 'Find a player');
+    await sideAction('Team A', 'Add Players');
     await fireEvent.changeText(screen.getByLabelText('Search players by name'), 'Rafi');
     await fireEvent.press(await screen.findByRole('button', { name: 'Add Rafi Hasan' }));
-    await sideAction('Team A', 'View squad');
+    await sideAction('Team A', 'View Squad');
     expect(screen.getByText('Rafi Hasan')).toBeTruthy();
     expect(screen.getByTestId(`image-${avatarUrl}`, { includeHiddenElements: true })).toBeTruthy();
   });
@@ -117,7 +117,7 @@ describe('friendly match setup', () => {
     jest.mocked(searchPlayers).mockResolvedValueOnce([{ id: scorerId, name: 'Rafi Hasan', area: null, avatarUrl: null }]);
     await show();
     await fillForm();
-    await sideAction('Team B', 'Find a player');
+    await sideAction('Team B', 'Add Players');
     await fireEvent.changeText(screen.getByLabelText('Search players by name'), 'Rafi');
     await fireEvent.press(await screen.findByRole('button', { name: 'Add Rafi Hasan' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Scorer: You. Change scorer' }));
