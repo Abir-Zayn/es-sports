@@ -135,6 +135,8 @@ export function FriendlySetupScreen() {
 
   return <View style={[s.screen, { paddingTop: insets.top }]}>
     <View style={s.header}>
+      {/* Same width as the close button, so the titles stay centred on the screen. */}
+      <View style={s.spacer} />
       <View style={s.titles}>
         <Text accessibilityRole="header" style={s.title}>{t('friendly.title')}</Text>
         <Text muted style={s.step}>{t('friendly.step')}</Text>
@@ -183,9 +185,10 @@ export function FriendlySetupScreen() {
 const styles = (c: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.background },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingTop: spacing.md, paddingBottom: spacing.lg },
+  spacer: { width: sizes.iconButton },
   titles: { flex: 1, gap: dp(2) },
-  title: typography.displayMd,
-  step: typography.bodySm,
+  title: { ...typography.headlineLg, textAlign: 'center' },
+  step: { ...typography.bodySm, textAlign: 'center' },
   progress: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: sizes.gutter },
   bar: { flex: 1, height: dp(6), borderRadius: radius.pill, backgroundColor: c.border },
   barOn: { backgroundColor: c.primary },

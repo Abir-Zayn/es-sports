@@ -2,7 +2,7 @@ import type { enMatchFriendly } from '../en/match-friendly';
 
 export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
   'friendly.title': 'ফ্রেন্ডলি ম্যাচ সেটআপ',
-  'friendly.step': 'ধাপ 1 / 2 · দল ও ফরম্যাট, এরপর টস',
+  'friendly.step': 'ধাপ 1 / 2',
   'friendly.closeA11y': 'ফ্রেন্ডলি ম্যাচ সেটআপ বন্ধ করুন',
   'friendly.sectionFormat': 'ফরম্যাট',
   'friendly.sectionScorer': 'স্কোরার',

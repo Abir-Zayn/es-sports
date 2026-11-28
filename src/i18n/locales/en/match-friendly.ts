@@ -1,6 +1,6 @@
 export const enMatchFriendly = {
   'friendly.title': 'Friendly Match Setup',
-  'friendly.step': 'Step 1 of 2 · Teams & format, then the toss',
+  'friendly.step': 'Step 1 of 2',
   'friendly.closeA11y': 'Close friendly match setup',
   'friendly.sectionFormat': 'Format',
   'friendly.sectionScorer': 'Scorer',
