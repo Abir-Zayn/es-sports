@@ -32,9 +32,8 @@ export function SquadFormatFields({ draft, errors, onChange }: Props) {
       <SelectionField label="Side format" icon={Shirt} value={draft.sideFormat} options={sideFormatPresets} onChange={chooseFormat} />
       <CardDivider />
       {draft.sideFormat === 'custom' ? <>
-        <Stepper label="Players a side" value={draft.playersPerSide} min={SQUAD_LIMITS.sideMin} max={SQUAD_LIMITS.sideMax} onChange={(v) => onChange('playersPerSide', v)} />
-        <Stepper label="Smallest squad" value={draft.minSquad} min={SQUAD_LIMITS.sideMin} max={SQUAD_LIMITS.squadMax} onChange={(v) => onChange('minSquad', v)} />
-        <Stepper label="Largest squad" value={draft.maxSquad} min={SQUAD_LIMITS.sideMin} max={SQUAD_LIMITS.squadMax} onChange={(v) => onChange('maxSquad', v)} />
+        <Stepper label="Players a side" value={draft.playersPerSide} min={SQUAD_LIMITS.sideMin} max={SQUAD_LIMITS.sideMax} onChange={(v) => { onChange('playersPerSide', v); if (draft.minSquad < v) onChange('minSquad', v); }} />
+        <Stepper label="Squad + Bench" value={draft.maxSquad} min={draft.playersPerSide} max={SQUAD_LIMITS.squadMax} onChange={(v) => onChange('maxSquad', v)} />
       </> : <Text variant="caption" muted style={styles.summary}>{describeRules(draft)}</Text>}
       {errors.maxSquad ? <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">{errors.maxSquad}</Text> : null}
     </SettingsCard>
