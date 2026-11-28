@@ -7,7 +7,6 @@ import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-import { oversPerBowler } from '../utils/friendly-rules';
 import type { FriendlySide, FriendlyTeamSquad } from '../types';
 import { TeamImagePicker } from './team-image-picker';
 
@@ -27,17 +26,15 @@ type Props = {
 };
 
 /**
- * The screen's one hero: both sides stacked with VS between them, then the format as three big numbers. Each side's
+ * The screen's one hero: both sides stacked with VS between them, then the format as two big numbers. Each side's
  * crest picks its image, tapping its name renames it in place, and the more button opens its actions.
  */
 export function FriendlyMatchupHero({ teamA, teamB, nameA, nameB, overs, playersPerSide, onImage, onRename, onMore, errors = {} }: Props) {
   const s = useThemedStyles(styles);
   const { t } = useTranslation();
-  const quota = oversPerBowler(overs);
   const stats = [
     { key: 'overs', value: overs, label: t('friendly.hero.overs') },
     { key: 'side', value: playersPerSide, label: t('friendly.hero.aSide') },
-    { key: 'quota', value: quota, label: t('friendly.hero.perBowler') },
   ];
   return <View style={s.card}>
     <View style={s.faceoff}>
@@ -51,7 +48,7 @@ export function FriendlyMatchupHero({ teamA, teamB, nameA, nameB, overs, players
       <Side squad={teamB} name={nameB} label={t('friendly.teamB')} onImage={(uri, mime) => onImage('teamB', uri, mime)}
         onRename={(name) => onRename('teamB', name)} onMore={() => onMore('teamB')} error={errors.teamB} />
     </View>
-    <View style={s.stats} accessible accessibilityLabel={t('friendly.hero.a11y', { teamA: nameA, teamB: nameB, overs, players: playersPerSide, quota })}>
+    <View style={s.stats} accessible accessibilityLabel={t('friendly.hero.a11y', { teamA: nameA, teamB: nameB, overs, players: playersPerSide })}>
       {stats.map((stat) => <View key={stat.key} style={s.stat}>
         <Text style={s.statValue}>{stat.value}</Text>
         <Text muted style={s.statLabel}>{stat.label}</Text>
