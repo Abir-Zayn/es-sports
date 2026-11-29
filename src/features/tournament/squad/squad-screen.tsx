@@ -124,7 +124,7 @@ function SquadBody({ roster, team, meId }: { roster: Roster; team: RosterTeam; m
       <UserSearchSheet
         visible={sheet?.kind === 'member'}
         title="Find players"
-        hint="Players already on esSports. Their matches count on their career straight away."
+        hint="Players already on ES Sports. Their matches count on their career straight away."
         actionLabel="Add"
         excludeIds={team.players.flatMap((p) => (p.userId ? [p.userId] : []))}
         bookedBy={Object.fromEntries(

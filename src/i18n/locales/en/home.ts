@@ -48,7 +48,7 @@ export const enHome = {
   'home.drawer.shareApp': 'Share the app',
   'home.drawer.blogs': 'Cricket blogs',
   'home.drawer.chooseLanguage': 'Choose language',
-  'home.drawer.shareMessage': 'I score and follow local cricket on esSports. Join me!',
+  'home.drawer.shareMessage': 'I score and follow local cricket on ES Sports. Join me!',
 
   'home.repo.yetToBat': 'Yet to bat',
   'home.repo.needRun': '{{team}} need {{runs}} run from {{balls}} balls',

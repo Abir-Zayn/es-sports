@@ -38,7 +38,7 @@ export const bnCommon: Record<keyof typeof enCommon, string> = {
   'routes.blogs': 'ক্রিকেট ব্লগ',
 
   'language.title': 'ভাষা নির্বাচন করুন',
-  'language.subtitle': 'esSports-এ কোন ভাষায় অ্যাপ ব্যবহার করতে চান তা বেছে নিন।',
+  'language.subtitle': 'ES Sports-এ কোন ভাষায় অ্যাপ ব্যবহার করতে চান তা বেছে নিন।',
   'language.enDescription': 'ইংরেজিতে অ্যাপ ব্যবহার করুন',
   'language.bnDescription': 'দৈনন্দিন ক্রিকেট বাংলায় অ্যাপ ব্যবহার করুন',
   'language.switcherLabel': 'অ্যাপের ভাষা',

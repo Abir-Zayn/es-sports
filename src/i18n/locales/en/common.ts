@@ -36,7 +36,7 @@ export const enCommon = {
   'routes.blogs': 'Cricket blogs',
 
   'language.title': 'Choose language',
-  'language.subtitle': 'Select the language you want to use across esSports.',
+  'language.subtitle': 'Select the language you want to use across ES Sports.',
   'language.enDescription': 'App interface in English',
   'language.bnDescription': 'Bengali — everyday cricket Bangla',
   'language.switcherLabel': 'App language',

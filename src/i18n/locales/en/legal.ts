@@ -2,15 +2,15 @@ export const enLegal = {
   'legal.termsTitle': 'Terms and Conditions',
   'legal.privacyTitle': 'Privacy Policy',
 
-  'legal.terms.s1.title': 'Using esSports',
+  'legal.terms.s1.title': 'Using ES Sports',
   'legal.terms.s1.body':
-    'esSports helps you organise cricket tournaments, follow live matches and take part in player auctions. By creating an account you agree to these terms.',
+    'ES Sports helps you organise cricket tournaments, follow live matches and take part in player auctions. By creating an account you agree to these terms.',
   'legal.terms.s2.title': 'Your account',
   'legal.terms.s2.body':
     'Give accurate details and keep your password private. You are responsible for what happens under your account.',
   'legal.terms.s3.title': 'Tournaments and auctions',
   'legal.terms.s3.body':
-    'Organisers are responsible for the rules, fees and results of the tournaments and auctions they run. esSports provides the tools, not the competition.',
+    'Organisers are responsible for the rules, fees and results of the tournaments and auctions they run. ES Sports provides the tools, not the competition.',
   'legal.terms.s4.title': 'Live streams and content',
   'legal.terms.s4.body':
     'Only post or stream content you have the right to share. We may remove content that breaks these terms.',
@@ -23,7 +23,7 @@ export const enLegal = {
 
   'legal.privacy.s1.title': 'What we collect',
   'legal.privacy.s1.body':
-    'Your email address, name, area and district, phone number, National ID number, blood group, profile photo, and the playing stats and match activity you add to esSports. Phone, National ID and blood group are optional.',
+    'Your email address, name, area and district, phone number, National ID number, blood group, profile photo, and the playing stats and match activity you add to ES Sports. Phone, National ID and blood group are optional.',
   'legal.privacy.s2.title': 'How we use it',
   'legal.privacy.s2.body':
     'To run your account, place you in teams and tournaments, and keep live scores and statistics up to date. We do not use your data for advertising.',
@@ -38,7 +38,7 @@ export const enLegal = {
     'We keep your data while your account is active. When you delete your account your personal details are removed; match records may remain so past scores and tournaments stay intact.',
   'legal.privacy.s6.title': 'Children',
   'legal.privacy.s6.body':
-    'esSports is not aimed at children. If you believe a child has created an account, contact us and we will delete it.',
+    'ES Sports is not aimed at children. If you believe a child has created an account, contact us and we will delete it.',
   'legal.privacy.s7.title': 'Contact',
   'legal.privacy.s7.body': 'Questions about your data? Reach the team through the support channel listed in the app.',
   'legal.privacy.s8.title': 'Changes',

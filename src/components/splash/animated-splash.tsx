@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,24 +10,23 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { palettes, spacing, sp, typography } from '@/theme';
+import { palettes } from '@/theme';
 
 // The splash is always the light Coral Daylight brand screen, whatever the device theme.
 const colors = palettes.light;
 
 // The native splash is only the page background (a blank image in app.json), so the mark fades in here.
-const MARK_SIZE = 288;
+const MARK_HEIGHT = 220;
+// The mark image is 418×620.
+const MARK_WIDTH = Math.round((MARK_HEIGHT * 418) / 620);
 const BAR_WIDTH = 120;
 const MIN_VISIBLE_MS = 1900;
-const WORDMARK_AT_MS = 850;
 const FADE_OUT_MS = 240;
 const easeOut = Easing.out(Easing.cubic);
 const fill = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;
 
-// Dark-ink variants of the mark, for the light background.
-const letters = require('../../../assets/images/splash/letters-ink.png');
-const trail = require('../../../assets/images/splash/trail-ink.png');
-const ball = require('../../../assets/images/splash/ball.png');
+// Dark-ink mark, for the light background.
+const mark = require('../../../assets/images/splash/mark-ink.png');
 
 type Props = {
   /** True once everything the first screen needs (later the restored session) is loaded. */
@@ -43,31 +42,20 @@ export function AnimatedSplash({ ready, onDone, onShown }: Props) {
   const reduceMotion = useReducedMotion();
   const startedAt = useRef(0);
 
-  const lettersIn = useSharedValue(reduceMotion ? 1 : 0);
-  const delivery = useSharedValue(reduceMotion ? 1 : 0);
-  const ballIn = useSharedValue(reduceMotion ? 1 : 0);
-  const wordmark = useSharedValue(0);
+  const markIn = useSharedValue(reduceMotion ? 1 : 0);
   const progress = useSharedValue(0);
   const screen = useSharedValue(1);
 
   useEffect(() => {
     startedAt.current = Date.now();
-    if (!reduceMotion) {
-      lettersIn.value = withTiming(1, { duration: 350, easing: easeOut });
-      delivery.value = withDelay(350, withTiming(1, { duration: 420, easing: easeOut }));
-      ballIn.value = withDelay(500, withTiming(1, { duration: 420, easing: easeOut }));
-    }
+    if (!reduceMotion) markIn.value = withTiming(1, { duration: 500, easing: easeOut });
     progress.value = withTiming(0.8, { duration: 1700, easing: Easing.linear });
-  }, [reduceMotion, lettersIn, delivery, ballIn, progress]);
+  }, [reduceMotion, markIn, progress]);
 
   useEffect(() => {
     if (!ready) return;
     const elapsed = Date.now() - startedAt.current;
     const wait = (target: number) => Math.max(0, target - elapsed);
-
-    const reveal = setTimeout(() => {
-      wordmark.value = reduceMotion ? 1 : withTiming(1, { duration: 450, easing: easeOut });
-    }, wait(WORDMARK_AT_MS));
 
     const finish = setTimeout(() => {
       progress.value = withTiming(1, { duration: 160, easing: Easing.linear });
@@ -77,24 +65,14 @@ export function AnimatedSplash({ ready, onDone, onShown }: Props) {
     const done = setTimeout(onDone, wait(MIN_VISIBLE_MS) + 160 + (reduceMotion ? 0 : FADE_OUT_MS));
 
     return () => {
-      clearTimeout(reveal);
       clearTimeout(finish);
       clearTimeout(done);
     };
-  }, [ready, reduceMotion, onDone, wordmark, progress, screen]);
+  }, [ready, reduceMotion, onDone, progress, screen]);
 
-  const lettersStyle = useAnimatedStyle(() => ({ opacity: lettersIn.value }));
-  const trailStyle = useAnimatedStyle(() => ({
-    opacity: delivery.value,
-    transform: [{ translateX: (1 - delivery.value) * -40 }],
-  }));
-  const ballStyle = useAnimatedStyle(() => ({
-    opacity: ballIn.value,
-    transform: [{ translateX: (1 - ballIn.value) * -40 }],
-  }));
-  const wordmarkStyle = useAnimatedStyle(() => ({
-    opacity: wordmark.value,
-    transform: [{ translateY: (1 - wordmark.value) * 8 }],
+  const markStyle = useAnimatedStyle(() => ({
+    opacity: markIn.value,
+    transform: [{ scale: 0.92 + markIn.value * 0.08 }],
   }));
   const barStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: (progress.value - 1) * BAR_WIDTH }],
@@ -102,29 +80,13 @@ export function AnimatedSplash({ ready, onDone, onShown }: Props) {
   const screenStyle = useAnimatedStyle(() => ({ opacity: screen.value }));
 
   const centerX = width / 2;
-  const markTop = height / 2 - MARK_SIZE / 2;
 
   return (
     <Animated.View style={[styles.root, screenStyle]} onLayout={onShown}>
       <Pitch width={width} height={height} />
 
-      <View style={[styles.mark, { top: markTop, left: centerX - MARK_SIZE / 2 }]}>
-        <Animated.View style={[styles.layer, lettersStyle]}>
-          <Image source={letters} style={styles.layer} contentFit="contain" />
-        </Animated.View>
-        <Animated.View style={[styles.layer, trailStyle]}>
-          <Image source={trail} style={styles.layer} contentFit="contain" />
-        </Animated.View>
-        <Animated.View style={[styles.layer, ballStyle]}>
-          <Image source={ball} style={styles.layer} contentFit="contain" />
-        </Animated.View>
-      </View>
-
-      <Animated.View style={[styles.words, { top: markTop + MARK_SIZE - 40 }, wordmarkStyle]}>
-        <Text style={styles.wordmark} accessibilityRole="header">
-          Es<Text style={styles.wordmarkSignal}>Sports</Text>
-        </Text>
-        <Text style={styles.tagline}>Live for the game.</Text>
+      <Animated.View style={[styles.mark, { top: height / 2 - MARK_HEIGHT / 2, left: centerX - MARK_WIDTH / 2 }, markStyle]}>
+        <Image source={mark} style={styles.layer} contentFit="contain" accessibilityLabel="ES Sports" />
       </Animated.View>
 
       <View style={[styles.track, { left: centerX - BAR_WIDTH / 2, top: height - 150 }]}>
@@ -151,12 +113,8 @@ function Pitch({ width, height }: { width: number; height: number }) {
 
 const styles = StyleSheet.create({
   root: { ...fill, backgroundColor: colors.background, zIndex: 100 },
-  mark: { position: 'absolute', width: MARK_SIZE, height: MARK_SIZE },
+  mark: { position: 'absolute', width: MARK_WIDTH, height: MARK_HEIGHT },
   layer: { ...fill },
-  words: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: spacing.xs },
-  wordmark: { fontSize: sp(44), lineHeight: sp(50), fontWeight: '500', fontStyle: 'italic', letterSpacing: sp(44) * -0.02, color: colors.text },
-  wordmarkSignal: { color: colors.primary },
-  tagline: { ...typography.bodyMd, color: colors.textMuted },
   track: { position: 'absolute', width: BAR_WIDTH, height: 4, borderRadius: 999, overflow: 'hidden', backgroundColor: colors.border },
   fill: { flex: 1, backgroundColor: colors.primary },
   line: { position: 'absolute', backgroundColor: colors.primary, opacity: 0.1 },
