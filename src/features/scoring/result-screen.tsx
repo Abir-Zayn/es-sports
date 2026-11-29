@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, InitialsAvatar, Text } from '@/components/ui';
-import { MatchResultSummaryCard, type ResultHighlight } from '@/features/match/components/match-result-summary-card';
+import { MatchResultSummaryCard } from '@/features/match/components/match-result-summary-card';
 import { UnderlineTabs, type UnderlineTabItem } from '@/features/match/components/match-tabs';
 import { careerOf, useLedger } from '@/features/profile/career-ledger';
 import { addPerformances, emptyCareer } from '@/lib/career-stats';
@@ -12,21 +12,19 @@ import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedSty
 
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
 import { sideOf } from './data/sides';
-import { matchPerformances, rollupCareerStats, topPerformers, type MatchPlayerLine } from './engine/career-stats-rollup';
+import { matchPerformances, rollupCareerStats, type MatchPlayerLine } from './engine/career-stats-rollup';
 import { oversLabel } from './engine/score-delivery';
 import { useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 import { BattingTables } from './result/batting-tables';
 import { inningsSides } from './result/innings-sides';
+import { topPlayersOf } from './result/top-players';
 import { teamOf, wagonBattersOf } from './result/shot-map-data';
 import { ShotMapCard } from '@/features/match/components/shot-map/shot-map-card';
 import { computeResult, formatMatchResult } from './data/match-result';
 import { useTranslation } from '@/i18n';
 
 type SummaryTab = 'all' | 'standings' | 'wagon' | 'careers';
-
-const batting = (p: MatchPlayerLine) => `${p.runs}${p.isNotOut ? '*' : ''} (${p.ballsFaced})`;
-const bowling = (p: MatchPlayerLine) => `${p.wicketsTaken}/${p.runsConceded} (${oversLabel(p.ballsBowled)})`;
 
 /** The post-match summary screen: DAZN-style hero scoreboard, underline tabs, innings table, shot map, and career updates. */
 export function MatchResultScreen() {
@@ -57,12 +55,6 @@ export function MatchResultScreen() {
     { id: 'careers', label: t('scoring.result.tabCareers') },
   ];
   const innings = inningsSides(score);
-  const top = topPerformers(lines);
-  const highlights: ResultHighlight[] = [
-    ...(top.mvp ? [{ title: t('scoring.result.mvp'), tag: 'MVP' as const, name: top.mvp.playerName, figure: top.mvp.ballsBowled > 0 && top.mvp.wicketsTaken > 0 ? bowling(top.mvp) : batting(top.mvp) }] : []),
-    ...(top.batter ? [{ title: t('scoring.result.bestBatter'), tag: 'BAT' as const, name: top.batter.playerName, figure: batting(top.batter) }] : []),
-    ...(top.bowler ? [{ title: t('scoring.result.bestBowler'), tag: 'BOWL' as const, name: top.bowler.playerName, figure: bowling(top.bowler) }] : []),
-  ];
   // Careers count matches scored on this device; this match is left out of "before" so it is added once.
   const before = (line: MatchPlayerLine) => (line.profileId
     ? addPerformances(emptyCareer, careerOf(ledger.filter((m) => m.matchId !== savedId), line.profileId).performances)
@@ -83,7 +75,7 @@ export function MatchResultScreen() {
         <View style={s.topSpacer} />
       </View>
       <View style={s.bleedTabs}>
-        <MatchResultSummaryCard headline={formatMatchResult(score, locale) ?? result.result_summary} highlights={highlights}
+        <MatchResultSummaryCard headline={formatMatchResult(score, locale) ?? result.result_summary} topPlayers={topPlayersOf(score, locale)}
           teams={innings.map((i) => ({
             team: score.teams[i.code], score: `${i.runs}/${i.wickets}`, overs: oversLabel(i.balls), won: result.winner_side === sideOf[i.code],
           }))} />

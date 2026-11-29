@@ -6,8 +6,6 @@ export const enScoringHandover = {
   'scoring.result.tabWagon': 'Shot map',
   'scoring.result.tabCareers': 'Careers',
   'scoring.result.mvp': 'PLAYER OF THE MATCH',
-  'scoring.result.bestBatter': 'BEST BATTER',
-  'scoring.result.bestBowler': 'BEST BOWLER',
   'scoring.result.inningsBreakdown': 'Innings breakdown',
   'scoring.result.careerUpdated': 'Career updated',
   'scoring.result.careerPlayerA11y': '{{name}}: highest {{highest}}, {{matches}} matches, {{wickets}} wickets, average {{avg}}',

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { useEffect, type ReactNode } from 'react';
 
@@ -12,6 +13,7 @@ import type { ScorerAction } from '../session-reducer';
 import type { MatchSetup } from '../types';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/features/profile/profile-photos', () => ({ fetchProfilePhotos: jest.fn().mockResolvedValue({}) }));
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn().mockResolvedValue(null),
   setItemAsync: jest.fn().mockResolvedValue(undefined),
@@ -69,7 +71,9 @@ function playMatch(dispatch: (action: ScorerAction) => void) {
 }
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ThemeProvider><ScorerProvider matchId={REF}>{children}</ScorerProvider></ThemeProvider>
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <ThemeProvider><ScorerProvider matchId={REF}>{children}</ScorerProvider></ThemeProvider>
+  </QueryClientProvider>
 );
 
 describe('scoring a friendly to the end', () => {
@@ -103,8 +107,8 @@ describe('scoring a friendly to the end', () => {
     await render(<Played />, { wrapper });
     expect(await screen.findByText('Match summary')).toBeTruthy();
     expect(screen.getAllByText('Kings won by 10 runs').length).toBeGreaterThan(0);
-    expect(screen.getByLabelText('BEST BATTER: King 1, 10* (6)')).toBeTruthy();
-    expect(screen.getByLabelText('BEST BOWLER: King 4, 3/0 (0.3)')).toBeTruthy();
+    expect(screen.getByLabelText('PLAYER OF THE MATCH: King 4, 3/0 (0.3), Kings')).toBeTruthy();
+    expect(screen.queryByLabelText(/^BEST (BATTER|BOWLER)/)).toBeNull();
     expect(screen.getByLabelText('Off side: 4 runs from 1 shots, 40 percent')).toBeTruthy();
     expect(screen.getByLabelText('Straight / V: 6 runs from 1 shots, 60 percent')).toBeTruthy();
     expect(screen.getByLabelText('King 1: highest 10*, 1 matches, 0 wickets, average -')).toBeTruthy();
