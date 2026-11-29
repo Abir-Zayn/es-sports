@@ -134,7 +134,7 @@ export const enScoringHandover = {
   'handover.section.leaveBtn': 'Leave scoring',
   'handover.section.pickTitle': 'Hand over scoring',
   'handover.section.pickAction': 'Hand over',
-  'handover.section.pickHint': 'Choose a player with an esSports account. Guests cannot score. They must accept within 15 minutes.',
+  'handover.section.pickHint': 'Choose a player with an ES Sports account. Guests cannot score. They must accept within 15 minutes.',
   'handover.banner.asksToScore': '{{name}} asks you to score',
   'handover.banner.viewRequest': 'View request',
   'handover.moved.title': 'Scoring moved to {{name}}.',

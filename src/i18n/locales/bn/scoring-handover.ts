@@ -136,7 +136,7 @@ export const bnScoringHandover: Record<keyof typeof enScoringHandover, string> =
   'handover.section.leaveBtn': 'স্কোরিং ছাড়ুন',
   'handover.section.pickTitle': 'স্কোরিং হস্তান্তর করুন',
   'handover.section.pickAction': 'হস্তান্তর করুন',
-  'handover.section.pickHint': 'esSports অ্যাকাউন্ট আছে এমন একজন খেলোয়াড় বাছুন। গেস্ট স্কোর করতে পারেন না। তাঁকে 15 মিনিটের মধ্যে গ্রহণ করতে হবে।',
+  'handover.section.pickHint': 'ES Sports অ্যাকাউন্ট আছে এমন একজন খেলোয়াড় বাছুন। গেস্ট স্কোর করতে পারেন না। তাঁকে 15 মিনিটের মধ্যে গ্রহণ করতে হবে।',
   'handover.banner.asksToScore': '{{name}} আপনাকে স্কোর করতে বলেছেন',
   'handover.banner.viewRequest': 'অনুরোধ দেখুন',
   'handover.moved.title': 'স্কোরিং {{name}}-এর কাছে গেছে।',

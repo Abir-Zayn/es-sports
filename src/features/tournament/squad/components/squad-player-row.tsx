@@ -24,7 +24,7 @@ function badgeOf(player: TournamentPlayer): { label: string; tone: 'primary' | '
 /** One squad player: their role, whether they are a guest still to claim the profile, and the owner's actions. */
 export function SquadPlayerRow({ player, canManage, busy, onShare, onRemove }: Props) {
   const guest = !player.userId;
-  const detail = guest ? `${player.role} · not on esSports yet` : player.role;
+  const detail = guest ? `${player.role} · not on ES Sports yet` : player.role;
   return (
     <View>
       <PersonRow user={{ id: player.id, name: player.name, area: null, avatarUrl: null }} detail={detail} badge={badgeOf(player)} />

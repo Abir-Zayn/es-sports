@@ -63,7 +63,7 @@ describe('home side nav', () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     const { onNavigate } = await show();
     await fireEvent.press(screen.getByRole('button', { name: 'Share the app' }));
-    expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('esSports') });
+    expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('ES Sports') });
     expect(onNavigate).not.toHaveBeenCalled();
     share.mockRestore();
   });

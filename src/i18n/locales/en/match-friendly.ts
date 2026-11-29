@@ -16,7 +16,7 @@ export const enMatchFriendly = {
   'friendly.fallbackError': 'Something went wrong. Try again.',
   'friendly.saveExpiredError': 'This setup was paused too long to save. Tap start again.',
   'friendly.saveFailedError': 'Could not save this match or its images. Check your connection and image size, then try again.',
-  'friendly.shareScorerInvite': '{{name}} made you the scorer for {{teamA}} vs {{teamB}} on esSports: {{link}}',
+  'friendly.shareScorerInvite': '{{name}} made you the scorer for {{teamA}} vs {{teamB}} on ES Sports: {{link}}',
 
   'friendly.hero.overs': 'Overs',
   'friendly.hero.aSide': 'A side',
@@ -66,7 +66,7 @@ export const enMatchFriendly = {
 
   'friendly.sheets.allRound': 'All-round',
   'friendly.sheets.addToTitle': 'Add to {{team}}',
-  'friendly.sheets.findHint': 'Find a player on esSports. Their runs and wickets from this match go on their profile.',
+  'friendly.sheets.findHint': 'Find a player on ES Sports. Their runs and wickets from this match go on their profile.',
   'friendly.sheets.addLabel': 'Add',
   'friendly.sheets.playingRoleA11y': 'Playing role',
   'friendly.sheets.guestNote': 'Adds a guest to {{team}}. Their figures stay with this match.',

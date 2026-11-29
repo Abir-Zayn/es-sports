@@ -23,7 +23,7 @@ export function AuthLayout({ title, subtitle, children, scrollable = false }: Pr
         <LanguagePill />
       </View>
       <View style={styles.logo}>
-        <BrandMark size={dp(100)} />
+        <BrandMark size={dp(72)} />
       </View>
       <View style={styles.heading}>
         <Text variant="title" accessibilityRole="header">

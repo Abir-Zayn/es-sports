@@ -18,7 +18,7 @@ export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
   'friendly.fallbackError': 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
   'friendly.saveExpiredError': 'সেটআপটি অনেকক্ষণ ধরে বিরতিতে থাকায় সংরক্ষণ করা যায়নি। আবার শুরুতে ট্যাপ করুন।',
   'friendly.saveFailedError': 'এই ম্যাচ বা এর ছবি সংরক্ষণ করা যায়নি। সংযোগ ও ছবির আকার দেখে আবার চেষ্টা করুন।',
-  'friendly.shareScorerInvite': 'esSports-এ {{teamA}} বনাম {{teamB}} ম্যাচের জন্য {{name}} আপনাকে স্কোরার করেছেন: {{link}}',
+  'friendly.shareScorerInvite': 'ES Sports-এ {{teamA}} বনাম {{teamB}} ম্যাচের জন্য {{name}} আপনাকে স্কোরার করেছেন: {{link}}',
 
   'friendly.hero.overs': 'ওভার',
   'friendly.hero.aSide': 'প্রতি দলে',
@@ -68,7 +68,7 @@ export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
 
   'friendly.sheets.allRound': 'অল-রাউন্ড',
   'friendly.sheets.addToTitle': '{{team}}-এ যোগ করুন',
-  'friendly.sheets.findHint': 'esSports-এ খেলোয়াড় খুঁজুন। এই ম্যাচের রান ও উইকেট তাঁর প্রোফাইলে যুক্ত হবে।',
+  'friendly.sheets.findHint': 'ES Sports-এ খেলোয়াড় খুঁজুন। এই ম্যাচের রান ও উইকেট তাঁর প্রোফাইলে যুক্ত হবে।',
   'friendly.sheets.addLabel': 'যোগ করুন',
   'friendly.sheets.playingRoleA11y': 'খেলার ধরন',
   'friendly.sheets.guestNote': '{{team}}-এ গেস্ট হিসেবে যোগ হবে। তাঁর পরিসংখ্যান শুধু এই ম্যাচে থাকবে।',

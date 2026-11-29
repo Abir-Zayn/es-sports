@@ -73,7 +73,7 @@ function SquadPicker({ squad, tournamentId, teamId }: { squad: ServerSquad; tour
       setDraft(null);
     },
   });
-  // The organiser adds anyone on esSports straight to the team and squad; no invite is sent.
+  // The organiser adds anyone on ES Sports straight to the team and squad; no invite is sent.
   const add = useMutation({
     mutationFn: (profileIds: string[]) => addServerSquadPlayers(tournamentId, teamId, profileIds),
     onSuccess: async (_, profileIds) => {

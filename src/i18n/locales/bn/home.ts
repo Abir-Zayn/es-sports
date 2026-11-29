@@ -50,7 +50,7 @@ export const bnHome: Record<keyof typeof enHome, string> = {
   'home.drawer.shareApp': 'অ্যাপ শেয়ার করুন',
   'home.drawer.blogs': 'ক্রিকেট ব্লগ',
   'home.drawer.chooseLanguage': 'ভাষা নির্বাচন করুন',
-  'home.drawer.shareMessage': 'আমি esSports-এ স্থানীয় ক্রিকেটের স্কোর ও ম্যাচ অনুসরণ করি। আপনিও যোগ দিন!',
+  'home.drawer.shareMessage': 'আমি ES Sports-এ স্থানীয় ক্রিকেটের স্কোর ও ম্যাচ অনুসরণ করি। আপনিও যোগ দিন!',
 
   'home.repo.yetToBat': 'ব্যাট করেনি',
   'home.repo.needRun': '{{team}}-এর জয়ের জন্য {{balls}} বলে {{runs}} রান দরকার',
