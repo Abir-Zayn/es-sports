@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "esSports",
+    "name": "ES Sports",
     "slug": "esSports",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,7 +19,7 @@
     "android": {
       "package": "com.essports.app",
       "adaptiveIcon": {
-        "backgroundColor": "#F2F5F4",
+        "backgroundColor": "#EDEDEF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
