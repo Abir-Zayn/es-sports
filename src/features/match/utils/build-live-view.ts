@@ -1,6 +1,7 @@
 import { formatMatchResult } from '@/features/scoring/data/match-result';
 import { setupFromRows } from '@/features/scoring/data/match-rows';
 import { replayEvents } from '@/features/scoring/data/replay';
+import { topPlayersOf } from '@/features/scoring/result/top-players';
 import type { BallEventRow, MatchRow, PlayerRow } from '@/features/scoring/data/types';
 import { battingFirst, otherTeam, teamCodes } from '@/features/scoring/setup-defaults';
 import { newSession } from '@/features/scoring/session-reducer';
@@ -106,7 +107,7 @@ export function buildLiveView(
     return {
       source: 'stored', header, summary: toss ?? translate(locale, 'match.yetToStart'), currentRunRate: '0.00', requiredRunRate: null,
       sides: [side(setup, 'KK', null, false, locale), side(setup, 'CS', null, false, locale)],
-      crease: null, recentOvers: [], wagonBatters: [], stream: null, ...cards,
+      crease: null, recentOvers: [], wagonBatters: [], stream: null, topPlayers: [], ...cards,
     };
   }
   const first = score.previousInnings;
@@ -133,6 +134,7 @@ export function buildLiveView(
     recentOvers: oversOf(rows, score.innings, nameOf, score.complete || status === 'completed', locale),
     wagonBatters: wagonBattersOf(score, setup),
     stream: null,
+    topPlayers: status === 'completed' ? topPlayersOf(score, locale) : [],
     ...cards,
   };
 }
@@ -145,7 +147,7 @@ export function stagedLiveView(setup: MatchSetup, locale: Locale = getLocale()):
     source: 'staged', header: headerOf(setup, 'scheduled', toss, locale),
     sides: [side(setup, 'KK', null, false, locale), side(setup, otherTeam('KK'), null, false, locale)],
     summary: translate(locale, 'match.batFirstSummary', { team: nickname(batting), overs: setup.oversLimit }),
-    currentRunRate: '0.00', requiredRunRate: null, crease: null, recentOvers: [], wagonBatters: [], stream: null,
+    currentRunRate: '0.00', requiredRunRate: null, crease: null, recentOvers: [], wagonBatters: [], stream: null, topPlayers: [],
     innings: [], overs: [], info: stagedInfoOf(setup, locale),
   };
 }

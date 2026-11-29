@@ -1,3 +1,4 @@
+import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { getLocale, translate, type Locale } from '@/i18n';
 
 import type { BowlerLine, Innings, LiveBatter, LiveSide, MatchInfoData, OverSummary, OversData, WagonBatter } from '../types';
@@ -35,6 +36,8 @@ export type LiveMatchViewData = {
   /** Overs of every innings started, for the Overs tab. */
   overs: OversData[];
   info: MatchInfoData;
+  /** The player of the match once the match is over; empty before. */
+  topPlayers: TopPlayer[];
   stream: { label: string; source: string } | null;
 };
 

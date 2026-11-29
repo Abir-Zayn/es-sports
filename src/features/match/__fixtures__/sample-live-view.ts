@@ -19,6 +19,7 @@ export function sampleLiveView(): LiveMatchViewData {
     innings,
     overs: [oversData],
     info: matchInfo,
+    topPlayers: [],
     stream: { label: liveSnapshot.streamLabel, source: liveSnapshot.streamSource },
   };
 }

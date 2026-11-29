@@ -2,20 +2,19 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { InitialsAvatar, Text } from '@/components/ui';
+import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { useTranslation } from '@/i18n';
-import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 import type { TeamInfo } from '@/types/cricket';
 
+import { TopPlayersCard } from './top-players-card';
+
 export type ResultTeamLine = { team: TeamInfo; score: string; overs: string; won: boolean };
-export type ResultHighlight = { title: string; tag?: 'MVP' | 'BAT' | 'BOWL'; name: string; figure: string };
 
-type Props = { headline: string; teams: ResultTeamLine[]; highlights: ResultHighlight[] };
-
-const shortTag = (h: ResultHighlight) =>
-  h.tag ?? (h.title.includes('MVP') || h.title.includes('PLAYER') ? 'MVP' : h.title.includes('BAT') ? 'BAT' : 'BOWL');
+type Props = { headline: string; teams: ResultTeamLine[]; topPlayers: TopPlayer[] };
 
 /** The finished match at a glance in DAZN hero style: responsive rounded gradient header, central scoreboard, and highlight rows. */
-export function MatchResultSummaryCard({ headline, teams, highlights }: Props) {
+export function MatchResultSummaryCard({ headline, teams, topPlayers }: Props) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -90,26 +89,7 @@ export function MatchResultSummaryCard({ headline, teams, highlights }: Props) {
           <Text style={s.headline}>{headline}</Text>
         </View>
 
-        {highlights.length > 0 ? (
-          <View style={s.highlights}>
-            {highlights.map((h) => (
-              <View
-                key={h.title}
-                style={s.highlightRow}
-                accessible
-                accessibilityLabel={`${h.title}: ${h.name}, ${h.figure}`}
-              >
-                <Text style={s.playerName} numberOfLines={1}>
-                  {h.name}
-                </Text>
-                <Text muted style={s.roleText}>{shortTag(h)}</Text>
-                <View style={s.figurePill}>
-                  <Text style={s.figure}>{h.figure}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        ) : null}
+        <TopPlayersCard players={topPlayers} />
       </View>
     </View>
   );
@@ -140,10 +120,4 @@ const styles = (c: Palette) =>
     statusTag: typography.labelUppercase,
     summaryBlock: { alignItems: 'center' },
     headline: { ...typography.headlineMd, color: c.textMuted, textAlign: 'center' },
-    highlights: { gap: spacing.sm, paddingTop: dp(2) },
-    highlightRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-    playerName: { ...typography.bodySm, width: dp(132), textAlign: 'right', color: c.textMuted },
-    roleText: typography.labelSm,
-    figurePill: { minWidth: dp(64), paddingHorizontal: spacing.sm, paddingVertical: dp(3), borderRadius: radius.pill, backgroundColor: c.surfaceRaised, alignItems: 'center' },
-    figure: { ...typography.labelSm, color: c.text, fontVariant: ['tabular-nums'] },
   });

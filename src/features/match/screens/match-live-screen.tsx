@@ -18,6 +18,7 @@ import { MatchScreenFrame } from '../components/match-screen-frame';
 import { MatchTabs } from '../components/match-tabs';
 import { StreamLinkCard } from '../components/stream-link-card';
 import { ThisOverCard } from '../components/this-over-card';
+import { TopPlayersCard } from '../components/top-players-card';
 import type { LiveMatchViewData } from '../utils/live-view';
 import { useLiveMatchData } from '../server/use-live-match-data';
 import { useMatchRoutes } from '../utils/use-match-routes';
@@ -63,6 +64,12 @@ function LiveBody({ view, matchId }: { view: LiveMatchViewData; matchId: string 
     <View style={styles.body}>
       {view.source === 'stored' && view.header.status !== 'completed' && isUuid(matchId) ? <ResumeScoringAction matchId={matchId} /> : null}
       {view.header.toss && view.header.status !== 'scheduled' ? <Text muted style={styles.note}>{view.header.toss}</Text> : null}
+      {view.topPlayers.length > 0 ? (
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>{t('match.live.topPlayers')}</Text>
+          <TopPlayersCard players={view.topPlayers} />
+        </View>
+      ) : null}
       {view.stream ? (
         <StreamLinkCard label={view.stream.label} source={view.stream.source} onPress={() => comingSoon(t('match.liveStreamFeature'))} />
       ) : null}

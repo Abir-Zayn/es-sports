@@ -72,6 +72,7 @@ export const bnMatch: Record<keyof typeof enMatch, string> = {
   'match.toss.notYet': 'টস এখনো হয়নি।',
 
   'match.live.atCrease': 'ক্রিজে আছেন',
+  'match.live.topPlayers': 'সেরা খেলোয়াড়',
   'match.live.waitFirstBall': 'প্রথম বল হওয়ার পর এখানে ক্রিজ ও ওভার দেখা যাবে।',
   'match.live.seeAllOvers': 'সব ওভার দেখুন',
   'match.live.batterHeading': 'ব্যাটার',

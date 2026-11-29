@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
@@ -8,6 +9,7 @@ import { sampleLiveView } from '../__fixtures__/sample-live-view';
 import { MatchLiveScreen } from '../screens/match-live-screen';
 import { MatchWagonScreen } from '../screens/match-wagon-screen';
 
+jest.mock('@/features/profile/profile-photos', () => ({ fetchProfilePhotos: jest.fn().mockResolvedValue({}) }));
 jest.mock('react-native-reanimated', () => require('../__fixtures__/reanimated-stub'));
 
 jest.mock('expo-router', () => ({
@@ -36,7 +38,7 @@ function liveChase(): LiveMatchViewData {
 }
 
 async function show(ui: ReactNode) {
-  await render(<ThemeProvider>{ui}</ThemeProvider>);
+  await render(<QueryClientProvider client={new QueryClient()}><ThemeProvider>{ui}</ThemeProvider></QueryClientProvider>);
 }
 
 describe('live spectator screen', () => {
@@ -59,6 +61,15 @@ describe('live spectator screen', () => {
     expect(await screen.findByText('Halishahar Strikers won by 12 runs')).toBeTruthy();
     expect(screen.getByText('RESULT')).toBeTruthy();
     expect(screen.queryByText(/RRR/)).toBeNull();
+  });
+
+  it('shows the top players of a finished match with their photo, score, team and award', async () => {
+    const team = { name: 'Halishahar Strikers', short: 'HSS', tone: 'blue' as const };
+    showing({ ...liveChase(), header: { ...liveChase().header, status: 'completed' },
+      topPlayers: [{ title: 'PLAYER OF THE MATCH', name: 'Rafi Hasan', figure: '42 (20)', team, profileId: null }] });
+    await show(<MatchLiveScreen />);
+    expect(await screen.findByText('Top players')).toBeTruthy();
+    expect(screen.getByLabelText('PLAYER OF THE MATCH: Rafi Hasan, 42 (20), Halishahar Strikers')).toBeTruthy();
   });
 
 });

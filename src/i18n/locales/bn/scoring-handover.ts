@@ -8,8 +8,6 @@ export const bnScoringHandover: Record<keyof typeof enScoringHandover, string> =
   'scoring.result.tabWagon': 'শট ম্যাপ',
   'scoring.result.tabCareers': 'ক্যারিয়ার',
   'scoring.result.mvp': 'প্লেয়ার অব দ্য ম্যাচ',
-  'scoring.result.bestBatter': 'সেরা ব্যাটার',
-  'scoring.result.bestBowler': 'সেরা বোলার',
   'scoring.result.inningsBreakdown': 'ইনিংসের হিসাব',
   'scoring.result.careerUpdated': 'ক্যারিয়ার আপডেট',
   'scoring.result.careerPlayerA11y': '{{name}}: সর্বোচ্চ {{highest}}, {{matches}} ম্যাচ, {{wickets}} উইকেট, গড় {{avg}}',

@@ -45,6 +45,11 @@ describe('live view of the seeded completed match', () => {
     expect(quadrantSplit(shots).reduce((sum, z) => sum + z.percent, 0)).toBe(100);
     expect(view.wagonBatters.map((b) => b.name)).toContain('Tanvir Ahmed');
   });
+
+  it('names only the player of the match, with their team', () => {
+    expect(view.topPlayers.map((p) => p.title)).toEqual(['PLAYER OF THE MATCH']);
+    for (const p of view.topPlayers) expect(['Halishahar Strikers', 'Agrabad Tigers']).toContain(p.team.name);
+  });
 });
 
 describe('live view during the chase', () => {
@@ -54,6 +59,7 @@ describe('live view during the chase', () => {
 
   it('shows the chase, the run rates and who is batting', () => {
     expect(view.header.status).toBe('live');
+    expect(view.topPlayers).toEqual([]);
     expect(view.sides[1].batting).toBe(true);
     expect(view.sides[1].overs).toMatch(/ov · batting$/);
     expect(view.summary).toMatch(/^Tigers need \d+ runs in \d+ balls$/);

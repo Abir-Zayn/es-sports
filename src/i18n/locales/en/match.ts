@@ -70,6 +70,7 @@ export const enMatch = {
   'match.toss.notYet': 'The toss has not happened yet.',
 
   'match.live.atCrease': 'At the crease',
+  'match.live.topPlayers': 'Top players',
   'match.live.waitFirstBall': 'The crease and the over appear here once the first ball is bowled.',
   'match.live.seeAllOvers': 'See all overs',
   'match.live.batterHeading': 'BATTER',
