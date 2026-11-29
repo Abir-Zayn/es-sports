@@ -1,10 +1,24 @@
 import { formatSentLabel, isOpen } from '@/features/invitations';
 import type { Json } from '@/lib/database.types';
-import { supabase } from '@/lib/supabase';
+import { gql, nodesOf, parseJsonColumn } from '@/lib/graphql';
 
 import type { AppNotification, InviteMeta, InviteStatus, NotificationKind, NotificationRow, TeamSyncMeta } from './types';
 
 const LIST_LIMIT = 50;
+
+const NOTIFICATIONS = `query Notifications($limit: Int!) {
+  notificationsCollection(first: $limit, orderBy: [{ created_at: DescNullsLast }]) {
+    edges { node { id user_id kind title message data read_at created_at } }
+  }
+}`;
+const LINKED_INVITATIONS = `query LinkedInvitations($ids: [UUID!]) {
+  invitationsCollection(filter: { id: { in: $ids } }, first: 200) {
+    edges { node { id kind status expires_at tournament_id team_id } }
+  }
+}`;
+const MARK_READ = `mutation MarkNotificationsRead($ids: [UUID]) { mark_notifications_read(p_ids: $ids) }`;
+
+type Collection<T> = { edges: { node: T }[] };
 
 type LinkedInvitation = {
   id: string;
@@ -116,13 +130,8 @@ export function toAppNotification(
 
 /** Fetches the signed-in user's notifications from Supabase, newest first, and reconciles open invite states. */
 export async function fetchNotifications(now = Date.now()): Promise<AppNotification[]> {
-  const { data, error } = await supabase
-    .from('notifications')
-    .select('id, user_id, kind, title, message, data, read_at, created_at')
-    .order('created_at', { ascending: false })
-    .limit(LIST_LIMIT);
-  if (error) throw error;
-  const rows = data ?? [];
+  const data = await gql<{ notificationsCollection: Collection<NotificationRow> }>(NOTIFICATIONS, { limit: LIST_LIMIT });
+  const rows = nodesOf(data.notificationsCollection).map((row) => ({ ...row, data: parseJsonColumn<Json>(row.data, {}) }));
   if (rows.length === 0) return [];
 
   const invitationIds = [
@@ -138,13 +147,8 @@ export async function fetchNotifications(now = Date.now()): Promise<AppNotificat
   let invitationsById: Record<string, LinkedInvitation> = {};
   if (invitationIds.length > 0) {
     try {
-      const invRes = await supabase
-        .from('invitations')
-        .select('id, kind, status, expires_at, tournament_id, team_id')
-        .in('id', invitationIds);
-      if (!invRes.error && invRes.data) {
-        invitationsById = Object.fromEntries(invRes.data.map((inv) => [inv.id, inv]));
-      }
+      const linked = await gql<{ invitationsCollection: Collection<LinkedInvitation> }>(LINKED_INVITATIONS, { ids: invitationIds });
+      invitationsById = Object.fromEntries(nodesOf(linked.invitationsCollection).map((inv) => [inv.id, inv]));
     } catch {
       // Fall back to notification JSON payload if invitations lookup is unavailable.
     }
@@ -155,7 +159,6 @@ export async function fetchNotifications(now = Date.now()): Promise<AppNotificat
 
 /** Marks the given notification ids read, or all unread notifications when `ids` is omitted/null. */
 export async function markNotificationsRead(ids?: string[] | null): Promise<void> {
-  const { error } = await supabase.rpc('mark_notifications_read', ids && ids.length > 0 ? { p_ids: ids } : {});
-  if (error) throw error;
+  await gql(MARK_READ, { ids: ids && ids.length > 0 ? ids : null });
 }
 
