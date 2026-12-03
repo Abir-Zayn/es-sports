@@ -66,9 +66,9 @@ function toPlayerProfile(userId: string, email: string | undefined, stored: Stor
  * Holds the signed-in player's profile, stored in Supabase. The name and photo are copied from Google only once,
  * at sign-up; after that they belong to the player and are edited here without touching the auth session.
  */
-export function ProfileProvider({ children }: { children: ReactNode }) {
+export function ProfileProvider({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
   const { session } = useAuth();
-  const user = session?.user;
+  const user = enabled ? session?.user : undefined;
   const userId = user?.id;
   const [result, setResult] = useState<LoadResult | null>(null);
   const [attempt, setAttempt] = useState(0);

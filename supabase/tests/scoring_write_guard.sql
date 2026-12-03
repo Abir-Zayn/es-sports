@@ -192,6 +192,7 @@ begin
     perform public.sgt_result(1, 7, -5, 'Intruder', '42501', 'g result ' || v_claims);
     perform public.sgt_reopen(1, 8, -5, '42501', 'g reopen ' || v_claims);
   end loop;
+  perform set_config('request.jwt.claims', '{"sub":"f3f00000-0000-4000-8000-000000000002","role":"authenticated"}', true);
   perform public.sgt_fail(public.sgt_live(1) = '1,2,3,6' and exists (select 1 from public.matches
     where id = public.sgt_m(1) and status = 'live' and score_head = public.sgt_o(5)), 'g a refused caller changed the match');
 end $$;

@@ -8,16 +8,16 @@ import Lock from 'lucide-react-native/icons/lock';
 import LogOut from 'lucide-react-native/icons/log-out';
 import Mail from 'lucide-react-native/icons/mail';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
-import Trash from 'lucide-react-native/icons/trash';
+import UserRound from 'lucide-react-native/icons/user-round';
 import { useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SettingsGroup, SettingsRow, Text } from '@/components/ui';
 import { signOut, useAuth } from '@/features/auth';
 import { useTranslation } from '@/i18n';
 import { comingSoon } from '@/lib/coming-soon';
-import { dp, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { ScreenHeader } from './components/screen-header';
 import { useAccountRows } from './use-account-rows';
@@ -32,7 +32,6 @@ function GroupTitle({ children }: { children: string }) {
 
 const groupTitleStyle = typography.headlineMd;
 
-/** One list of account, sign-in, notifications, legal and version tiles, then theme, log out and account deletion. */
 export function SettingsScreen() {
   const router = useRouter();
   const { session } = useAuth();
@@ -55,14 +54,6 @@ export function SettingsScreen() {
     inFlight.current = false;
   }
 
-  function confirmDelete() {
-    Alert.alert(t('settings.deleteTitle'), t('settings.deleteBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      // TODO: call a Supabase Edge Function that deletes the user with the service role key. Required by Google Play.
-      { text: t('settings.deleteAccount'), style: 'destructive', onPress: () => comingSoon(t('settings.deleteSoon')) },
-    ]);
-  }
-
   return (
     <SafeAreaView style={styles.safe}>
       <ScreenHeader title={t('settings.title')} />
@@ -75,6 +66,7 @@ export function SettingsScreen() {
               <SettingsRow key="email" icon={Mail} label={t('settings.email')} value={session?.user.email ?? ''} />,
               <SettingsRow key="password" icon={Lock} label={t('settings.changePassword')} onPress={() => comingSoon(t('settings.changePasswordSoon'))} />,
               ...accountRows,
+              <SettingsRow key="manage-account" icon={UserRound} label={t('account.manage')} onPress={() => router.push('/manage-account')} />,
               <SettingsRow
                 key="language"
                 icon={Languages}
@@ -109,10 +101,6 @@ export function SettingsScreen() {
             leading={<LogOut size={sizes.icon} color={colors.text} />}
             onPress={logOut}
           />
-          <Pressable accessibilityRole="button" onPress={confirmDelete} hitSlop={sizes.hitSlop} style={styles.delete}>
-            <Trash size={sizes.iconSmall} color={colors.dangerSoftText} />
-            <Text style={styles.deleteLabel}>{t('settings.deleteAccount')}</Text>
-          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -126,6 +114,4 @@ const createStyles = (colors: Palette) =>
     group: { gap: spacing.md },
     actions: { gap: spacing.lg },
     error: { color: colors.danger },
-    delete: { minHeight: dp(48), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-    deleteLabel: { ...typography.labelMd, color: colors.dangerSoftText },
   });
