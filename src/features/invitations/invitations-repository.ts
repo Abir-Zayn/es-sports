@@ -23,6 +23,7 @@ export function formatSentLabel(createdAt: string, now = Date.now()): string {
 
 function toKind(dbKind: string): InvitationKind {
   if (dbKind === 'team_player') return 'team-player';
+  if (dbKind === 'team_entry') return 'team-entry';
   return dbKind === 'team_owner' ? 'team-owner' : 'tournament-moderator';
 }
 

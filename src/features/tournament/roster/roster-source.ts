@@ -12,4 +12,4 @@ export type RosterRepo = Pick<
 /** A real (uuid) tournament lives on the server; a draft not yet published stays in memory. */
 export const repoFor = (tournamentId: string): RosterRepo => (isUuid(tournamentId) ? server : local);
 
-export { addOwnTeam } from './server-roster';
+export { addOwnTeam, requestTeam } from './server-roster';

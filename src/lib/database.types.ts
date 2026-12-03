@@ -1526,6 +1526,10 @@ export type Database = {
         Args: { p_profile: string; p_team: string }
         Returns: undefined
       }
+      request_tournament_team: {
+        Args: { p_team: string; p_tournament: string }
+        Returns: string
+      }
       request_team_sync: {
         Args: { p_match?: string; p_tournament?: string }
         Returns: number
