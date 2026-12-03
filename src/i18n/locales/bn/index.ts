@@ -1,4 +1,5 @@
 import type { TranslationDict } from '../en';
+import { bnAccount } from './account';
 import { bnAuth } from './auth';
 import { bnCommon } from './common';
 import { bnCommunity } from './community';
@@ -15,6 +16,7 @@ import { bnScoringHandover } from './scoring-handover';
 export const bn: TranslationDict = {
   ...bnCommon,
   ...bnAuth,
+  ...bnAccount,
   ...bnLegal,
   ...bnHome,
   ...bnProfile,

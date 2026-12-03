@@ -9,8 +9,9 @@ import { sampleProfile } from '../__fixtures__/sample-profile';
 import { ProfileScreen } from '../profile-screen';
 import { SettingsScreen } from '../settings-screen';
 
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
+  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
   usePreventRemove: () => jest.fn(),
 }));
 jest.mock('expo-secure-store', () => ({
@@ -57,9 +58,11 @@ describe('profile screens render without errors', () => {
     linked.mockResolvedValue({ ok: true, accounts: { hasEmail: true, google: { fullName: 'Tanvir', avatarUrl: 'https://x/a.jpg' } } });
     await withTheme(<SettingsScreen />);
     await waitFor(() => expect(screen.getByText('Linked')).toBeTruthy());
-    for (const title of ['Change password', 'Google', 'Notifications', 'Terms and Conditions', 'Privacy Policy', 'Version', 'Log out', 'Delete account']) {
+    for (const title of ['Change password', 'Google', 'Notifications', 'Terms and Conditions', 'Privacy Policy', 'Version', 'Log out']) {
       expect(screen.getByText(title)).toBeTruthy();
     }
+    await fireEvent.press(screen.getByRole('button', { name: 'Manage Account' }));
+    expect(mockPush).toHaveBeenCalledWith('/manage-account');
     // The sign-in email row is also called "Email", so the account list has two.
     expect(screen.getAllByText('Email')).toHaveLength(2);
     // Every tile is in one list.

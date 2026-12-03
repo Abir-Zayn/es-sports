@@ -1,3 +1,4 @@
+import { enAccount } from './account';
 import { enAuth } from './auth';
 import { enCommon } from './common';
 import { enCommunity } from './community';
@@ -14,6 +15,7 @@ import { enScoringHandover } from './scoring-handover';
 export const en = {
   ...enCommon,
   ...enAuth,
+  ...enAccount,
   ...enLegal,
   ...enHome,
   ...enProfile,

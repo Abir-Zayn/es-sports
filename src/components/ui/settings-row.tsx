@@ -1,13 +1,13 @@
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import type { ComponentType, ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 import { dp, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 type IconComponent = ComponentType<{ size?: number; color?: string }>;
 
-type Props = {
+type Props = Pick<PressableProps, 'accessibilityRole' | 'accessibilityState' | 'disabled'> & {
   label: string;
   /** Read-only text on the right, e.g. an email or version. */
   value?: string;
@@ -26,7 +26,10 @@ type Props = {
 const ROW_HEIGHT = dp(56);
 
 /** One line in a `SettingsGroup`. */
-export function SettingsRow({ label, value, icon: Icon, leading, trailing, onPress, destructive = false }: Props) {
+export function SettingsRow({
+  label, value, icon: Icon, leading, trailing, onPress, destructive = false,
+  accessibilityRole = 'button', accessibilityState, disabled,
+}: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const content = (
@@ -42,7 +45,7 @@ export function SettingsRow({ label, value, icon: Icon, leading, trailing, onPre
               {value}
             </Text>
           ) : null}
-          {onPress ? <ChevronRight size={dp(18)} color={colors.textMuted} /> : null}
+          {onPress && accessibilityRole === 'button' ? <ChevronRight size={dp(18)} color={colors.textMuted} /> : null}
         </View>
       )}
     </>
@@ -56,7 +59,9 @@ export function SettingsRow({ label, value, icon: Icon, leading, trailing, onPre
     );
   }
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${label}, ${value}` : label} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Pressable accessibilityRole={accessibilityRole} accessibilityLabel={value && accessibilityRole !== 'radio' ? `${label}, ${value}` : label}
+      accessibilityState={{ ...accessibilityState, disabled }} disabled={disabled} onPress={onPress}
+      style={({ pressed }) => [styles.row, (pressed || disabled) && styles.pressed]}>
       {content}
     </Pressable>
   );
