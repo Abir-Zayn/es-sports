@@ -1,19 +1,11 @@
 /**
- * Bangladesh's 64 districts, alphabetically, in the official English spellings.
+ * The districts organizers can host in, in the order the product lists them.
  * The tournament location is picked from this list — never typed.
- * Values are plain strings so older drafts and rows with typed cities still load.
+ * Values are plain strings so older drafts and rows with other cities still load.
  */
 export const BANGLADESH_DISTRICTS = [
-  'Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria',
-  'Chandpur', 'Chapainawabganj', 'Chattogram', 'Chuadanga', "Cox's Bazar", 'Cumilla',
-  'Dhaka', 'Dinajpur', 'Faridpur', 'Feni', 'Gaibandha', 'Gazipur', 'Gopalganj',
-  'Habiganj', 'Jamalpur', 'Jashore', 'Jhalokati', 'Jhenaidah', 'Joypurhat',
-  'Khagrachhari', 'Khulna', 'Kishoreganj', 'Kurigram', 'Kushtia', 'Lalmonirhat',
-  'Lakshmipur', 'Madaripur', 'Magura', 'Manikganj', 'Meherpur', 'Moulvibazar',
-  'Munshiganj', 'Mymensingh', 'Naogaon', 'Narail', 'Narayanganj', 'Narsingdi',
-  'Natore', 'Nilphamari', 'Noakhali', 'Pabna', 'Panchagarh', 'Patuakhali', 'Pirojpur',
-  'Rajbari', 'Rajshahi', 'Rangamati', 'Rangpur', 'Satkhira', 'Shariatpur', 'Sherpur',
-  'Sirajganj', 'Sunamganj', 'Sylhet', 'Tangail', 'Thakurgaon',
+  'Chittagong', 'Dhaka', "Cox's Bazar", 'Sylhet', 'Barishal', 'Cumilla',
+  'Kushtia', 'Rajshahi', 'Khulna', 'Rangpur', 'Dinajpur', 'Faridpur',
 ] as const;
 
 export type District = (typeof BANGLADESH_DISTRICTS)[number];
