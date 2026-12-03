@@ -8,7 +8,7 @@ import { ThemeProvider } from '@/theme';
 
 import { fetchMyTournaments, type MyTournament } from '../../data/tournament-repository';
 import { emptyDraft, formatDate, localDateKey } from '../draft';
-import { loadDraft, saveDraft } from '../draft-storage';
+import { clearDraft, loadDraft, saveDraft } from '../draft-storage';
 import { loadSavedLocation, rememberLocation } from '../saved-location';
 import { TournamentDraftsScreen } from '../tournament-drafts-screen';
 
@@ -25,7 +25,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('@/features/auth/components/auth-provider', () => ({ useAuth: () => ({ session: { user: { id: 'organizer' } } }) }));
-jest.mock('../draft-storage', () => ({ loadDraft: jest.fn(), saveDraft: jest.fn(), draftQueryKey: (id: string) => ['tournament-draft', id] }));
+jest.mock('../draft-storage', () => ({ loadDraft: jest.fn(), saveDraft: jest.fn(), clearDraft: jest.fn(), draftQueryKey: (id: string) => ['tournament-draft', id] }));
 jest.mock('../saved-location', () => ({
   loadSavedLocation: jest.fn(), rememberLocation: jest.fn(), savedLocationKey: (id: string) => ['tournament-saved-location', id],
 }));
@@ -35,6 +35,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 const load = jest.mocked(loadDraft);
 const save = jest.mocked(saveDraft);
+const clear = jest.mocked(clearDraft);
 const pick = jest.mocked(ImagePicker.launchImageLibraryAsync);
 const fetchMine = jest.mocked(fetchMyTournaments);
 const loadLocation = jest.mocked(loadSavedLocation);
@@ -146,6 +147,27 @@ describe('create tournament form', () => {
     expect(screen.getByText('Keep your tournament?')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save draft and leave' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...emptyDraft, name: 'New Cup' }));
+  });
+  it('discards a new tournament without leaving a draft behind, even after autosave ran', async () => {
+    await show();
+    await fireEvent.changeText(await screen.findByLabelText('Tournament name'), 'New Cup');
+    await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 3000 });
+    save.mockClear();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close tournament setup' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(clear).toHaveBeenCalledWith('organizer'));
+    expect(save).not.toHaveBeenCalled();
+    expect(mockBack).toHaveBeenCalled();
+  });
+  it('discarding edits to a saved draft restores the draft as it was', async () => {
+    load.mockResolvedValue(valid);
+    await show();
+    await fireEvent.changeText(await screen.findByLabelText('Tournament name'), 'Renamed Cup');
+    await fireEvent.press(screen.getByRole('button', { name: 'Close tournament setup' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    expect(save).toHaveBeenLastCalledWith('organizer', valid);
+    expect(clear).not.toHaveBeenCalled();
   });
   it('automatically saves an incomplete draft for a later session', async () => {
     await show();
