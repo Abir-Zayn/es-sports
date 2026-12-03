@@ -1,18 +1,14 @@
 import { Image } from 'expo-image';
 
-import { useTheme } from '@/theme';
+const logo = require('../../../assets/images/splash/logo.png');
+// The logo image is 720×369, transparent, so it sits on light and dark alike.
+const RATIO = 720 / 369;
 
-const onDark = require('../../../assets/images/splash/mark-light.png');
-const onLight = require('../../../assets/images/splash/mark-ink.png');
-// The mark image is 418×620.
-const RATIO = 418 / 620;
-
-/** The ES Sports mark (bat-stemmed ES, stumps and ball), `size` tall. White ink on dark, dark ink on light. */
+/** The ES Sports logo (helmet, ball, bat and stumps wordmark), `size` tall. */
 export function BrandMark({ size = 120 }: { size?: number }) {
-  const { scheme } = useTheme();
   return (
     <Image
-      source={scheme === 'dark' ? onDark : onLight}
+      source={logo}
       contentFit="contain"
       accessible
       accessibilityRole="image"

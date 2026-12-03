@@ -16,17 +16,17 @@ import { palettes } from '@/theme';
 const colors = palettes.light;
 
 // The native splash is only the page background (a blank image in app.json), so the mark fades in here.
-const MARK_HEIGHT = 220;
-// The mark image is 418×620.
-const MARK_WIDTH = Math.round((MARK_HEIGHT * 418) / 620);
+const MARK_HEIGHT = 150;
+// The logo image is 720×369.
+const MARK_WIDTH = Math.round((MARK_HEIGHT * 720) / 369);
 const BAR_WIDTH = 120;
 const MIN_VISIBLE_MS = 1900;
 const FADE_OUT_MS = 240;
 const easeOut = Easing.out(Easing.cubic);
 const fill = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;
 
-// Dark-ink mark, for the light background.
-const mark = require('../../../assets/images/splash/mark-ink.png');
+// Transparent logo; works on the light background.
+const mark = require('../../../assets/images/splash/logo.png');
 
 type Props = {
   /** True once everything the first screen needs (later the restored session) is loaded. */
