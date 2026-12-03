@@ -11,8 +11,9 @@ import { useAuth } from '@/features/auth';
 import { radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { emptyDraft, validateDraft, type DraftErrors, type TournamentDraft } from './draft';
-import { draftQueryKey, loadDraft, saveDraft } from './draft-storage';
+import { clearDraft, draftQueryKey, loadDraft, saveDraft } from './draft-storage';
 import { tournamentErrorText } from '../data/tournament-errors';
+import { loadSavedLocation, rememberLocation, savedLocationKey } from './saved-location';
 import { TournamentFields } from './tournament-fields';
 import { usePublishTournament } from './use-publish-tournament';
 import { useDraftAutosave } from './use-draft-autosave';
@@ -29,20 +30,25 @@ export function CreateTournamentScreen() {
     <Button label="Try again" onPress={() => { void query.refetch(); }} />
     <Button label="Go back" variant="secondary" onPress={() => router.canGoBack() ? router.back() : router.replace('/tournaments')} />
   </View>;
-  return <TournamentForm key={userId} userId={userId} initial={query.data ?? emptyDraft} />;
+  return <TournamentForm key={userId} userId={userId} initial={query.data ?? emptyDraft} hadDraft={Boolean(query.data)} />;
 }
 
-function TournamentForm({ userId, initial }: { userId: string; initial: TournamentDraft }) {
+/** `hadDraft`: a draft was stored when the form opened, so Discard restores it instead of deleting. */
+function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial: TournamentDraft; hadDraft: boolean }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [draft, setDraft] = useState(initial);
+  // Autosave refreshes the cached draft, which re-renders this form with new props; Discard needs the opening state.
+  const [opening] = useState({ draft: initial, stored: hadDraft });
   const [edited, setEdited] = useState(false);
   const [errors, setErrors] = useState<DraftErrors>({});
   const [leaving, setLeaving] = useState(false);
   const [pickingCover, setPickingCover] = useState(false);
+  const [locationDismissed, setLocationDismissed] = useState(false);
+  const savedLocation = useQuery({ queryKey: savedLocationKey(userId), queryFn: () => loadSavedLocation(userId), enabled: Boolean(userId) });
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const saving = useRef(false);
   const mounted = useRef(true);
@@ -50,7 +56,13 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
   const mutation = useMutation({ mutationFn: (value: TournamentDraft) => saveDraft(userId, value) });
   const autosave = useDraftAutosave(userId, draft, edited);
   const publisher = usePublishTournament(userId);
-  const busy = mutation.isPending || publisher.isPending || pickingCover;
+  // Autosave has already written edits, so discarding puts storage back to how this form found it.
+  const discarding = useMutation({ mutationFn: async () => {
+    await autosave.stop();
+    const restored = opening.stored ? await saveDraft(userId, opening.draft) : (await clearDraft(userId), null);
+    queryClient.setQueryData(draftQueryKey(userId), restored);
+  } });
+  const busy = mutation.isPending || publisher.isPending || discarding.isPending || pickingCover;
   function leave() {
     if (router.canGoBack()) router.back();
     else router.replace('/tournaments');
@@ -71,6 +83,10 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
     mutation.reset();
     publisher.reset();
   }
+  /** Kept for the next tournament's "use your last location?" prompt. Never blocks or fails the save. */
+  function keepLocation(value: TournamentDraft) {
+    void rememberLocation(userId, value).then(() => queryClient.invalidateQueries({ queryKey: savedLocationKey(userId) }));
+  }
   async function save(validate = true) {
     if (saving.current || pickingCover) return;
     Keyboard.dismiss();
@@ -85,7 +101,17 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
       const stored = await mutation.mutateAsync(draft);
       if (!mounted.current) return;
       queryClient.setQueryData(draftQueryKey(userId), stored);
+      keepLocation(stored);
       router.replace({ pathname: '/tournaments', params: { saved: '1' } });
+    } catch { autosave.resume(); }
+    finally { saving.current = false; }
+  }
+  async function discard() {
+    if (saving.current) return;
+    saving.current = true;
+    try {
+      await discarding.mutateAsync();
+      if (mounted.current) leave();
     } catch { autosave.resume(); }
     finally { saving.current = false; }
   }
@@ -100,6 +126,7 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
     try {
       await autosave.stop();
       const id = await publisher.mutateAsync(draft);
+      keepLocation(draft);
       if (!mounted.current) return;
       router.replace({ pathname: '/tournament/[id]', params: { id } });
       // Teams live on the server, so owner search and invites reach real players. Back returns to the tournament.
@@ -121,7 +148,8 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
       keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
       <View pointerEvents={mutation.isPending ? 'none' : 'auto'}>
         <TournamentFields draft={draft} errors={errors} onChange={change} onBusyChange={setPickingCover}
-          onAddTeams={() => { void publish('teams'); }} />
+          onAddTeams={() => { void publish('teams'); }}
+          savedLocation={locationDismissed ? null : savedLocation.data} onDismissSavedLocation={() => setLocationDismissed(true)} />
       </View>
       {Object.values(errors).some(Boolean) ? <Text accessibilityRole="alert" style={styles.error}>Check the highlighted fields to save your tournament.</Text> : null}
       {mutation.isError ? <Text accessibilityRole="alert" style={styles.error}>Could not save your draft. Your entries are still here. Please try again.</Text> : null}
@@ -134,8 +162,11 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
         <View style={styles.exit} accessibilityViewIsModal>
           <Text variant="heading">Keep your tournament?</Text><Text muted>Save your draft to pick up where you left off.</Text>
           {mutation.isError ? <Text accessibilityRole="alert" style={styles.error}>Could not save. Please try again.</Text> : null}
-          <Button label="Save draft and leave" loading={mutation.isPending} onPress={() => { void save(false); }} />
-          <Button label="Keep editing" variant="secondary" disabled={mutation.isPending} onPress={() => setLeaving(false)} />
+          {discarding.isError ? <Text accessibilityRole="alert" style={styles.error}>Could not discard your changes. Please try again.</Text> : null}
+          <Button label="Save draft and leave" loading={mutation.isPending} disabled={discarding.isPending} onPress={() => { void save(false); }} />
+          <Button label="Keep editing" variant="secondary" disabled={mutation.isPending || discarding.isPending} onPress={() => setLeaving(false)} />
+          <Button label="Discard" variant="ghost" loading={discarding.isPending} disabled={mutation.isPending}
+            accessibilityHint={opening.stored ? 'Leaves without saving these changes' : 'Leaves without saving a draft'} onPress={() => { void discard(); }} />
         </View>
       </View>
     </Modal>

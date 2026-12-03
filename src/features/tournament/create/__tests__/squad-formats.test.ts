@@ -1,14 +1,12 @@
 import { draftSchema, emptyDraft, validateDraft } from '../draft';
-import { describeRules, presetRules, squadRulesProblem } from '../squad-formats';
+import { draftToPayload } from '../../data/tournament-writes';
+import { describeRules, squadRulesProblem } from '../squad-formats';
 
 const valid = { ...emptyDraft, name: 'City Cup', city: 'Chattogram', venue: 'Main Ground', startDate: '2030-11-03', endDate: '2030-11-05' };
 const today = '2030-11-01';
 
 describe('side formats', () => {
-  it('maps each preset to its side and squad sizes, and custom to none', () => {
-    expect(presetRules('gully_6')).toEqual({ playersPerSide: 6, minSquad: 8, maxSquad: 10 });
-    expect(presetRules('standard_11')).toEqual({ playersPerSide: 11, minSquad: 14, maxSquad: 16 });
-    expect(presetRules('custom')).toBeNull();
+  it('describes the sizes', () => {
     expect(describeRules({ playersPerSide: 8, minSquad: 10, maxSquad: 12 })).toBe('8 a side · squads of 10 to 12');
   });
 
@@ -33,10 +31,18 @@ describe('tournament draft squad and registration fields', () => {
     expect(validateDraft({ ...valid, registrationOpens: '2030-11-01', registrationDeadline: '2030-11-03' }, today)).toEqual({});
   });
 
-  it('restores a draft saved before these fields existed as a full 11-a-side tournament', () => {
-    const { sideFormat, playersPerSide, minSquad, maxSquad, registrationOpens, registrationDeadline, ...legacy } = valid;
+  it('restores a draft saved before these fields existed as 11 a side with no bench', () => {
+    const { sideFormat, playersPerSide, minSquad, maxSquad, hasBench, registrationOpens, registrationDeadline, ...legacy } = valid;
     const restored = draftSchema.parse(legacy);
-    expect(restored).toEqual({ ...legacy, sideFormat, playersPerSide, minSquad, maxSquad, registrationOpens, registrationDeadline });
-    expect(restored.sideFormat).toBe('standard_11');
+    expect(restored).toMatchObject({ ...legacy, playersPerSide: 11, hasBench: false, registrationOpens, registrationDeadline });
+    expect(draftToPayload('t1', restored)).toMatchObject({ players_per_side: 11, min_squad: 11, max_squad: 11 });
+  });
+
+  it('needs a bench size once the bench is on, and saves the side plus the bench', () => {
+    expect(validateDraft({ ...valid, hasBench: true }, today).maxSquad).toMatch(/bench players/);
+    const benched = { ...valid, playersPerSide: 8, minSquad: 8, maxSquad: 11, hasBench: true };
+    expect(validateDraft(benched, today)).toEqual({});
+    expect(draftToPayload('t1', benched)).toMatchObject({ players_per_side: 8, min_squad: 8, max_squad: 11 });
+    expect(draftToPayload('t1', { ...benched, hasBench: false })).toMatchObject({ min_squad: 8, max_squad: 8 });
   });
 });

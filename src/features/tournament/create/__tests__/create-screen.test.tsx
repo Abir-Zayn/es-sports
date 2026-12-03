@@ -8,7 +8,8 @@ import { ThemeProvider } from '@/theme';
 
 import { fetchMyTournaments, type MyTournament } from '../../data/tournament-repository';
 import { emptyDraft, formatDate, localDateKey } from '../draft';
-import { loadDraft, saveDraft } from '../draft-storage';
+import { clearDraft, loadDraft, saveDraft } from '../draft-storage';
+import { loadSavedLocation, rememberLocation } from '../saved-location';
 import { TournamentDraftsScreen } from '../tournament-drafts-screen';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -24,17 +25,23 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('@/features/auth/components/auth-provider', () => ({ useAuth: () => ({ session: { user: { id: 'organizer' } } }) }));
-jest.mock('../draft-storage', () => ({ loadDraft: jest.fn(), saveDraft: jest.fn(), draftQueryKey: (id: string) => ['tournament-draft', id] }));
+jest.mock('../draft-storage', () => ({ loadDraft: jest.fn(), saveDraft: jest.fn(), clearDraft: jest.fn(), draftQueryKey: (id: string) => ['tournament-draft', id] }));
+jest.mock('../saved-location', () => ({
+  loadSavedLocation: jest.fn(), rememberLocation: jest.fn(), savedLocationKey: (id: string) => ['tournament-saved-location', id],
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaView: ({ children }: { children: ReactNode }) => children,
 }));
 const load = jest.mocked(loadDraft);
 const save = jest.mocked(saveDraft);
+const clear = jest.mocked(clearDraft);
 const pick = jest.mocked(ImagePicker.launchImageLibraryAsync);
 const fetchMine = jest.mocked(fetchMyTournaments);
+const loadLocation = jest.mocked(loadSavedLocation);
+const remember = jest.mocked(rememberLocation);
 const today = localDateKey(new Date());
-const valid = { ...emptyDraft, name: 'Port City Cup', city: 'Chattogram', venue: 'Main Ground', startDate: today, endDate: today };
+const valid = { ...emptyDraft, name: 'Port City Cup', city: 'Chittagong', venue: 'Main Ground', startDate: today, endDate: today };
 async function show(children: ReactNode = <CreateTournamentScreen />) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
   await render(<ThemeProvider><QueryClientProvider client={client}>{children}</QueryClientProvider></ThemeProvider>);
@@ -45,6 +52,7 @@ describe('create tournament form', () => {
   beforeEach(() => {
     jest.clearAllMocks(); load.mockResolvedValue(null); save.mockImplementation(async (_id, draft) => draft);
     fetchMine.mockResolvedValue([]);
+    loadLocation.mockResolvedValue(null); remember.mockResolvedValue();
     pick.mockResolvedValue({ canceled: true, assets: null });
   });
   it('shows all requested fields together, with Add teams checking the setup first', async () => {
@@ -71,7 +79,8 @@ describe('create tournament form', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Save tournament draft' }));
     expect(screen.getByText('Enter a tournament name of at least 3 characters.')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Tournament name'), valid.name);
-    await fireEvent.changeText(screen.getByLabelText('City or area'), valid.city);
+    await fireEvent.press(screen.getByRole('button', { name: /^District,/ }));
+    await fireEvent.press(screen.getByRole('radio', { name: valid.city }));
     await fireEvent.changeText(screen.getByLabelText('Ground or venue'), valid.venue);
     for (const label of ['Start date', 'End date']) {
       await fireEvent.press(screen.getByRole('button', { name: `${label}, Choose a date` }));
@@ -84,6 +93,23 @@ describe('create tournament form', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save tournament draft' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, overs: 13, teams: 19 }));
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournaments', params: { saved: '1' } });
+    expect(remember).toHaveBeenCalledWith('organizer', expect.objectContaining({ city: valid.city, venue: valid.venue }));
+  });
+  it('offers the last saved location while the location is empty, and fills it on yes', async () => {
+    loadLocation.mockResolvedValue({ city: 'Sylhet', venue: 'Stadium Ground' });
+    await show();
+    expect(await screen.findByText('Sylhet · Stadium Ground')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Yes, fill it in' }));
+    expect(screen.getByRole('button', { name: 'District, Sylhet' })).toBeTruthy();
+    expect(screen.getByLabelText('Ground or venue').props.value).toBe('Stadium Ground');
+    expect(screen.queryByText('Use your last location?')).toBeNull();
+  });
+  it('hides the saved location on no and leaves the location empty', async () => {
+    loadLocation.mockResolvedValue({ city: 'Sylhet', venue: 'Stadium Ground' });
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: 'No' }));
+    expect(screen.queryByText('Use your last location?')).toBeNull();
+    expect(screen.getByLabelText('Ground or venue').props.value).toBe('');
   });
   it('selects a cover and includes it in the saved draft', async () => {
     load.mockResolvedValue(valid);
@@ -121,6 +147,27 @@ describe('create tournament form', () => {
     expect(screen.getByText('Keep your tournament?')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save draft and leave' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...emptyDraft, name: 'New Cup' }));
+  });
+  it('discards a new tournament without leaving a draft behind, even after autosave ran', async () => {
+    await show();
+    await fireEvent.changeText(await screen.findByLabelText('Tournament name'), 'New Cup');
+    await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 3000 });
+    save.mockClear();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close tournament setup' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(clear).toHaveBeenCalledWith('organizer'));
+    expect(save).not.toHaveBeenCalled();
+    expect(mockBack).toHaveBeenCalled();
+  });
+  it('discarding edits to a saved draft restores the draft as it was', async () => {
+    load.mockResolvedValue(valid);
+    await show();
+    await fireEvent.changeText(await screen.findByLabelText('Tournament name'), 'Renamed Cup');
+    await fireEvent.press(screen.getByRole('button', { name: 'Close tournament setup' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    expect(save).toHaveBeenLastCalledWith('organizer', valid);
+    expect(clear).not.toHaveBeenCalled();
   });
   it('automatically saves an incomplete draft for a later session', async () => {
     await show();
