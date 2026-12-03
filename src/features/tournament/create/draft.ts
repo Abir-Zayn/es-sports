@@ -102,7 +102,7 @@ export function formatDate(value: string): string {
 export function validateDraft(draft: TournamentDraft, today = localDateKey(new Date())): DraftErrors {
   const errors: DraftErrors = {};
   if (draft.name.trim().length < 3) errors.name = 'Enter a tournament name of at least 3 characters.';
-  if (draft.city.trim().length < 2) errors.city = 'Enter the city or area.';
+  if (draft.city.trim().length < 2) errors.city = 'Select the district.';
   if (draft.venue.trim().length < 2) errors.venue = 'Enter the ground or venue.';
   if (formatDate(draft.startDate) === 'Choose a date' || draft.startDate < today) errors.startDate = 'Choose today or a future start date.';
   if (formatDate(draft.endDate) === 'Choose a date') errors.endDate = 'Choose an end date.';

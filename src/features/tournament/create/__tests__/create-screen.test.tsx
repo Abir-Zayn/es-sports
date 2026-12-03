@@ -71,7 +71,8 @@ describe('create tournament form', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Save tournament draft' }));
     expect(screen.getByText('Enter a tournament name of at least 3 characters.')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Tournament name'), valid.name);
-    await fireEvent.changeText(screen.getByLabelText('City or area'), valid.city);
+    await fireEvent.press(screen.getByRole('button', { name: /^District,/ }));
+    await fireEvent.press(screen.getByRole('radio', { name: valid.city }));
     await fireEvent.changeText(screen.getByLabelText('Ground or venue'), valid.venue);
     for (const label of ['Start date', 'End date']) {
       await fireEvent.press(screen.getByRole('button', { name: `${label}, Choose a date` }));

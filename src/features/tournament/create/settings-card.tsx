@@ -20,9 +20,11 @@ export function CardDivider() {
   return <View style={styles.divider} />;
 }
 
-export function SelectionField<T extends string | number>({ label, icon: Icon, value, options, onChange }: {
+export function SelectionField<T extends string | number>({ label, icon: Icon, value, options, placeholder = '', onChange }: {
   label: string; icon: Icon; value: T;
   options: readonly { value: T; label: string; detail?: string }[]; onChange: (value: T) => void;
+  /** Shown muted when no option matches value, e.g. "Select district". */
+  placeholder?: string;
 }) {
   const [open, setOpen] = useState(false);
   const { colors } = useTheme();
@@ -33,7 +35,7 @@ export function SelectionField<T extends string | number>({ label, icon: Icon, v
       onPress={() => setOpen(true)} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <Icon size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
       <Text style={styles.label}>{label}</Text>
-      <Text muted style={styles.value}>{selected}</Text>
+      <Text muted style={styles.value}>{selected || placeholder}</Text>
       <ChevronDown size={sizes.iconSmall} color={colors.textMuted} />
     </Pressable>
     <Modal visible={open} transparent animationType="none" onRequestClose={() => setOpen(false)}>

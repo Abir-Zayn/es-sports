@@ -11,9 +11,10 @@ import { dp, sp, spacing, typography, useTheme, useThemedStyles, type Palette } 
 
 import { CoverPicker, ProfilePhotoPicker } from './cover-picker';
 import { DatePicker } from './date-picker';
+import { districtOptions } from './districts';
 import { fitTeams, GROUPS, OVERS, oversFormatName, oversPresets, teamPresets, teamRange, type DraftErrors, type TournamentDraft } from './draft';
 import { NumberChoiceField } from './number-choice-field';
-import { CardDivider, SettingsCard } from './settings-card';
+import { CardDivider, SelectionField, SettingsCard } from './settings-card';
 import { SquadFormatFields } from './squad-format-fields';
 
 type Props = {
@@ -45,23 +46,22 @@ export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddT
       <DatePicker label="End date" value={draft.endDate} minimumDate={draft.startDate} onChange={(value) => onChange('endDate', value)} error={errors.endDate} />
     </SettingsCard>
     <SettingsCard>
-      <View style={styles.locationHeading}><MapPin size={dp(20)} color={colors.textMuted} strokeWidth={1.6} /><Text>Tournament location</Text></View>
-      <TextInput accessibilityLabel="City or area" placeholder="City or area" placeholderTextColor={colors.textMuted} value={draft.city}
-        onChangeText={(value) => onChange('city', value)} maxLength={60} autoCapitalize="words" style={styles.locationInput} />
+      <Text style={styles.locationHeading}>Tournament location</Text>
+      <SelectionField label="District" icon={MapPin} placeholder="Select district" value={draft.city} options={districtOptions} onChange={(value) => onChange('city', value)} />
       <CardDivider />
       <TextInput accessibilityLabel="Ground or venue" placeholder="Add ground or venue" placeholderTextColor={colors.textMuted} value={draft.venue}
         onChangeText={(value) => onChange('venue', value)} maxLength={80} autoCapitalize="words" style={styles.locationInput} />
       {errors.city || errors.venue ? <Text variant="caption" style={[styles.error, styles.locationError]} accessibilityLiveRegion="polite">{errors.city ?? errors.venue}</Text> : null}
     </SettingsCard>
     <SettingsCard>
-      <NumberChoiceField label="Overs per side" icon={Volleyball} unit="overs" value={draft.overs} min={OVERS.min} max={OVERS.max}
+      <NumberChoiceField label="Overs" icon={Volleyball} unit="overs" value={draft.overs} min={OVERS.min} max={OVERS.max}
         presets={oversPresets} describe={oversFormatName} onChange={(value) => onChange('overs', value)} />
       <CardDivider />
-      <NumberChoiceField label="Number of groups" icon={UsersRound} unit="groups" value={draft.groups} min={GROUPS.min} max={GROUPS.max}
+      <NumberChoiceField label="Total Groups" icon={UsersRound} unit="groups" value={draft.groups} min={GROUPS.min} max={GROUPS.max}
         presets={[1, 2, 3, 4, 6, 8]}
         onChange={(groups) => { onChange('groups', groups); onChange('teams', fitTeams(draft.teams, groups)); }} />
       <CardDivider />
-      <NumberChoiceField label="Number of teams" icon={Users} unit="teams" value={draft.teams} {...teamRange(draft.groups)}
+      <NumberChoiceField label="Total Teams" icon={Users} unit="teams" value={draft.teams} {...teamRange(draft.groups)}
         presets={teamPresets(draft.groups)} onChange={(value) => onChange('teams', value)} />
       {errors.teams ? <Text variant="caption" style={[styles.error, styles.locationError]} accessibilityLiveRegion="polite">{errors.teams}</Text> : null}
     </SettingsCard>
@@ -80,8 +80,8 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   stack: { gap: spacing.xl }, nameWrap: { gap: spacing.sm },
   artwork: { paddingBottom: dp(28) },
   name: { ...typography.headlineLg, color: colors.text, paddingVertical: spacing.sm, paddingHorizontal: 0, minHeight: dp(48), textAlignVertical: 'center' },
-  locationHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, paddingBottom: 0 },
-  locationInput: { minHeight: dp(54), fontSize: sp(16), color: colors.text, marginLeft: dp(48), paddingRight: spacing.lg, paddingVertical: spacing.md },
+  locationHeading: { textAlign: 'center', padding: spacing.lg, paddingBottom: 0 },
+  locationInput: { minHeight: dp(54), fontSize: sp(16), color: colors.text, textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   error: { color: colors.dangerSoftText }, locationError: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   addTeams: { minHeight: dp(76), padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md }, addCopy: { flex: 1, gap: spacing.xs },
   pressed: { transform: [{ scale: 0.95 }] },
