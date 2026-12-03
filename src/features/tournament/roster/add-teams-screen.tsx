@@ -10,6 +10,7 @@ import { isUuid } from '@/features/scoring/data/uuid';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { AddOwnTeamSheet } from './components/add-own-team-sheet';
+import { SearchTeamsSheet } from './components/search-teams-sheet';
 import { ConfirmSheet } from './components/confirm-sheet';
 import { CreateTeamSheet } from './components/create-team-sheet';
 import { RegistrationSection } from './components/registration-section';
@@ -27,7 +28,7 @@ import type { RosterTeam } from './types';
 import { rosterErrorText, useMe, useRoster } from './use-roster';
 import { useRosterActions } from './use-roster-actions';
 
-type OpenSheet = { kind: 'moderator' } | { kind: 'create-team' } | { kind: 'add-own' } | { kind: 'team-owner'; team: RosterTeam } | { kind: 'team-photos'; team: RosterTeam } | { kind: 'disband'; team: RosterTeam } | { kind: 'eliminate'; team: RosterTeam } | { kind: 'lock' } | null;
+type OpenSheet = { kind: 'moderator' } | { kind: 'create-team' } | { kind: 'add-own' } | { kind: 'search' } | { kind: 'team-owner'; team: RosterTeam } | { kind: 'team-photos'; team: RosterTeam } | { kind: 'disband'; team: RosterTeam } | { kind: 'eliminate'; team: RosterTeam } | { kind: 'lock' } | null;
 
 /** Staff, teams and registration of the tournament being set up. What each person may change depends on their role. */
 export function AddTeamsScreen() {
@@ -124,6 +125,7 @@ export function AddTeamsScreen() {
             // Eliminating notifies the team's owner, so it is confirmed; bringing a team back is not.
             onToggleEliminated={(team) => (team.eliminated ? eliminate.mutate({ teamId: team.id, eliminated: false }) : open({ kind: 'eliminate', team }))}
             onAddOwn={data.server ? () => open({ kind: 'add-own' }) : undefined}
+            onSearch={data.server ? () => open({ kind: 'search' }) : undefined}
           />
           <ScheduleSection caps={caps} busy={busy} teamCount={data.teams.length}
             onOpen={() => router.push(data.server ? { pathname: '/tournament/schedule', params: { tournamentId } } : '/tournament/schedule')} />
@@ -157,6 +159,8 @@ export function AddTeamsScreen() {
         onCreateTeam={() => { close(); router.push('/team/create'); }}
         onClose={close}
       />
+      <SearchTeamsSheet visible={sheet?.kind === 'search'} tournamentId={tournamentId} userId={me.id}
+        takenIds={data?.teams.map((t) => t.id) ?? []} onClose={close} />
       <CreateTeamSheet
         visible={sheet?.kind === 'create-team'}
         creating={createTeam.isPending}

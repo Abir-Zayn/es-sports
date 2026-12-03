@@ -1,7 +1,10 @@
 import type { Tables } from '@/lib/database.types';
 
-/** What accepting gives: a seat on a tournament's staff, ownership of one of its teams, or a place in a team's squad. */
-export type InvitationKind = 'tournament-moderator' | 'team-owner' | 'team-player';
+/**
+ * What accepting gives: a seat on a tournament's staff, ownership of one of its teams, a place in a team's squad, or
+ * (team-entry, sent to a team's owner) your team's place in a tournament.
+ */
+export type InvitationKind = 'tournament-moderator' | 'team-owner' | 'team-player' | 'team-entry';
 
 export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired';
 

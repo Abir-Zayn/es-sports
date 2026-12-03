@@ -19,6 +19,7 @@ const roleTextKey: Record<Invitation['kind'], TranslationKey> = {
   'team-player': 'invitations.rolePlayer',
   'team-owner': 'invitations.roleOwner',
   'tournament-moderator': 'invitations.roleModerator',
+  'team-entry': 'invitations.roleEntry',
 };
 
 const statusKey: Record<Exclude<InvitationStatus, 'pending'>, TranslationKey> = {
@@ -36,6 +37,8 @@ export function InvitationCard({ invitation, busy, onAccept, onDecline, onCancel
   const title =
     invitation.kind === 'team-player'
       ? t('invitations.playFor', { team: invitation.teamName ?? t('invitations.aTeam') })
+      : invitation.kind === 'team-entry'
+        ? t('invitations.enterIn', { team: invitation.teamName ?? t('invitations.aTeam'), tournament: invitation.tournamentName })
       : invitation.kind === 'team-owner'
         ? t('invitations.ownIn', { team: invitation.teamName ?? t('invitations.aTeam'), tournament: invitation.tournamentName })
         : t('invitations.moderate', { tournament: invitation.tournamentName });

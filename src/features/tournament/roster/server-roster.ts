@@ -12,7 +12,7 @@ import {
 import { removeTeamPhotos, uploadTeamPhoto } from '../data/team-images';
 import { TournamentError, tournamentErrorText } from '../data/tournament-errors';
 import {
-  addTournamentTeam, createTournamentTeam, removeTournamentModerator, removeTournamentTeam,
+  addTournamentTeam, createTournamentTeam, requestTournamentTeam, removeTournamentModerator, removeTournamentTeam,
   setTournamentTeamEliminated, updateTournamentTeamImages,
 } from '../data/tournament-writes';
 import { RosterError } from './roster-store';
@@ -104,6 +104,13 @@ export const createTeam = (tournamentId: string, actorId: string, team: NewTeam,
 /** Enters a team the caller already owns or administers. */
 export const addOwnTeam = (tournamentId: string, actorId: string, teamId: string) =>
   change(tournamentId, actorId, () => addTournamentTeam(tournamentId, teamId));
+
+/** Adds a searched team, or asks its owner first; returns which, with the roster after it. */
+export async function requestTeam(tournamentId: string, actorId: string, teamId: string): Promise<{ roster: Roster; outcome: 'added' | 'requested' }> {
+  let outcome: 'added' | 'requested' = 'requested';
+  const roster = await change(tournamentId, actorId, async () => { outcome = await requestTournamentTeam(tournamentId, teamId); });
+  return { roster, outcome };
+}
 
 const unavailable = async (): Promise<Roster> => {
   throw new RosterError('This is not available for published tournaments yet.');

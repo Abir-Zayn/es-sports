@@ -64,6 +64,16 @@ export async function addTournamentTeam(tournamentId: string, teamId: string): P
   if (error) throw toTournamentError(error);
 }
 
+/**
+ * Adds any registered team found by search. A zoned team, or one the caller runs, joins at once ('added'); a team
+ * with an owner gets an entry request in the owner's notifications and joins when they accept ('requested').
+ */
+export async function requestTournamentTeam(tournamentId: string, teamId: string): Promise<'added' | 'requested'> {
+  const { data, error } = await traceApi('tournament.requestTeam', { tournamentId, teamId }, () => supabase.rpc('request_tournament_team', { p_tournament: tournamentId, p_team: teamId }));
+  if (error) throw toTournamentError(error);
+  return data === 'added' ? 'added' : 'requested';
+}
+
 /** Knocks a team out, or brings it back. Owner only. The team stays entered so its results remain. A repeat is fine. */
 export async function setTournamentTeamEliminated(tournamentId: string, teamId: string, eliminated: boolean): Promise<void> {
   const { error } = await traceApi('tournament.eliminateTeam', { tournamentId, teamId, eliminated }, () => supabase.rpc('set_tournament_team_eliminated', {

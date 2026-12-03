@@ -84,6 +84,7 @@ export function toAppNotification(
     const resolvedTeamId = linked ? linked.team_id : teamId;
     const invitationKind =
       linked?.kind === 'team_player' || asString(data.invite_kind) === 'team_player' ? 'player-squad'
+        : linked?.kind === 'team_entry' || asString(data.invite_kind) === 'team_entry' ? 'team-entry'
         : linked?.kind === 'team_owner' || resolvedTeamId ? 'team-owner' : 'tournament-moderator';
     invite = {
       invitationId: invitationId ?? row.id,

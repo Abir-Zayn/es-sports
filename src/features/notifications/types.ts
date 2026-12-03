@@ -21,7 +21,7 @@ export type InviteStatus = 'pending' | 'accepted' | 'declined' | 'cancelled' | '
 
 export type InviteMeta = {
   invitationId: string;
-  invitationKind: 'team-owner' | 'tournament-moderator' | 'player-squad';
+  invitationKind: 'team-owner' | 'tournament-moderator' | 'player-squad' | 'team-entry';
   tournamentId?: string;
   tournamentName?: string;
   teamId?: string | null;
