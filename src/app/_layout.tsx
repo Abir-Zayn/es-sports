@@ -62,8 +62,7 @@ function AppShell() {
   return (
     <ProfileProvider enabled={active}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      {appReady && (
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="terms" />
           <Stack.Screen name="privacy" />
@@ -121,7 +120,6 @@ function AppShell() {
             <Stack.Screen name="tournament/[id]/teams" />
           </Stack.Protected>
         </Stack>
-      )}
       {!splashDone && (
         <AnimatedSplash ready={appReady} onShown={hideNativeSplash} onDone={endSplash} />
       )}
