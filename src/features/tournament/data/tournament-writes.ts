@@ -21,8 +21,9 @@ export function draftToPayload(id: string, draft: TournamentDraft) {
     ball: draft.ball,
     side_format: draft.sideFormat,
     players_per_side: draft.playersPerSide,
-    min_squad: draft.minSquad,
-    max_squad: draft.maxSquad,
+    // Drafts saved before the bench switch carry preset squad sizes; with the bench off, a squad is one side.
+    min_squad: draft.hasBench ? draft.minSquad : draft.playersPerSide,
+    max_squad: draft.hasBench ? draft.maxSquad : draft.playersPerSide,
     registration_opens: draft.registrationOpens || null,
     registration_deadline: draft.registrationDeadline || null,
   };

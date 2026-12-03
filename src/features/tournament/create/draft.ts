@@ -72,6 +72,8 @@ export const draftSchema = z.preprocess(upgradeDraft, z.object({
   playersPerSide: z.number().int().min(SQUAD_LIMITS.sideMin).max(SQUAD_LIMITS.sideMax).default(defaultSquadRules.playersPerSide),
   minSquad: z.number().int().min(SQUAD_LIMITS.sideMin).max(SQUAD_LIMITS.squadMax).default(defaultSquadRules.minSquad),
   maxSquad: z.number().int().min(SQUAD_LIMITS.sideMin).max(SQUAD_LIMITS.squadMax).default(defaultSquadRules.maxSquad),
+  /** Off: squads are exactly one side. On: maxSquad is the side plus the bench. */
+  hasBench: z.boolean().default(false),
   /** Both optional: empty means open from now, and until the tournament starts. */
   registrationOpens: z.string().max(10).default(''),
   registrationDeadline: z.string().max(10).default(''),
@@ -81,7 +83,7 @@ export type DraftErrors = Partial<Record<keyof TournamentDraft, string>>;
 export const emptyDraft: TournamentDraft = {
   version: 1, name: '', city: '', venue: '', startDate: '', endDate: '', coverUri: '', profileUri: '',
   overs: OVERS.default, competition: 'league', teams: TEAMS.default, groups: GROUPS.min, ball: 'Tennis',
-  sideFormat: 'standard_11', ...defaultSquadRules, registrationOpens: '', registrationDeadline: '',
+  sideFormat: 'custom', playersPerSide: 11, minSquad: 11, maxSquad: 11, hasBench: false, registrationOpens: '', registrationDeadline: '',
 };
 
 export function localDateKey(date: Date): string {
@@ -110,6 +112,7 @@ export function validateDraft(draft: TournamentDraft, today = localDateKey(new D
   if (fitTeams(draft.teams, draft.groups) !== draft.teams) errors.teams = `With ${draft.groups} groups, choose a multiple of ${draft.groups} with at least ${GROUPS.perGroupMin} teams in each.`;
   const squad = squadRulesProblem(draft);
   if (squad) errors.maxSquad = squad;
+  else if (draft.hasBench && draft.maxSquad <= draft.playersPerSide) errors.maxSquad = 'Choose how many bench players, or turn the bench off.';
   return { ...errors, ...registrationErrors(draft) };
 }
 

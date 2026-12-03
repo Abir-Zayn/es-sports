@@ -15,7 +15,7 @@ import { districtOptions } from './districts';
 import { fitTeams, GROUPS, OVERS, oversFormatName, oversPresets, teamPresets, teamRange, type DraftErrors, type TournamentDraft } from './draft';
 import { NumberChoiceField } from './number-choice-field';
 import { CardDivider, SelectionField, SettingsCard } from './settings-card';
-import { SquadFormatFields } from './squad-format-fields';
+import { RegistrationFields, SquadMemberFields } from './squad-format-fields';
 
 type Props = {
   draft: TournamentDraft; errors: DraftErrors; onBusyChange: (busy: boolean) => void; onAddTeams: () => void;
@@ -64,8 +64,9 @@ export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddT
       <NumberChoiceField label="Total Teams" icon={Users} unit="teams" value={draft.teams} {...teamRange(draft.groups)}
         presets={teamPresets(draft.groups)} onChange={(value) => onChange('teams', value)} />
       {errors.teams ? <Text variant="caption" style={[styles.error, styles.locationError]} accessibilityLiveRegion="polite">{errors.teams}</Text> : null}
+      <SquadMemberFields draft={draft} errors={errors} onChange={onChange} />
     </SettingsCard>
-    <SquadFormatFields draft={draft} errors={errors} onChange={onChange} />
+    <RegistrationFields draft={draft} errors={errors} onChange={onChange} />
     <SettingsCard>
       <Pressable accessibilityRole="button" accessibilityLabel="Add teams and staff" onPress={onAddTeams}
         style={({ pressed }) => [styles.addTeams, pressed && styles.pressed]}>
