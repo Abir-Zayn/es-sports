@@ -19,7 +19,7 @@
     "android": {
       "package": "com.essports.app",
       "adaptiveIcon": {
-        "backgroundColor": "#EDEDEF",
+        "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -60,6 +60,9 @@
       "eas": {
         "projectId": "74f43d02-4e84-4d11-8bf9-f3c3b920fe97"
       }
+    },
+    "ios": {
+      "bundleIdentifier": "com.essports.app"
     }
   }
 }
