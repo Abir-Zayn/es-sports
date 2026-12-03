@@ -9,6 +9,7 @@ import { ThemeProvider } from '@/theme';
 import { fetchMyTournaments, type MyTournament } from '../../data/tournament-repository';
 import { emptyDraft, formatDate, localDateKey } from '../draft';
 import { loadDraft, saveDraft } from '../draft-storage';
+import { loadSavedLocation, rememberLocation } from '../saved-location';
 import { TournamentDraftsScreen } from '../tournament-drafts-screen';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -25,6 +26,9 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('@/features/auth/components/auth-provider', () => ({ useAuth: () => ({ session: { user: { id: 'organizer' } } }) }));
 jest.mock('../draft-storage', () => ({ loadDraft: jest.fn(), saveDraft: jest.fn(), draftQueryKey: (id: string) => ['tournament-draft', id] }));
+jest.mock('../saved-location', () => ({
+  loadSavedLocation: jest.fn(), rememberLocation: jest.fn(), savedLocationKey: (id: string) => ['tournament-saved-location', id],
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaView: ({ children }: { children: ReactNode }) => children,
@@ -33,6 +37,8 @@ const load = jest.mocked(loadDraft);
 const save = jest.mocked(saveDraft);
 const pick = jest.mocked(ImagePicker.launchImageLibraryAsync);
 const fetchMine = jest.mocked(fetchMyTournaments);
+const loadLocation = jest.mocked(loadSavedLocation);
+const remember = jest.mocked(rememberLocation);
 const today = localDateKey(new Date());
 const valid = { ...emptyDraft, name: 'Port City Cup', city: 'Chittagong', venue: 'Main Ground', startDate: today, endDate: today };
 async function show(children: ReactNode = <CreateTournamentScreen />) {
@@ -45,6 +51,7 @@ describe('create tournament form', () => {
   beforeEach(() => {
     jest.clearAllMocks(); load.mockResolvedValue(null); save.mockImplementation(async (_id, draft) => draft);
     fetchMine.mockResolvedValue([]);
+    loadLocation.mockResolvedValue(null); remember.mockResolvedValue();
     pick.mockResolvedValue({ canceled: true, assets: null });
   });
   it('shows all requested fields together, with Add teams checking the setup first', async () => {
@@ -85,6 +92,23 @@ describe('create tournament form', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save tournament draft' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, overs: 13, teams: 19 }));
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournaments', params: { saved: '1' } });
+    expect(remember).toHaveBeenCalledWith('organizer', expect.objectContaining({ city: valid.city, venue: valid.venue }));
+  });
+  it('offers the last saved location while the location is empty, and fills it on yes', async () => {
+    loadLocation.mockResolvedValue({ city: 'Sylhet', venue: 'Stadium Ground' });
+    await show();
+    expect(await screen.findByText('Sylhet · Stadium Ground')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Yes, fill it in' }));
+    expect(screen.getByRole('button', { name: 'District, Sylhet' })).toBeTruthy();
+    expect(screen.getByLabelText('Ground or venue').props.value).toBe('Stadium Ground');
+    expect(screen.queryByText('Use your last location?')).toBeNull();
+  });
+  it('hides the saved location on no and leaves the location empty', async () => {
+    loadLocation.mockResolvedValue({ city: 'Sylhet', venue: 'Stadium Ground' });
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: 'No' }));
+    expect(screen.queryByText('Use your last location?')).toBeNull();
+    expect(screen.getByLabelText('Ground or venue').props.value).toBe('');
   });
   it('selects a cover and includes it in the saved draft', async () => {
     load.mockResolvedValue(valid);

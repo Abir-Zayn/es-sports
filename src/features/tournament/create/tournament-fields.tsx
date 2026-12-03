@@ -6,7 +6,7 @@ import Volleyball from 'lucide-react-native/icons/volleyball';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { dp, sp, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { CoverPicker, ProfilePhotoPicker } from './cover-picker';
@@ -15,14 +15,17 @@ import { districtOptions } from './districts';
 import { fitTeams, GROUPS, OVERS, oversFormatName, oversPresets, teamPresets, teamRange, type DraftErrors, type TournamentDraft } from './draft';
 import { NumberChoiceField } from './number-choice-field';
 import { CardDivider, SelectionField, SettingsCard } from './settings-card';
+import type { SavedLocation } from './saved-location';
 import { RegistrationFields, SquadMemberFields } from './squad-format-fields';
 
 type Props = {
   draft: TournamentDraft; errors: DraftErrors; onBusyChange: (busy: boolean) => void; onAddTeams: () => void;
   onChange: <K extends keyof TournamentDraft>(key: K, value: TournamentDraft[K]) => void;
+  /** The last location used on this device, offered while the location is empty. */
+  savedLocation?: SavedLocation | null; onDismissSavedLocation?: () => void;
 };
 
-export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddTeams }: Props) {
+export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddTeams, savedLocation, onDismissSavedLocation }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [photoError, setPhotoError] = useState('');
@@ -47,6 +50,15 @@ export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddT
     </SettingsCard>
     <SettingsCard>
       <Text style={styles.locationHeading}>Tournament location</Text>
+      {savedLocation && !draft.city && !draft.venue ? <View style={styles.prompt} accessibilityLiveRegion="polite">
+        <Text variant="caption" muted style={styles.promptText}>Use your last location?</Text>
+        <Text style={styles.promptText}>{`${savedLocation.city} · ${savedLocation.venue}`}</Text>
+        <View style={styles.promptActions}>
+          <Button label="No" variant="ghost" size="compact" onPress={onDismissSavedLocation} />
+          <Button label="Yes, fill it in" variant="secondary" size="compact"
+            onPress={() => { onChange('city', savedLocation.city); onChange('venue', savedLocation.venue); }} />
+        </View>
+      </View> : null}
       <SelectionField label="District" icon={MapPin} placeholder="Select district" value={draft.city} options={districtOptions} onChange={(value) => onChange('city', value)} />
       <CardDivider />
       <TextInput accessibilityLabel="Ground or venue" placeholder="Add ground or venue" placeholderTextColor={colors.textMuted} value={draft.venue}
@@ -83,6 +95,8 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   name: { ...typography.headlineLg, color: colors.text, paddingVertical: spacing.sm, paddingHorizontal: 0, minHeight: dp(48), textAlignVertical: 'center' },
   locationHeading: { textAlign: 'center', padding: spacing.lg, paddingBottom: 0 },
   locationInput: { minHeight: dp(54), fontSize: sp(16), color: colors.text, textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  prompt: { gap: spacing.xs, marginHorizontal: spacing.lg, marginTop: spacing.md, padding: spacing.md, borderRadius: dp(12), backgroundColor: colors.primarySoft },
+  promptText: { textAlign: 'center' }, promptActions: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.xs },
   error: { color: colors.dangerSoftText }, locationError: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   addTeams: { minHeight: dp(76), padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md }, addCopy: { flex: 1, gap: spacing.xs },
   pressed: { transform: [{ scale: 0.95 }] },

@@ -13,6 +13,7 @@ import { radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles,
 import { emptyDraft, validateDraft, type DraftErrors, type TournamentDraft } from './draft';
 import { draftQueryKey, loadDraft, saveDraft } from './draft-storage';
 import { tournamentErrorText } from '../data/tournament-errors';
+import { loadSavedLocation, rememberLocation, savedLocationKey } from './saved-location';
 import { TournamentFields } from './tournament-fields';
 import { usePublishTournament } from './use-publish-tournament';
 import { useDraftAutosave } from './use-draft-autosave';
@@ -43,6 +44,8 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
   const [errors, setErrors] = useState<DraftErrors>({});
   const [leaving, setLeaving] = useState(false);
   const [pickingCover, setPickingCover] = useState(false);
+  const [locationDismissed, setLocationDismissed] = useState(false);
+  const savedLocation = useQuery({ queryKey: savedLocationKey(userId), queryFn: () => loadSavedLocation(userId), enabled: Boolean(userId) });
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const saving = useRef(false);
   const mounted = useRef(true);
@@ -71,6 +74,10 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
     mutation.reset();
     publisher.reset();
   }
+  /** Kept for the next tournament's "use your last location?" prompt. Never blocks or fails the save. */
+  function keepLocation(value: TournamentDraft) {
+    void rememberLocation(userId, value).then(() => queryClient.invalidateQueries({ queryKey: savedLocationKey(userId) }));
+  }
   async function save(validate = true) {
     if (saving.current || pickingCover) return;
     Keyboard.dismiss();
@@ -85,6 +92,7 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
       const stored = await mutation.mutateAsync(draft);
       if (!mounted.current) return;
       queryClient.setQueryData(draftQueryKey(userId), stored);
+      keepLocation(stored);
       router.replace({ pathname: '/tournaments', params: { saved: '1' } });
     } catch { autosave.resume(); }
     finally { saving.current = false; }
@@ -100,6 +108,7 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
     try {
       await autosave.stop();
       const id = await publisher.mutateAsync(draft);
+      keepLocation(draft);
       if (!mounted.current) return;
       router.replace({ pathname: '/tournament/[id]', params: { id } });
       // Teams live on the server, so owner search and invites reach real players. Back returns to the tournament.
@@ -121,7 +130,8 @@ function TournamentForm({ userId, initial }: { userId: string; initial: Tourname
       keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
       <View pointerEvents={mutation.isPending ? 'none' : 'auto'}>
         <TournamentFields draft={draft} errors={errors} onChange={change} onBusyChange={setPickingCover}
-          onAddTeams={() => { void publish('teams'); }} />
+          onAddTeams={() => { void publish('teams'); }}
+          savedLocation={locationDismissed ? null : savedLocation.data} onDismissSavedLocation={() => setLocationDismissed(true)} />
       </View>
       {Object.values(errors).some(Boolean) ? <Text accessibilityRole="alert" style={styles.error}>Check the highlighted fields to save your tournament.</Text> : null}
       {mutation.isError ? <Text accessibilityRole="alert" style={styles.error}>Could not save your draft. Your entries are still here. Please try again.</Text> : null}
