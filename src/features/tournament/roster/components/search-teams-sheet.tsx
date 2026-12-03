@@ -57,7 +57,10 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
   return (
     <>
       <Text muted>Find any registered team. A team with an owner joins once its owner accepts your request; a team without one joins now.</Text>
-      <SearchField value={query} onChangeText={setQuery} placeholder="Search by team name or short name" accessibilityLabel="Search teams" />
+      {/* SearchField grows along its parent's main axis; a row makes that its width, not its height. */}
+      <View style={styles.searchRow}>
+        <SearchField value={query} onChangeText={setQuery} placeholder="Search by team name or short name" accessibilityLabel="Search teams" />
+      </View>
       {add.isError ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{rosterErrorText(add.error)}</Text> : null}
       <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
         {teams.isPending ? <ActivityIndicator color={colors.link} accessibilityLabel="Searching teams" />
@@ -89,6 +92,7 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
 }
 
 const styles = StyleSheet.create({
+  searchRow: { flexDirection: 'row' },
   list: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
   names: { flex: 1, minWidth: 0, gap: 2 },
