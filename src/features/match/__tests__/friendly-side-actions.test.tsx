@@ -59,7 +59,7 @@ describe('matchup card side buttons', () => {
   it('searches your teams from the more sheet and plays the side as the one picked', async () => {
     await show();
     await fireEvent.press(screen.getByRole('button', { name: 'More options for Team B' }));
-    await fireEvent.press(screen.getByRole('button', { name: /^Search teams\./ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Search Teams\./ }));
     await fireEvent.changeText(await screen.findByPlaceholderText('Search your teams'), 'karna');
     expect(screen.queryByRole('button', { name: 'Use Agrabad Tigers' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Use Karnaphuli Kings' }));
@@ -71,11 +71,11 @@ describe('matchup card side buttons', () => {
   it('offers to unlink a side that plays as a team', async () => {
     await show();
     await fireEvent.press(screen.getByRole('button', { name: 'More options for Team A' }));
-    await fireEvent.press(screen.getByRole('button', { name: /^Search teams\./ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Search Teams\./ }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Use Karnaphuli Kings' }));
     await screen.findByText('2 in squad');
     await fireEvent.press(screen.getByRole('button', { name: 'More options for Team A' }));
     expect(screen.getByRole('button', { name: /^Unlink Karnaphuli Kings\./ })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Search teams\./ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Search Teams\./ })).toBeNull();
   });
 });

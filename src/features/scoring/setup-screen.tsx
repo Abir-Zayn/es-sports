@@ -49,8 +49,8 @@ export function ScorerSetupScreen() {
 
   const decision = t(setup.decision === 'bat' ? 'match.toss.decisionBat' : 'match.toss.decisionBowl');
   const askToss = !chase && !setup.preset;
-  let step = 0;
-  const next = () => (step += 1);
+  const askXi = askToss && !tournament;
+  const openersStep = 1 + Number(askToss) + Number(askXi);
   const summary = t('scoring.setup.summary', {
     striker: playerName(normalized, normalized.strikerId), nonStriker: playerName(normalized, normalized.nonStrikerId),
     bowler: playerName(normalized, normalized.bowlerId),
@@ -65,17 +65,17 @@ export function ScorerSetupScreen() {
     {chase ? <ScorerNotice>{t('scoring.setup.chaseNotice', { team: teams[batting].team.name, runs: score.runs + 1 })}</ScorerNotice> : null}
     {setup.preset && !chase ? <ScorerNotice>{t('scoring.setup.presetNotice', { tossTeam: teams[setup.tossWinner].team.name, decision, battingTeam: teams[batting].team.name })}</ScorerNotice> : null}
     {askToss ? <>
-      <StepHeader step={next()} title={t('scoring.setup.tossStep')} detail={t('scoring.setup.tossDetail')} />
+      <StepHeader step={1} title={t('scoring.setup.tossStep')} detail={t('scoring.setup.tossDetail')} />
       <TossPicker setup={setup} batting={batting} onChange={configure} />
     </> : null}
-    {askToss && !tournament ? <>
-      <StepHeader step={next()} title={t('scoring.xi.title')} detail={t('scoring.xi.detail', { size: setup.playersPerSide })} />
+    {askXi ? <>
+      <StepHeader step={2} title={t('scoring.xi.title')} detail={t('scoring.xi.detail', { size: setup.playersPerSide })} />
       <PlayingXiEditor setup={normalized} onChange={configure} />
     </> : null}
-    <StepHeader step={next()} title={t('scoring.openers.section')}
+    <StepHeader step={openersStep} title={t('scoring.openers.section')}
       detail={t('scoring.openers.detail', { batting: teams[batting].team.name, bowling: teams[otherTeam(batting)].team.name })} />
     <OpeningPlayers setup={normalized} batting={batting} onChange={configure} />
-    <StepHeader step={next()} title={t('scoring.setup.optionsStep')} />
+    <StepHeader step={openersStep + 1} title={t('scoring.setup.optionsStep')} />
     <SwitchRow title={t('scoring.setup.recordShotsTitle')} detail={t('scoring.setup.recordShotsDetail')} value={setup.recordShots}
       onChange={(recordShots) => configure({ ...normalized, recordShots })} />
   </ScorerFrame>;

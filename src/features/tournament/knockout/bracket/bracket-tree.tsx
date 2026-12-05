@@ -19,14 +19,13 @@ export function BracketTree({ bracket, selected, onSelect }: Props) {
   const styles = useThemedStyles(createStyles);
   const rows = [...bracket.stages].reverse().filter((s) => s.name !== 'Final' && s.matches.length <= TREE_MAX_PER_ROW);
   if (rows.length === 0) return null;
-  let above = bracket.final ? 1 : 0;
   return (
     // Pulled up over the section gap so the first line meets the final card above.
     <View style={[styles.tree, bracket.final ? styles.attached : null]} accessibilityLabel="Knockout bracket">
-      {rows.map((row) => {
+      {rows.map((row, i) => {
+        const above = i === 0 ? (bracket.final ? 1 : 0) : rows[i - 1].matches.length;
         // Join to the row above only where each match above is fed by exactly two below.
         const joined = above > 0 && row.matches.length === above * 2;
-        above = row.matches.length;
         return (
           <View key={row.name}>
             {joined ? <Forks count={row.matches.length / 2} /> : <View style={styles.spacer} />}
