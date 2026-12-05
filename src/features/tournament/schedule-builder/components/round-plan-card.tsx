@@ -28,9 +28,9 @@ export function RoundPlanCard({ plan, teams, onDraw }: Props) {
               <Text style={[styles.team, styles.right]} numberOfLines={1}>{name(away ?? '')}</Text>
             </View>
           ))}
-          <Text muted>Every match up to the final is added. Later matches show "Winner of Match N" until those are played.</Text>
+          <Text muted>Every match up to the final is added. Later matches show “Winner of Match N” until those are played.</Text>
         </>
-      ) : <Text muted>This round's group matches are added. Earlier rounds stay as they are.</Text>}
+      ) : <Text muted>This round’s group matches are added. Earlier rounds stay as they are.</Text>}
       <Button label={knockout ? 'Draw knockout matches' : `Draw round ${plan.round + 1} matches`} onPress={onDraw} />
     </Card>
   );
