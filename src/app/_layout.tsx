@@ -1,17 +1,19 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { AnimatedSplash } from '@/components/splash/animated-splash';
-import { AuthProvider, useAuth } from '@/features/auth';
+import { accountState, isAccountActive, isSessionRevokedError } from '@/features/account';
+import { AuthProvider, signOut, useAuth } from '@/features/auth';
 import { usePushNotifications } from '@/features/notifications';
 import { ProfileProvider } from '@/features/profile/profile-provider';
 import { useOutboxRecovery } from '@/features/scoring/use-outbox-recovery';
 import { useTeamMembershipUpdates } from '@/features/team/data/use-team-membership-updates';
 import { AutoOpenWhatsNew } from '@/features/whats-new';
-import { I18nProvider, useLocaleHydrated } from '@/i18n';
+import { I18nProvider, useLocaleHydrated, useTranslation } from '@/i18n';
 import { watchAppFocus } from '@/lib/app-focus';
 import { watchBackgroundUpdates } from '@/lib/background-updates';
 import { queryClient } from '@/lib/query-client';
@@ -21,13 +23,35 @@ SplashScreen.preventAutoHideAsync();
 
 function AppShell() {
   const { session, isLoading } = useAuth();
+  const account = useQuery(accountState(session?.user.id));
+  const active = isAccountActive(session, account.data?.status, account.error);
+  const activeUserId = active ? session?.user.id : undefined;
+  const reactivationShown = useRef(false);
+  const signingOutRevoked = useRef(false);
+  const { t } = useTranslation();
   const localeHydrated = useLocaleHydrated();
-  const appReady = !isLoading && localeHydrated;
+  const appReady = !isLoading && localeHydrated && (!session || !account.isPending);
   const { colors, scheme } = useTheme();
   const [splashDone, setSplashDone] = useState(false);
-  useOutboxRecovery(session?.user.id);
-  useTeamMembershipUpdates(session?.user.id);
-  usePushNotifications(session?.user.id, !isLoading && !!session);
+  useOutboxRecovery(activeUserId);
+  useTeamMembershipUpdates(activeUserId);
+  usePushNotifications(activeUserId, !isLoading && active);
+  useEffect(() => {
+    if (!session) {
+      reactivationShown.current = false;
+      signingOutRevoked.current = false;
+      return;
+    }
+    if (isSessionRevokedError(account.error) && !signingOutRevoked.current) {
+      signingOutRevoked.current = true;
+      void signOut();
+      return;
+    }
+    if (localeHydrated && account.data?.reactivated && !reactivationShown.current) {
+      reactivationShown.current = true;
+      Alert.alert(t('account.reactivated'));
+    }
+  }, [session, account.error, account.data?.reactivated, localeHydrated, t]);
   useEffect(() => watchAppFocus(), []);
   useEffect(() => watchBackgroundUpdates(), []);
 
@@ -36,10 +60,9 @@ function AppShell() {
   const endSplash = useCallback(() => setSplashDone(true), []);
 
   return (
-    <>
+    <ProfileProvider enabled={active}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      {appReady && (
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="terms" />
           <Stack.Screen name="privacy" />
@@ -50,10 +73,14 @@ function AppShell() {
             <Stack.Screen name="login" />
             <Stack.Screen name="sign-up" />
           </Stack.Protected>
-          <Stack.Protected guard={!!session}>
+          <Stack.Protected guard={!!session && !active}>
+            <Stack.Screen name="account-recovery" />
+          </Stack.Protected>
+          <Stack.Protected guard={active}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="search" />
             <Stack.Screen name="settings" />
+            <Stack.Screen name="manage-account" />
             <Stack.Screen name="profile/edit" />
             <Stack.Screen name="player/[id]" />
             <Stack.Screen name="scorer/[id]" />
@@ -93,12 +120,11 @@ function AppShell() {
             <Stack.Screen name="tournament/[id]/teams" />
           </Stack.Protected>
         </Stack>
-      )}
       {!splashDone && (
         <AnimatedSplash ready={appReady} onShown={hideNativeSplash} onDone={endSplash} />
       )}
-      {splashDone && appReady && session ? <AutoOpenWhatsNew /> : null}
-    </>
+      {splashDone && appReady && active ? <AutoOpenWhatsNew /> : null}
+    </ProfileProvider>
   );
 }
 
@@ -108,9 +134,7 @@ export default function RootLayout() {
       <I18nProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <ProfileProvider>
-              <AppShell />
-            </ProfileProvider>
+            <AppShell />
           </AuthProvider>
         </QueryClientProvider>
       </I18nProvider>

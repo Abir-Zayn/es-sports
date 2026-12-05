@@ -417,3 +417,6 @@ enabled = true
 # Called by pg_cron with no credentials; it only sends what the database queued (see send-push/index.ts).
 [functions.send-push]
 verify_jwt = false
+
+[functions.purge-accounts]
+verify_jwt = false
