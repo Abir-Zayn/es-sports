@@ -70,6 +70,15 @@ describe('fileOutboxStore', () => {
     expect(kept[0]).toMatch(/\.unreadable$/);
   });
 
+  it('round-trips mid-match record-shots toggles', () => {
+    const ops: OutboxRecord['ops'] = [
+      { kind: 'record-shots', recordShots: false },
+      { kind: 'record-shots', recordShots: true },
+    ];
+    fileOutboxStore.write(record(ops));
+    expect(fileOutboxStore.read('user-1', MATCH)).toEqual(record(ops));
+  });
+
   it('only accepts a stored match id as a file name', () => {
     expect(() => fileOutboxStore.write({ ...record([reopen]), matchId: '../escape' })).toThrow();
     expect(fileOutboxStore.read('user-1', '../escape')).toBeNull();

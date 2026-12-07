@@ -66,4 +66,41 @@ describe('shot records', () => {
     const skipped = scorerReducer(record(saved, 2, 'two'), { type: 'shot', id: 'skip' });
     expect(skipped.score?.shots).toHaveLength(1);
   });
+
+  it('can skip shot recording mid-match without losing earlier shots, and re-enable it later', () => {
+    let state = scorerReducer(record(begin(), 4, 'b1'), { type: 'shot', angle: 270, id: 's1' });
+    // Score a ball that opens a pending shot, then skip for the rest of the match.
+    state = record(state, 2, 'b2');
+    expect(state.pendingShot?.deliveryId).toBe('b2');
+    state = scorerReducer(state, { type: 'record-shots', value: false, id: 'off' });
+    expect(state.setup.recordShots).toBe(false);
+    expect(state.pendingShot).toBeNull();
+    // Subsequent scoring balls do not ask for a shot direction, and earlier shots stay intact.
+    state = record(state, 6, 'b3');
+    expect(state.pendingShot).toBeNull();
+    expect(state.score?.runs).toBe(12);
+    expect(state.score?.shots).toEqual([{ batterId: 'KK-0', runs: 4, angle: 270 }]);
+    // Re-enabling mid-match prompts again for future scoring balls and appends new shots.
+    state = scorerReducer(state, { type: 'record-shots', value: true, id: 'on' });
+    expect(state.setup.recordShots).toBe(true);
+    state = record(state, 4, 'b4');
+    expect(state.pendingShot?.deliveryId).toBe('b4');
+    state = scorerReducer(state, { type: 'shot', angle: 45, id: 's4' });
+    expect(state.score?.shots).toEqual([
+      { batterId: 'KK-0', runs: 4, angle: 270 },
+      { batterId: 'KK-0', runs: 4, angle: 45 },
+    ]);
+  });
+
+  it('can start with shot recording off and turn it on mid-match, and undo ignores the toggle', () => {
+    let state = scorerReducer(newSession({ ...initialSetup, recordShots: false }), { type: 'start', id: 'start' });
+    state = record(state, 2, 'b1');
+    expect(state.pendingShot).toBeNull();
+    state = scorerReducer(state, { type: 'record-shots', value: true, id: 'on' });
+    state = record(state, 4, 'b2');
+    expect(state.pendingShot?.deliveryId).toBe('b2');
+    const undone = scorerReducer(state, { type: 'undo', id: 'u1' });
+    expect(undone.setup.recordShots).toBe(true);
+    expect(undone.score?.runs).toBe(2);
+  });
 });

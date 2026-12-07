@@ -6,6 +6,7 @@ import { canScoreMatch, fetchEvents, fetchPlayers, findMatch, isUuid } from './m
 import { FRIENDLY_REF_PREFIX, setupFromRows } from './match-rows';
 import { outboxes } from './outboxes';
 import { replayEvents } from './replay';
+import { MatchForfeitedError } from './scoring-errors';
 import { stagedSetup } from './staged-setups';
 import { whenAllSaved } from './sync-queue';
 
@@ -39,6 +40,8 @@ export async function loadScorer(routeId: string, userId: string): Promise<Loade
       saved: { matchExists: false, auditLength: 0, resultKey: null },
     };
   }
+  // A forfeited match can never be scored again, so say that instead of the generic refusal.
+  if (match.status === 'forfeited') throw new MatchForfeitedError();
   if (!(await canScoreMatch(match.id))) throw new Error(t('scoring.errors.onlyAssignedScorer'));
   const outbox = outboxes.outboxFor(userId, match.id, match.fixture_ref ?? routeId);
   await outbox.flush();

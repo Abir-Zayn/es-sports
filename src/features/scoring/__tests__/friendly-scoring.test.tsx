@@ -33,6 +33,7 @@ jest.mock('../data/match-repository', () => ({
   fetchPlayers: jest.fn(),
   fetchEvents: jest.fn(),
   createMatch: jest.fn().mockResolvedValue(undefined),
+  setRecordShots: jest.fn().mockResolvedValue(undefined),
   applyOp: jest.fn().mockResolvedValue(undefined),
   saveResult: jest.fn().mockResolvedValue(undefined),
   reopenMatch: jest.fn().mockResolvedValue(undefined),

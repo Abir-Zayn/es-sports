@@ -54,6 +54,9 @@ export const enScoring = {
   'scoring.pad.freeHitBanner': 'Free hit on the next legal delivery',
   'scoring.pad.swapBattersA11y': 'Swap striker and non-striker',
   'scoring.pad.bowlerStats': '{{overs}}-{{maidens}}-{{runs}}-{{wickets}} · Econ {{econ}}',
+  'scoring.pad.recordShotsTitle': 'Record shot direction',
+  'scoring.pad.recordShotsOn': 'Asking after scoring shots · switch off to skip',
+  'scoring.pad.recordShotsOff': 'Skipped for now · switch back on anytime',
 
   'scoring.keypad.deadLabel': 'DEAD',
   'scoring.keypad.undoLabel': 'UNDO',
@@ -138,6 +141,7 @@ export const enScoring = {
   'scoring.shot.hint': 'One tap saves the zone. Or place it on the field and save.',
   'scoring.shot.directionPrefix': 'Direction',
   'scoring.shot.skip': 'Skip',
+  'scoring.shot.skipRestOfMatch': 'Skip for rest of match',
   'scoring.shot.save': 'Save shot',
   'scoring.shot.notice': 'Shown only for runs off the bat. 4s and 6s snap to the boundary.',
   'scoring.shot.zoneGroupA11y': 'Shot zone',

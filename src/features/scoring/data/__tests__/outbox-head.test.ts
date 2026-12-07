@@ -1,8 +1,9 @@
 import { OutboxConflictError, OutboxRejectedError } from '../outbox';
+import { OutboxForfeitedError } from '../outbox-errors';
 import { opId, type OutboxOp } from '../outbox-ops';
 import { memoryOutboxStore, type OutboxStore } from '../outbox-store';
 import { createOutboxRegistry } from '../outboxes';
-import { ScoringConflictError, scoringError } from '../scoring-errors';
+import { isFinalCode, MatchForfeitedError, ScoringConflictError, scoringError } from '../scoring-errors';
 
 jest.mock('../match-repository', () => ({}));
 
@@ -202,5 +203,40 @@ describe('scoringError', () => {
     expect(scoringError({ code: 'ESC01', message: 'x' })).toBeInstanceOf(ScoringConflictError);
     const other = { code: '23505', message: 'x' };
     expect(scoringError(other)).toBe(other);
+  });
+
+  it('turns FRF01 into the forfeited error, which no retry can fix', () => {
+    const refused = scoringError({ code: 'FRF01', message: 'This match was forfeited' });
+    expect(refused).toBeInstanceOf(MatchForfeitedError);
+    expect(isFinalCode(refused)).toBe(true);
+  });
+});
+
+describe('a match forfeited while changes were still unsent', () => {
+  const forfeitedServer = () => {
+    const server = guardedServer();
+    server.state.fail = scoringError({ code: 'FRF01', message: 'This match was forfeited' });
+    return server;
+  };
+
+  it('stops at once, says the match was forfeited and keeps the changes for discarding', async () => {
+    const server = forfeitedServer();
+    const box = phone(server, 5).registry.outboxFor(USER, MATCH, REF);
+    box.push(ball('b1'));
+    await expect(box.flush()).rejects.toBeInstanceOf(OutboxForfeitedError);
+    expect(server.state.calls).toHaveLength(1);
+    expect(box.status.stopped).toBeInstanceOf(OutboxForfeitedError);
+    expect(box.status.stopped?.message).toContain('forfeited');
+    expect(box.pending).toBe(1);
+  });
+
+  it('never tries to send another change once the match was forfeited', async () => {
+    const server = forfeitedServer();
+    const box = phone(server, 5).registry.outboxFor(USER, MATCH, REF);
+    box.push(ball('b1'));
+    await box.flush().catch(() => undefined);
+    box.push(ball('b2'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(server.state.calls).toHaveLength(1);
   });
 });

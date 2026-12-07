@@ -34,9 +34,22 @@ export class OutboxRejectedError extends OutboxStoppedError {
   }
 }
 
+/**
+ * The match was forfeited while this phone still held unsent changes. They can never be sent, only discarded,
+ * so the scorer is told what happened instead of being asked to try again.
+ */
+export class OutboxForfeitedError extends OutboxStoppedError {
+  constructor(userId: string, matchId: string, pending: number) {
+    super(userId, matchId, pending, t('scoring.errors.forfeitedStopped', { changes: plural(pending) }));
+  }
+}
+
 /** Scoring was taken from this account (a scorer handover): the server refuses its writes as not allowed. */
 export const isNotAllowed = (stopped: OutboxStoppedError | undefined): stopped is OutboxRejectedError =>
   stopped instanceof OutboxRejectedError && stopped.code === '42501';
+
+export const isForfeited = (stopped: OutboxStoppedError | undefined): stopped is OutboxForfeitedError =>
+  stopped instanceof OutboxForfeitedError;
 
 export function operationName(op: OutboxOp): string {
   if (op.kind === 'event') {
@@ -46,6 +59,7 @@ export function operationName(op: OutboxOp): string {
   const map = {
     create: 'scoring.errors.opCreate',
     start: 'scoring.errors.opStart',
+    'record-shots': 'scoring.errors.opRecordShots',
     result: 'scoring.errors.opResult',
     reopen: 'scoring.errors.opReopen',
   } as const;
