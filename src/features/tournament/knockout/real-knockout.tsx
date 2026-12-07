@@ -67,6 +67,7 @@ export function RealKnockout({ tournament: t, isOwner = false }: Props) {
   const latest = views[views.length - 1];
   const groupRounds = views.slice(0, -1).filter((r) => r.kind === 'groups');
   const open = (m: BracketMatch) => {
+    // A forfeited match is neither live nor a result, so it opens on Info.
     if (m.matchId) openMatch(m.matchId, m.state === 'live' ? 'live' : m.state === 'result' ? 'result' : 'upcoming');
   };
   const final = bracket.final;
