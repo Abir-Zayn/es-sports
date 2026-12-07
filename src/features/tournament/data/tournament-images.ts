@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 
 import { TournamentError } from './tournament-errors';
+import { readImage } from './read-image';
 
 const BUCKET = 'avatars';
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -17,11 +18,8 @@ export function imagePathOf(url: string | null | undefined): string | null {
 
 /** Uploads a picked tournament image under a fresh name in the owner's own folder and returns its public URL. */
 export async function uploadTournamentImage(userId: string, tournamentId: string, kind: 'cover' | 'profile', uri: string): Promise<string> {
-  const response = await fetch(uri);
-  if (!response.ok) throw new TournamentError('Could not read the chosen image. Please pick it again.', null);
-  const bytes = await response.arrayBuffer();
+  const { bytes, type } = await readImage(uri);
   if (bytes.byteLength > MAX_BYTES) throw new TournamentError('Images must be under 2 MB. Choose a smaller photo.', null);
-  const type = response.headers.get('content-type');
   const contentType = type && ['image/png', 'image/webp'].includes(type) ? type : 'image/jpeg';
   // A new name per upload: the old file stays valid until the tournament row points at the new one, then it is removed.
   const path = `${userId}/tournament/${tournamentId}/${kind}-${Date.now()}`;

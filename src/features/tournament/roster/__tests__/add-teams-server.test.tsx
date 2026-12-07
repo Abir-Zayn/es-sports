@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import type { ReactNode } from 'react';
+import { Alert } from 'react-native';
 
 import { ThemeProvider } from '@/theme';
 
@@ -184,11 +185,16 @@ describe('teams and staff of a published tournament', () => {
         .mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///new-cover.jpg', width: 800, height: 450 }] });
 
       await show();
-      await fireEvent.press(screen.getByRole('button', { name: 'Edit Alpha photos' }));
-      expect(await screen.findByText('Alpha photos')).toBeTruthy();
-      await fireEvent.press(screen.getByRole('button', { name: 'Replace profile photo' }));
-      await fireEvent.press(screen.getByRole('button', { name: 'Replace cover photo' }));
-      await fireEvent.press(screen.getByRole('button', { name: 'Save photos' }));
+      // Tapping a photo offers Change or Remove; choose Change.
+      jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => buttons?.[0]?.onPress?.());
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit Alpha photo' }));
+      expect(await screen.findByText('Edit team')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Change team profile photo' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Change team cover photo' }));
+      await fireEvent.changeText(screen.getByLabelText('Team name'), 'Alpha Kings');
+      await fireEvent.press(screen.getByRole('button', { name: 'Save team' }));
+
+      await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('rename_tournament_team', { p_tournament: T, p_team: 'a', p_name: 'Alpha Kings' }));
 
       await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('update_tournament_team_images', {
         p_tournament: T,

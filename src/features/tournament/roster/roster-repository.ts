@@ -130,7 +130,7 @@ export async function updateTeamImages(
   fail(allowed ? null : 'Only tournament staff or the team owner can update team photos.');
   return commit({
     ...roster,
-    teams: roster.teams.map((t) => (t.id === teamId ? { ...t, logoUrl: input.logoUri || null, coverUrl: input.coverUri || null } : t)),
+    teams: roster.teams.map((t) => (t.id === teamId ? { ...t, name: input.name ?? t.name, logoUrl: input.logoUri || null, coverUrl: input.coverUri || null } : t)),
   });
 }
 

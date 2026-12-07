@@ -50,7 +50,7 @@ export function TeamRow({ team, maxSquad, caps, busy, onInviteOwner, onReinviteO
         {canEditPhotos ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Change ${team.name} logo and cover`}
+            accessibilityLabel={`Edit ${team.name} photo`}
             disabled={busy}
             onPress={onEditPhotos}
             style={({ pressed }) => pressed && styles.pressed}
@@ -60,9 +60,13 @@ export function TeamRow({ team, maxSquad, caps, busy, onInviteOwner, onReinviteO
         ) : avatar}
         <View style={styles.names}>
           <View style={styles.nameLine}>
-            <Text style={styles.name} numberOfLines={1}>
-              {team.name}
-            </Text>
+            {canEditPhotos ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${team.name}`} disabled={busy} onPress={onEditPhotos} style={styles.nameButton}>
+                {({ pressed }) => <Text style={[styles.name, pressed && styles.pressed]} numberOfLines={1}>{team.name}</Text>}
+              </Pressable>
+            ) : (
+              <Text style={styles.name} numberOfLines={1}>{team.name}</Text>
+            )}
             {team.eliminated ? (
               <AppBadge label="Eliminated" backgroundColor={colors.dangerSoft} color={colors.dangerSoftText} />
             ) : (
@@ -86,9 +90,6 @@ export function TeamRow({ team, maxSquad, caps, busy, onInviteOwner, onReinviteO
       </View>
       <View style={styles.actions}>
         <Button label="Squad" variant="secondary" size="compact" accessibilityLabel={`View ${team.name} squad`} onPress={onViewSquad} />
-        {canEditPhotos ? (
-          <Button label="Photos" variant="secondary" size="compact" disabled={busy} accessibilityLabel={`Edit ${team.name} photos`} onPress={onEditPhotos} />
-        ) : null}
         {canInvite ? (
           <Button label={team.owner?.status === 'declined' ? 'Invite someone else' : 'Invite owner'} size="compact" disabled={busy} accessibilityLabel={`Invite owner for ${team.name}`} onPress={onInviteOwner} />
         ) : null}
@@ -116,6 +117,7 @@ const createStyles = (colors: Palette) =>
     names: { flex: 1, minWidth: 0, gap: spacing.xs / 2 },
     nameLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     name: { flexShrink: 1, ...typography.bodyMd },
+    nameButton: { flexShrink: 1 },
     owner: { ...typography.bodySm, color: colors.textMuted },
     ownerSet: { color: colors.link },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginLeft: sizes.avatar + spacing.md },

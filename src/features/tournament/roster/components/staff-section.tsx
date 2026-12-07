@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { INVITES_ENABLED, MAX_MODERATORS, moderatorCount, type Capabilities } from '../permissions';
@@ -43,7 +43,7 @@ export function StaffSection({ roster, meId, caps, busy, onInvite, onRemove, onR
   const styles = useThemedStyles(createStyles);
   const count = moderatorCount(roster);
   return (
-    <Card style={styles.section}>
+    <View style={styles.section}>
       <View style={styles.heading}>
         <Text accessibilityRole="header" style={styles.title}>
           Tournament staff
@@ -86,7 +86,7 @@ export function StaffSection({ roster, meId, caps, busy, onInvite, onRemove, onR
       {caps.manageStaff && INVITES_ENABLED ? (
         <Button label="Invite moderator" variant="secondary" disabled={busy || count >= MAX_MODERATORS} onPress={onInvite} />
       ) : null}
-    </Card>
+    </View>
   );
 }
 
