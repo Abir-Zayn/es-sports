@@ -100,8 +100,22 @@ describe('add teams screen', () => {
     await show();
     await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
     await fireEvent.changeText(screen.getByLabelText('Team name'), 'K');
+    expect(screen.getByText('Team names are 2 to 40 characters.')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Create team' }).at(-1)).toBeDisabled();
+  });
+
+  it('creates a team with photos in the same sheet, filling in the short name', async () => {
+    jest.mocked(ImagePicker.launchImageLibraryAsync)
+      .mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///team-logo.jpg', width: 200, height: 200 }] });
+    await show();
+    await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
+    expect(screen.queryByText('Edit team')).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Team name'), 'Sylhet Sixers');
+    expect(screen.getByLabelText('Short name').props.value).toBe('SS');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add team profile photo' }));
     await fireEvent.press(screen.getAllByRole('button', { name: 'Create team' }).at(-1)!);
-    expect(await screen.findByText('Enter a team name of 2 to 40 characters.')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Edit Sylhet Sixers' })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByLabelText('Short name')).toBeNull());
   });
 
   it('lets the owner close and re-open registration, then lock the rosters after confirming', async () => {
@@ -131,7 +145,7 @@ describe('add teams screen', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/tournament/squad', params: { tournamentId: 'draft:me', teamId: 'team-1' } });
   });
 
-  it('uploads and removes team profile and cover photos in the local roster', async () => {
+  it('edits a team name and photos from its name, with no separate photos button', async () => {
     jest.mocked(ImagePicker.launchImageLibraryAsync)
       .mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///team-logo.jpg', width: 200, height: 200 }] })
       .mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///team-cover.jpg', width: 800, height: 450 }] });
@@ -140,13 +154,28 @@ describe('add teams screen', () => {
     await fireEvent.changeText(screen.getByLabelText('Team name'), 'Chattogram Strikers');
     await fireEvent.press(screen.getAllByRole('button', { name: 'Create team' }).at(-1)!);
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Edit Chattogram Strikers photos' }));
-    expect(await screen.findByText('Chattogram Strikers photos')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Upload profile photo' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Upload cover photo' }));
-    expect(screen.getByRole('button', { name: 'Remove team profile photo' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Remove team cover photo' })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Save photos' }));
-    await waitFor(() => expect(screen.queryByText('Chattogram Strikers photos')).toBeNull());
+    expect(await screen.findByRole('button', { name: 'Edit Chattogram Strikers photo' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Edit Chattogram Strikers photos' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit Chattogram Strikers' }));
+    expect(await screen.findByText('Edit team')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Upload profile photo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Upload cover photo' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add team profile photo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add team cover photo' }));
+    await fireEvent.changeText(screen.getAllByLabelText('Team name').at(-1)!, ' Chattogram Kings ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save team' }));
+    await waitFor(() => expect(screen.queryByText('Edit team')).toBeNull());
+    expect(screen.getByText('Chattogram Kings')).toBeTruthy();
+  });
+
+  it('refuses a one-letter team name', async () => {
+    await show();
+    await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
+    await fireEvent.changeText(screen.getByLabelText('Team name'), 'Chattogram Strikers');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Create team' }).at(-1)!);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Edit Chattogram Strikers' }));
+    await fireEvent.changeText(screen.getAllByLabelText('Team name').at(-1)!, 'X');
+    expect(screen.getByText('Team names are 2 to 40 characters.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save team' })).toBeDisabled();
   });
 });

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, Card, Text } from '@/components/ui';
 import { searchPlayers, suggestPlayers } from '@/features/match/server/search-players';
 import { isUuid } from '@/features/scoring/data/uuid';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -12,12 +12,11 @@ import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type
 import { AddOwnTeamSheet } from './components/add-own-team-sheet';
 import { SearchTeamsSheet } from './components/search-teams-sheet';
 import { ConfirmSheet } from './components/confirm-sheet';
-import { CreateTeamSheet } from './components/create-team-sheet';
 import { RegistrationSection } from './components/registration-section';
 import { SquadAlertsSection } from './components/squad-alerts-section';
 import { ScheduleSection } from './components/schedule-section';
 import { StaffSection } from './components/staff-section';
-import { TeamPhotosSheet } from './components/team-photos-sheet';
+import { TeamSheet, type TeamSheetValues } from './components/team-sheet';
 import { TeamsSection } from './components/teams-section';
 import { UserSearchSheet } from './components/user-search-sheet';
 import { capabilitiesOf, roleIn, serverCapabilities } from './permissions';
@@ -62,6 +61,18 @@ export function AddTeamsScreen() {
   // waiting invitee: someone who owns or played for another team can still own this one.
   const staffIds = data ? data.staff.filter((m) => m.status !== 'declined').map((m) => m.user.id) : [];
   const ownerIds = sheet?.kind === 'team-owner' ? [me.id] : [];
+  // A new team is created first, then gets its photos as an edit, so a failed upload is retried without a second team.
+  function saveTeam({ short, ...photos }: TeamSheetValues) {
+    if (sheet?.kind === 'team-photos') { updateTeamImages.mutate({ teamId: sheet.team.id, photos }, { onSuccess: close }); return; }
+    createTeam.mutate({ name: photos.name ?? '', short }, {
+      onSuccess: (next) => {
+        const created = next.teams.find((t) => t.name.toLowerCase() === photos.name?.trim().toLowerCase());
+        if (!created || (!photos.logoUri && !photos.coverUri)) { close(); return; }
+        setSheet({ kind: 'team-photos', team: created });
+        updateTeamImages.mutate({ teamId: created.id, photos: { logoUri: photos.logoUri, coverUri: photos.coverUri } }, { onSuccess: close });
+      },
+    });
+  }
   const shareInvite = (team: RosterTeam) =>
     void shareText(ownerInviteMessage({ fromName: me.name, teamName: team.name, tournamentName: data?.tournamentName ?? '' }));
 
@@ -90,6 +101,7 @@ export function AddTeamsScreen() {
               {rosterErrorText(actions.inlineError ?? inviteOwner.error ?? inviteModerator.error)}
             </Text>
           ) : null}
+          <Card style={styles.combined}>
           <RegistrationSection
             roster={data}
             caps={caps}
@@ -100,7 +112,7 @@ export function AddTeamsScreen() {
             onReopen={() => actions.reopenRegistration.mutate()}
             onLock={() => open({ kind: 'lock' })}
           />
-          {caps.seeSquadAlerts && data.locked ? <SquadAlertsSection events={data.audit} /> : null}
+          <View style={styles.divider} />
           <StaffSection
             roster={data}
             meId={me.id}
@@ -110,6 +122,8 @@ export function AddTeamsScreen() {
             onRemove={(member) => actions.removeModerator.mutate(member.user.id)}
             onReinvite={(member) => inviteModerator.mutate(member.user)}
           />
+          </Card>
+          {caps.seeSquadAlerts && data.locked ? <SquadAlertsSection events={data.audit} /> : null}
           <TeamsSection
             roster={data}
             caps={caps}
@@ -161,18 +175,11 @@ export function AddTeamsScreen() {
       />
       <SearchTeamsSheet visible={sheet?.kind === 'search'} tournamentId={tournamentId} userId={me.id}
         takenIds={data?.teams.map((t) => t.id) ?? []} onClose={close} />
-      <CreateTeamSheet
-        visible={sheet?.kind === 'create-team'}
-        creating={createTeam.isPending}
-        error={createTeam.isError ? rosterErrorText(createTeam.error) : null}
-        onCreate={(team) => createTeam.mutate(team, { onSuccess: close })}
-        onClose={close}
-      />
-      <TeamPhotosSheet
-        team={sheet?.kind === 'team-photos' ? sheet.team : null}
-        saving={updateTeamImages.isPending}
-        error={updateTeamImages.isError ? rosterErrorText(updateTeamImages.error) : null}
-        onSave={(photos) => sheet?.kind === 'team-photos' && updateTeamImages.mutate({ teamId: sheet.team.id, photos }, { onSuccess: close })}
+      <TeamSheet
+        team={sheet?.kind === 'create-team' ? 'new' : sheet?.kind === 'team-photos' ? sheet.team : null}
+        saving={createTeam.isPending || updateTeamImages.isPending}
+        error={createTeam.isError || updateTeamImages.isError ? rosterErrorText(createTeam.error ?? updateTeamImages.error) : null}
+        onSave={saveTeam}
         onClose={close}
       />
       <ConfirmSheet
@@ -223,6 +230,8 @@ const createStyles = (colors: Palette) =>
     title: typography.headlineLg,
     subtitle: typography.bodySm,
     content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, gap: sizes.sectionGap, maxWidth: dp(600), width: '100%', alignSelf: 'center' },
+    combined: { gap: spacing.lg },
+    divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
     status: { paddingVertical: spacing.xxl },
     failed: { alignItems: 'center', gap: spacing.md, padding: spacing.xl },
     error: { color: colors.dangerSoftText },

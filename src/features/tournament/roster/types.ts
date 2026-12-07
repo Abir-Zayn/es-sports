@@ -104,6 +104,8 @@ export type RosterSetup = {
 export type NewTeam = { name: string; short: string };
 
 export type TeamPhotosInput = {
+  /** A new team name, when it changed. */
+  name?: string;
   logoUri: string;
   coverUri: string;
   previousLogoUrl?: string | null;

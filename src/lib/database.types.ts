@@ -1430,6 +1430,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      rename_tournament_team: {
+        Args: { p_name: string; p_team: string; p_tournament: string }
+        Returns: undefined
+      }
       update_tournament_team_images: {
         Args: {
           p_cover_url: string | null

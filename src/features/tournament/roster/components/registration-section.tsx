@@ -1,7 +1,7 @@
 import Lock from 'lucide-react-native/icons/lock';
 import { StyleSheet, View } from 'react-native';
 
-import { AppBadge, Button, Card, Text } from '@/components/ui';
+import { AppBadge, Button, Text } from '@/components/ui';
 import { radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { DatePicker } from '../../create/date-picker';
@@ -30,7 +30,7 @@ export function RegistrationSection({ roster, caps, busy, error, onSetDeadline, 
   const open = status === 'open';
   const manage = caps.manageRegistration && !roster.locked;
   return (
-    <Card style={styles.section}>
+    <View style={styles.section}>
       <View style={styles.heading}>
         <Text accessibilityRole="header" style={styles.title}>
           Registration
@@ -73,7 +73,7 @@ export function RegistrationSection({ roster, caps, busy, error, onSetDeadline, 
           <Button label="Lock rosters" variant="ghost" size="compact" disabled={busy} onPress={onLock} />
         </View>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
