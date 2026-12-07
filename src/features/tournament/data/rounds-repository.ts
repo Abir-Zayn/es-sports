@@ -70,6 +70,14 @@ export async function swapRoundTeams(tournamentId: string, round: number, teamA:
   if (error) throw toTournamentError(error);
 }
 
+/** Moves one team to another group of the latest group round, keeping at least 2 teams in every group. */
+export async function moveRoundTeam(tournamentId: string, round: number, teamId: string, group: number): Promise<void> {
+  const { error } = await traceApi('tournament.moveRoundTeam', { tournamentId, round, teamId, group }, () => supabase.rpc('move_tournament_round_team', {
+    p_tournament: tournamentId, p_round: round, p_team: teamId, p_group: group,
+  }));
+  if (error) throw toTournamentError(error);
+}
+
 /** Starts the next round with `teams` (in bracket order for 2, 4 or 8); the rest are eliminated. */
 export async function advanceRound(tournamentId: string, from: number, teams: string[], groups: number): Promise<void> {
   const { error } = await traceApi('tournament.advanceRound', { tournamentId, from, teams: teams.length, groups }, () => supabase.rpc('advance_tournament_round', {

@@ -75,6 +75,7 @@ export function NumberChoiceField({ label, icon: Icon, value, min, max, unit, pr
       </View>
       <AppIconTile icon={Minus} size={sizes.iconButton} accessibilityLabel={`Fewer ${unit}`} onPress={value > min ? () => set(value - step) : undefined} />
       <TextInput ref={inputRef} value={text} onChangeText={change} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus
+        autoComplete="off" textContentType="none" importantForAutofill="no" autoCorrect={false}
         maxLength={String(max).length} textAlign="center" selectionColor={colors.primary}
         accessibilityLabel={`${label}, ${value} ${unit}`}
         accessibilityHint={step > 1 ? `Type a number from ${min} to ${max} in steps of ${step}` : `Type a number from ${min} to ${max}`}

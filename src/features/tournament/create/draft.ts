@@ -25,25 +25,25 @@ function upgradeLegacyDraft(raw: unknown): unknown {
 }
 /** Teams a new tournament plans for. Tournaments published earlier may have 4. */
 export const TEAMS = { min: 6, max: 48, default: 8 } as const;
-/** Groups the teams split into; 1 is a single round robin. Each group needs at least 3 teams. */
-export const GROUPS = { min: 1, max: 8, perGroupMin: 3 } as const;
+/** Groups the teams split into; 1 is a single round robin. Each group needs at least 2 teams. */
+export const GROUPS = { min: 1, max: 8, perGroupMin: 2 } as const;
 
-/** The team counts that fit `groups`: a multiple of it, at least 3 per group, within TEAMS. */
+/** Any team count in TEAMS with at least 2 teams per group (uneven groups are allowed). */
 export function teamRange(groups: number): { min: number; max: number; step: number } {
-  const step = Math.max(1, groups);
-  const min = Math.ceil(Math.max(TEAMS.min, GROUPS.perGroupMin * step) / step) * step;
-  return { min, max: Math.floor(TEAMS.max / step) * step, step };
+  const count = Math.max(1, groups);
+  return { min: Math.max(TEAMS.min, GROUPS.perGroupMin * count), max: TEAMS.max, step: 1 };
 }
-/** Quick picks for the team count: common sizes for one group, else 3 to 8 teams in each group. */
+/** Quick picks for the team count: common sizes for one group, else 2 to 8 teams in each group. */
 export function teamPresets(groups: number): number[] {
-  const { min, max, step } = teamRange(groups);
-  const picks = step === 1 ? [6, 8, 10, 12, 16, 20, 24, 32, 48] : [3, 4, 5, 6, 8].map((k) => k * step);
+  const { min, max } = teamRange(groups);
+  const count = Math.max(1, groups);
+  const picks = count === 1 ? [6, 8, 10, 12, 16, 20, 24, 32, 48] : [2, 3, 4, 5, 6, 8].map((k) => k * count);
   return picks.filter((n) => n >= min && n <= max);
 }
-/** The nearest team count that fits `groups`. */
+/** Clamps `teams` into the allowed range for `groups`. */
 export function fitTeams(teams: number, groups: number): number {
-  const { min, max, step } = teamRange(groups);
-  return Math.min(max, Math.max(min, Math.round(teams / step) * step));
+  const { min, max } = teamRange(groups);
+  return Math.min(max, Math.max(min, teams));
 }
 
 /** Older drafts may hold a knockout format or fewer than 6 teams; every draft is now a round robin of 6 to 48. */
@@ -109,7 +109,10 @@ export function validateDraft(draft: TournamentDraft, today = localDateKey(new D
   if (formatDate(draft.startDate) === 'Choose a date' || draft.startDate < today) errors.startDate = 'Choose today or a future start date.';
   if (formatDate(draft.endDate) === 'Choose a date') errors.endDate = 'Choose an end date.';
   else if (draft.endDate < draft.startDate) errors.endDate = 'End date must be on or after the start date.';
-  if (fitTeams(draft.teams, draft.groups) !== draft.teams) errors.teams = `With ${draft.groups} groups, choose a multiple of ${draft.groups} with at least ${GROUPS.perGroupMin} teams in each.`;
+  if (fitTeams(draft.teams, draft.groups) !== draft.teams) {
+    const { min, max } = teamRange(draft.groups);
+    errors.teams = `With ${draft.groups} groups, choose between ${min} and ${max} teams (at least ${GROUPS.perGroupMin} per group).`;
+  }
   const squad = squadRulesProblem(draft);
   if (squad) errors.maxSquad = squad;
   else if (draft.hasBench && draft.maxSquad <= draft.playersPerSide) errors.maxSquad = 'Choose how many bench players, or turn the bench off.';

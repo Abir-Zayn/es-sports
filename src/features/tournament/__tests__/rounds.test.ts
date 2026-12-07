@@ -29,8 +29,9 @@ describe('who goes through', () => {
 
   it('knows when the knockout starts and how a group round can split', () => {
     expect([2, 4, 8, 6, 16].map(isKnockoutSize)).toEqual([true, true, true, false, false]);
-    expect(groupChoices(6)).toEqual([1, 2]);
-    expect(groupChoices(12)).toEqual([1, 2, 3, 4]);
+    expect(groupChoices(6)).toEqual([1, 2, 3]);
+    expect(groupChoices(5)).toEqual([1, 2]);
+    expect(groupChoices(12)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 });
 

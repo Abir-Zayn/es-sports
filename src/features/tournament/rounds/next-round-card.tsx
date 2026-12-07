@@ -44,7 +44,7 @@ export function NextRoundCard({ tournament: t, teams, round }: Props) {
   const knockout = nextKind === 'knockout' && isKnockoutSize(target);
   const order = slots ?? bracketSlots(chosenRanked);
   const choices = groupChoices(target);
-  const groups = knockout ? 1 : nextGroups ?? choices[0] ?? 1;
+  const groups = knockout ? 1 : (nextGroups != null && choices.includes(nextGroups) ? nextGroups : choices[0] ?? 1);
   const nameOf = (id: string) => teams.find((e) => e.team.id === id)?.team.name ?? 'Team';
   const ready = chosenRanked.length === target && (nextKind === 'knockout' ? knockout : choices.includes(groups));
 
@@ -101,7 +101,7 @@ export function NextRoundCard({ tournament: t, teams, round }: Props) {
         <ChoiceChips label="Groups in the next round" value={groups} onChange={setNextGroups}
           choices={choices.map((g) => ({ value: g, label: String(g), spoken: `${g} groups` }))} />
       ) : null}
-      {nextKind === 'groups' && choices.length === 0 ? <Text muted>{`${target} teams cannot split into groups of 3 or more. Choose a different number.`}</Text> : null}
+      {nextKind === 'groups' && choices.length === 0 ? <Text muted>{`${target} teams cannot split into groups of 2 or more. Choose a different number.`}</Text> : null}
       {nextKind === 'knockout' && !knockout ? <Text muted>Choose 2, 4 or 8 teams for a knockout.</Text> : null}
       <Button label={knockout ? 'Start the knockout' : `Start round ${round.round + 2}`} disabled={!ready} loading={advance.isPending}
         onPress={() => advance.mutate({ teams: knockout ? order : chosenRanked, groups: knockout ? 0 : groups })} />
