@@ -4,7 +4,8 @@ import type { Dismissal } from '../types';
 
 /** Which team of a stored match: `a` or `b`. The scorer's own codes map to these (see `sides.ts`). */
 export type Side = 'a' | 'b';
-export type MatchStatus = 'scheduled' | 'live' | 'completed';
+/** `forfeited` is a live match abandoned for 5 hours without a scoring update: no winner, no result. */
+export type MatchStatus = 'scheduled' | 'live' | 'completed' | 'forfeited';
 export type ResultType = 'runs' | 'wickets' | 'tie';
 export type DeliveryKind = 'runs' | 'wide' | 'no-ball' | 'bye' | 'leg-bye' | 'wicket';
 

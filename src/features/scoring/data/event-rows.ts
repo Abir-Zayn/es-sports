@@ -40,6 +40,8 @@ export function auditToOp(matchId: string, event: AuditEvent): PersistOp | null 
       // A skipped shot leaves the stored direction empty, so only a chosen direction is written.
       return event.deliveryId && event.angle !== undefined
         ? { kind: 'angle', id: event.deliveryId, angle: event.angle } : null;
+    case 'record-shots':
+      return null;
     case 'undo':
       return { kind: 'void', fromId: event.deliveryId, id: event.id };
   }

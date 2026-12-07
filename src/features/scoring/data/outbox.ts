@@ -1,9 +1,9 @@
 import { t } from '@/i18n';
 
-import { OutboxConflictError, OutboxRejectedError, OutboxStoppedError, errorMessage, operationName, plural } from './outbox-errors';
+import { OutboxConflictError, OutboxForfeitedError, OutboxRejectedError, OutboxStoppedError, errorMessage, operationName, plural } from './outbox-errors';
 import { applyToHead, applyToIds, headResumeIndex, resumeIndex, withOpId, type OutboxOp } from './outbox-ops';
 import type { OutboxRecord, OutboxStore } from './outbox-store';
-import { errorCode, isFinalCode, ScoringConflictError } from './scoring-errors';
+import { errorCode, isFinalCode, MatchForfeitedError, ScoringConflictError } from './scoring-errors';
 import { SyncQueue, type SyncQueueOptions, type SyncSnapshot } from './sync-queue';
 import { localEventId } from '../local-id';
 
@@ -131,6 +131,11 @@ export class Outbox {
       // and let the person decide.
       if (error instanceof ScoringConflictError) {
         this.stopped = new OutboxConflictError(this.userId, this.matchId, this.pending);
+        throw this.stopped;
+      }
+      // The match was forfeited while these changes waited: they can never be sent, so say so once and stop.
+      if (error instanceof MatchForfeitedError) {
+        this.stopped = new OutboxForfeitedError(this.userId, this.matchId, this.pending);
         throw this.stopped;
       }
       const message = `${operationName(op)}: ${errorMessage(error)}`;
