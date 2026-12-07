@@ -25,6 +25,8 @@ type Input = {
   isOwner: boolean;
   /** Team ids per group. Undefined for a single league; null while the groups are still to be drawn. */
   plan?: RoundPlan;
+  /** False for a page opened from the builder (the full schedule): leaving it keeps the edits not yet published. */
+  ownsEdits?: boolean;
 };
 
 /** A match the owner adds by hand. */
@@ -38,12 +40,14 @@ const playsIn = (m: ScheduledMatch, teamId: string) => [m.home, m.away].some((s)
  * until the owner decides. Once published and unchanged, the owner moves or cancels single matches straight away
  * (the owner panel), and the teams playing are told.
  */
-export function useScheduleBuilder({ tournamentId, teams, competition, overs, days, isOwner, plan }: Input) {
+export function useScheduleBuilder({ tournamentId, teams, competition, overs, days, isOwner, plan, ownsEdits = true }: Input) {
   const queryClient = useQueryClient();
   const saved = useQuery({ queryKey: scheduleKey(tournamentId), queryFn: () => fetchSchedule(tournamentId) });
   const [editedMode, setEditedMode] = useState<ScheduleMode | null>(null);
   const [editedSettings, setEditedSettings] = useState<SlotSettings | null>(null);
-  const [editedMatches, setEditedMatches] = useState<ScheduledMatch[] | null>(null);
+  // Kept in the query cache, not in state, so the full schedule page edits the same copy as the builder under it.
+  const working = useQuery<ScheduledMatch[] | null>({ queryKey: workingKey(tournamentId), queryFn: () => null, enabled: false });
+  const editedMatches = working.data ?? null;
   const [problem, setProblem] = useState<string | null>(null);
 
   const mode = editedMode ?? saved.data?.mode ?? 'auto';
@@ -62,10 +66,9 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
       (mode === 'auto' && teams.some((t) => !playing.some((m) => playsIn(m, t.id)))));
 
   const store = (schedule: Schedule | null) => queryClient.setQueryData(scheduleKey(tournamentId), schedule);
-  useEffect(() => () => queryClient.removeQueries({ queryKey: workingKey(tournamentId) }), [queryClient, tournamentId]);
+  useEffect(() => () => { if (ownsEdits) queryClient.removeQueries({ queryKey: workingKey(tournamentId) }); }, [queryClient, tournamentId, ownsEdits]);
   const clearEdits = () => {
-    queryClient.removeQueries({ queryKey: workingKey(tournamentId) });
-    setEditedMatches(null);
+    queryClient.setQueryData(workingKey(tournamentId), null);
     setEditedSettings(null);
     setEditedMode(null);
     setProblem(null);
@@ -80,7 +83,6 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
   });
 
   function edit(next: ScheduledMatch[]) {
-    setEditedMatches(next);
     queryClient.setQueryData(workingKey(tournamentId), next);
     publish.reset();
   }
