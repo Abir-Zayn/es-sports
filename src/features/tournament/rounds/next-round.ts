@@ -48,8 +48,8 @@ export function seedOrder(n: number): number[] {
 /** Ranked teams placed in bracket slots: slot 0 meets slot 1, 2 meets 3, and so on. */
 export const bracketSlots = (ranked: string[]) => seedOrder(ranked.length).map((seed) => ranked[seed - 1]);
 
-/** Group counts that split `n` teams evenly with at least 3 in each, up to 8 groups. */
-export const groupChoices = (n: number) => [1, 2, 3, 4, 5, 6, 7, 8].filter((g) => n % g === 0 && n >= 3 * g);
+/** Group counts that split `n` teams with at least 2 in each, up to 8 groups (uneven groups allowed). */
+export const groupChoices = (n: number) => [1, 2, 3, 4, 5, 6, 7, 8].filter((g) => n >= 2 * g);
 
 /** The same teams in a random order (Fisher-Yates); `random` is injectable for tests. */
 export function shuffled<T>(items: readonly T[], random: () => number = Math.random): T[] {

@@ -15,6 +15,8 @@ type Props = {
   dates: string;
   matches: number;
   days: number;
+  /** Group-stage lead-in shown inside the same card until the groups are drawn. */
+  groupsIntro?: { title: string; body: string } | null;
 };
 
 const STATUS_LABEL: Record<ScheduleStatus, string> = {
@@ -22,7 +24,7 @@ const STATUS_LABEL: Record<ScheduleStatus, string> = {
 };
 
 /** The facts at the top of the schedule: its status first, then the format, teams, dates and match count side by side. */
-export function ScheduleSummary({ status, viewOnly, format, teams, dates, matches, days }: Props) {
+export function ScheduleSummary({ status, viewOnly, format, teams, dates, matches, days, groupsIntro }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const tone = {
@@ -50,11 +52,17 @@ export function ScheduleSummary({ status, viewOnly, format, teams, dates, matche
           </View>
         ))}
       </View>
+      {groupsIntro ? (
+        <View style={styles.intro} accessible accessibilityLabel={`${groupsIntro.title}. ${groupsIntro.body}`}>
+          <Text style={styles.introTitle}>{groupsIntro.title}</Text>
+          <Text muted style={styles.label}>{groupsIntro.body}</Text>
+        </View>
+      ) : null}
     </Card>
   );
 }
 
-const createStyles = (_colors: Palette) =>
+const createStyles = (colors: Palette) =>
   StyleSheet.create({
     card: { gap: spacing.md },
     badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -63,4 +71,6 @@ const createStyles = (_colors: Palette) =>
     right: { alignItems: 'flex-end', paddingRight: 0, paddingLeft: spacing.sm },
     value: { ...typography.headlineMd, fontVariant: ['tabular-nums'] },
     label: typography.bodySm,
+    intro: { gap: spacing.xs, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    introTitle: typography.labelMd,
   });

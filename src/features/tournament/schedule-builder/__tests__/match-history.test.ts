@@ -31,3 +31,12 @@ test('orders results newest first', () => {
   const newer = toFixture({ ...base, id: 'newer', date: '2026-11-03', match: completed }, 'Ground');
   expect(buildSchedule([older, newer], 'result')[0].slices[0].fixtures.map((f) => f.id)).toEqual(['newer', 'older']);
 });
+
+test('maps a forfeited match to no result, no winner and no completion time', () => {
+  const fixture = toFixture({ ...base, match: { ...linked, status: 'forfeited', winner_side: null, result_summary: null } }, 'Ground');
+  expect(fixture).toMatchObject({ state: 'forfeited', note: 'Forfeited (No winner)' });
+  expect(fixture.completedAt).toBeUndefined();
+  expect(fixture.sides.map((s) => s.emphasised)).toEqual([true, true]);
+  expect(buildSchedule([fixture], 'result')).toEqual([]);
+  expect(buildSchedule([fixture], 'forfeited').map((g) => g.title)).toEqual(['Forfeited']);
+});

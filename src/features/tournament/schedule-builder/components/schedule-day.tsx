@@ -5,6 +5,7 @@ import { FixtureTile } from '@/components/match/fixture-tile';
 import { Text } from '@/components/ui';
 import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
+import { isForfeited } from '../match-state';
 import { toFixture } from '../to-fixture';
 import type { ScheduledMatch } from '../types';
 
@@ -29,7 +30,8 @@ export function ScheduleDay({ date, matches, venue, onEdit }: Props) {
       </View>
       <View style={styles.list}>
         {matches.map((match) => (
-          <FixtureTile key={match.id} fixture={toFixture(match, venue)} showBadge={Boolean(match.cancelled)} badgeLabel="Cancelled"
+          <FixtureTile key={match.id} fixture={toFixture(match, venue)} showBadge={Boolean(match.cancelled) || isForfeited(match)}
+            badgeLabel={match.cancelled ? 'Cancelled' : isForfeited(match) ? 'Forfeited' : undefined}
             onPress={onEdit ? () => onEdit(match) : undefined} />
         ))}
       </View>

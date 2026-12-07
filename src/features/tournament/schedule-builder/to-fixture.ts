@@ -22,7 +22,7 @@ export function toFixture(match: ScheduledMatch, venue: string, group?: string):
   const stage = match.stage === 'League' ? group : match.stage;
   const title = stage ? `Match ${match.number}, ${stage}` : `Match ${match.number}`;
   const linked = match.match;
-  const state = linked?.status === 'live' ? 'live' : linked?.status === 'completed' ? 'result' : 'upcoming';
+  const state = linked?.status === 'forfeited' ? 'forfeited' : linked?.status === 'live' ? 'live' : linked?.status === 'completed' ? 'result' : 'upcoming';
   const displaySide = (side: SideRef, runs: number | null | undefined, wickets: number | null | undefined,
     balls: number | null | undefined, winner: string) => ({
     team: teamInfo(side), score: runs != null ? `${runs}/${wickets ?? 0}` : '',
@@ -41,6 +41,7 @@ export function toFixture(match: ScheduledMatch, venue: string, group?: string):
       displaySide(match.home, linked?.team_a_runs, linked?.team_a_wickets, linked?.team_a_balls, 'a'),
       displaySide(match.away, linked?.team_b_runs, linked?.team_b_wickets, linked?.team_b_balls, 'b'),
     ],
-    note: match.cancelled ? `Cancelled: ${match.cancelled.reason}` : state === 'result' ? linked?.result_summary ?? 'Match completed' : venue,
+    note: match.cancelled ? `Cancelled: ${match.cancelled.reason}` : state === 'forfeited' ? 'Forfeited (No winner)'
+      : state === 'result' ? linked?.result_summary ?? 'Match completed' : venue,
   };
 }

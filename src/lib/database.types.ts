@@ -1381,8 +1381,16 @@ export type Database = {
         Args: { p_advance: number; p_round: number; p_tournament: string }
         Returns: undefined
       }
+      set_tournament_round_groups: {
+        Args: { p_advance: number; p_groups: number; p_round: number; p_tournament: string }
+        Returns: undefined
+      }
       swap_tournament_round_teams: {
         Args: { p_round: number; p_team_a: string; p_team_b: string; p_tournament: string }
+        Returns: undefined
+      }
+      move_tournament_round_team: {
+        Args: { p_group: number; p_round: number; p_team: string; p_tournament: string }
         Returns: undefined
       }
       advance_tournament_round: {
