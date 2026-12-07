@@ -15,6 +15,8 @@ import { canStartFixture } from '../fixture-match/start-fixture';
 import type { RoundView } from '../data/rounds-repository';
 import type { EnteredTeam, TournamentRecord } from '../data/tournament-repository';
 import { ConfirmSheet } from '../roster/components/confirm-sheet';
+import { isDrawn } from '../data/rounds-repository';
+import { groupsIntro } from '../teams/group-teams';
 import { GroupsSection } from '../teams/groups-section';
 import { AddMatchSheet } from './components/add-match-sheet';
 import { EditMatchSheet } from './components/edit-match-sheet';
@@ -23,6 +25,7 @@ import { ScheduleControls } from './components/schedule-controls';
 import { ScheduleDay } from './components/schedule-day';
 import { ScheduleSummary, type ScheduleStatus } from './components/schedule-summary';
 import { knockoutStage } from './generate';
+import { isOver } from './match-state';
 import type { RoundPlan, ScheduledMatch, ScheduleTeam } from './types';
 import { useScheduleBuilder } from './use-schedule-builder';
 
@@ -70,6 +73,11 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
   const published = Boolean(saved.data?.publishedAt);
   const status: ScheduleStatus = locked ? 'underway' : live ? 'published' : published && builder.dirty ? 'changes' : 'draft';
 
+  const gr = groups && groups.round.kind === 'groups' && groups.round.groups > 1 ? groups.round : null;
+  const groupsIntroFor = groups && gr && !isDrawn(gr)
+    ? groupsIntro(gr.round === 0 ? groups.tournament.teamsPlanned : gr.teamIds.length, gr.groups, groups.teams.filter((e) => gr.teamIds.includes(e.team.id)).length)
+    : null;
+
   if (saved.isPending) return <ActivityIndicator color={colors.link} accessibilityLabel="Loading schedule" style={styles.status} />;
   if (saved.isError) {
     return (
@@ -84,7 +92,8 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
     <>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomInset + spacing.xxl }]}>
         <ScheduleSummary status={status} viewOnly={!isOwner} format={oversLabel(setup.overs)} teams={teams.length}
-          dates={`${shortDate(setup.startDate)} – ${shortDate(setup.endDate)}`} matches={matches.length} days={playingDays.length} />
+          dates={`${shortDate(setup.startDate)} – ${shortDate(setup.endDate)}`} matches={matches.length} days={playingDays.length}
+          groupsIntro={groupsIntroFor} />
         {groups && groups.round.kind === 'groups' && groups.round.groups > 1 ? (
           <GroupsSection tournament={groups.tournament} teams={groups.teams} round={groups.round}
             canChange={isOwner && !matches.some((match) => match.stage === 'League' && match.round === groups.round.round && match.started)} />
@@ -145,7 +154,7 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
         onRemove={!live && builder.mode === 'manual' && editing ? () => builder.remove(editing.id) : undefined}
         onStart={live && editing && isUuid(tournamentId) && canStartFixture(editing, isStaff || isOwner) ? () => { setStarting(editing); setEditing(null); } : undefined}
         onCancelMatch={live && editing && isOwner && !editing.started ? (reason) => builder.cancelMatch(editing.id, reason) : undefined}
-        continueScoring={editing?.match && !editing.finished ? <ResumeScoringAction matchId={editing.match.id} onOpen={() => setEditing(null)} /> : undefined}
+        continueScoring={editing?.match && !isOver(editing) ? <ResumeScoringAction matchId={editing.match.id} onOpen={() => setEditing(null)} /> : undefined}
         onClose={() => setEditing(null)}
       />
       {starting ? <StartMatchSheet key={starting.id} tournamentId={tournamentId} match={starting} playersPerSide={setup.playersPerSide} onClose={() => setStarting(null)} /> : null}

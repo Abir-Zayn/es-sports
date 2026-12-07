@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppIconTile, Button, Card, Text } from '@/components/ui';
 import { useOpenTeam } from '@/features/team';
-import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import { dp, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { GROUPS } from '../create/draft';
 import { drawRound, isDrawn, moveRoundTeam, swapRoundTeams, type RoundView } from '../data/rounds-repository';
@@ -51,9 +51,6 @@ export function GroupsSection({ tournament: t, teams: entered, round, canChange 
   });
   const full = teams.length === size;
   const error = draw.error ?? swap.error ?? move.error;
-  const splitHeading = size % round.groups === 0
-    ? `${round.groups} groups of ${perGroup}`
-    : `${round.groups} groups (${perGroup}–${perGroup + 1} teams each)`;
   const pickedGroupSize = picked?.group != null && groups ? (groups[picked.group]?.length ?? 0) : 0;
   const canMovePicked = picked?.group != null && pickedGroupSize > GROUPS.perGroupMin;
 
@@ -82,12 +79,7 @@ export function GroupsSection({ tournament: t, teams: entered, round, canChange 
             else if (mode === 'move' && entry) pickForMove(entry);
             else openTeam(id);
           }} />
-      )) : (
-        <Card style={styles.gap}>
-          <Text style={styles.title}>{splitHeading}</Text>
-          <Text muted>{full ? 'Every team has joined. The groups are drawn at random.' : `The draw opens once all ${size} teams have joined.`}</Text>
-        </Card>
-      )}
+      )) : null}
       {round.advance && groups ? <Text muted>{`Top ${round.advance} of each group go through to the next stage.`}</Text> : null}
       {canChange && full && round.groups > 1 ? (
         <Card style={styles.gap}>
@@ -96,7 +88,7 @@ export function GroupsSection({ tournament: t, teams: entered, round, canChange 
               <ChoiceChips label="Teams that go through from each group" value={safeAdvance} onChange={setAdvance}
                 choices={Array.from({ length: maxAdvance }, (_, i) => ({ value: i + 1, label: String(i + 1), spoken: `Top ${i + 1} of each group` }))} />
             </View>
-            <AppIconTile icon={Pencil} accessibilityLabel="Edit number of groups" onPress={() => setEditingGroups((on) => !on)} />
+            <AppIconTile icon={Pencil} size={dp(32)} iconSize={sizes.iconSmall} accessibilityLabel="Edit number of groups" onPress={() => setEditingGroups((on) => !on)} />
           </View>
           {editingGroups ? (
             <GroupCountEditor tournamentId={t.id} round={round.round} groups={round.groups} size={size} advance={safeAdvance}
@@ -138,7 +130,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   gap: { gap: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.sm },
   grow: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.md },
   title: typography.headlineMd,
   error: { color: colors.danger },
 });

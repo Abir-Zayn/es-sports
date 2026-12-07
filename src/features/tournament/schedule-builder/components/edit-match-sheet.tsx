@@ -5,6 +5,7 @@ import { Button, Text, TextField } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
 
 import { Sheet } from '../../roster/components/sheet';
+import { isForfeited, isOver } from '../match-state';
 import type { ScheduledMatch, SideRef } from '../types';
 import { WhenChips } from './choice-chips';
 
@@ -58,11 +59,14 @@ function EditMatchBody({ match, days, onSave, onRemove, onCancelMatch, onStart, 
     else onClose();
   }
 
-  if (match.cancelled || match.finished) {
+  if (match.cancelled || isOver(match)) {
+    const what = match.cancelled ? `Cancelled: ${match.cancelled.reason}`
+      : isForfeited(match) ? 'Forfeited (No winner). This match is over, so it can no longer change.'
+        : 'This match is over, so it can no longer change.';
     return (
       <>
         <Text muted>{summary}</Text>
-        <Text>{match.cancelled ? `Cancelled: ${match.cancelled.reason}` : 'This match is over, so it can no longer change.'}</Text>
+        <Text>{what}</Text>
       </>
     );
   }

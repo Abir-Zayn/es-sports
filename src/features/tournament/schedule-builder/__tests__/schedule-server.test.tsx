@@ -124,6 +124,21 @@ describe('the matches tab of a published tournament', () => {
     expect(mockOpenMatch).toHaveBeenCalledTimes(1);
   });
 
+  it('marks a forfeited match, shows no result for it and opens it on Info', async () => {
+    fake.results.tournament_fixtures.data = [row('f1', 1, { match_id: 'match-id', match: {
+      id: 'match-id', status: 'forfeited', team_a_runs: 50, team_a_wickets: 1, team_a_balls: 36,
+      team_b_runs: null, team_b_wickets: null, team_b_balls: null, overs_limit: 20,
+      winner_side: null, result_summary: null, completed_at: null,
+    } })];
+    await show(false);
+    expect(await screen.findByRole('button', { name: /Forfeited \(No winner\)/ })).toBeTruthy();
+    // The group heading and the tile badge, and never a result line for it.
+    expect(screen.getAllByText('Forfeited').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Completed')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /Forfeited \(No winner\)/ }));
+    expect(mockOpenMatch).toHaveBeenCalledWith('match-id', 'upcoming');
+  });
+
   it('tells the owner to create a schedule when none is published', async () => {
     seed(false);
     await show(true);

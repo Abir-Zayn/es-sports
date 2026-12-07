@@ -26,3 +26,16 @@ export function splitIntoGroups<T extends { group: number | null }>(teams: T[], 
   if (teams.length === 0 || teams.some((t) => t.group == null || t.group >= groups)) return null;
   return Array.from({ length: groups }, (_, g) => teams.filter((t) => t.group === g));
 }
+
+/** The plain-language lead-in for a group round that is not drawn yet; null once drawn. */
+export function groupsIntro(size: number, groups: number, joined: number): { title: string; body: string } {
+  const each = Math.floor(size / groups);
+  const split = size % groups === 0 ? `${each} teams each` : `${each}–${each + 1} teams each`;
+  const left = size - joined;
+  return {
+    title: `${size} teams in ${groups} groups · ${split}`,
+    body: left <= 0
+      ? 'Every team has joined. Draw the groups below to split them at random.'
+      : `Waiting for ${left} more ${left === 1 ? 'team' : 'teams'}. You can draw the groups once all ${size} have joined.`,
+  };
+}

@@ -43,6 +43,13 @@ describe('editing a published match', () => {
     expect(screen.queryByText('Continue scoring')).toBeNull();
   });
 
+  it('locks a forfeited match and never offers to continue scoring it', async () => {
+    await show({ ...base, started: true, match: { status: 'forfeited' } as ScheduledMatch['match'] });
+    expect(screen.getByText('Forfeited (No winner). This match is over, so it can no longer change.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(screen.queryByText('Continue scoring')).toBeNull();
+  });
+
   it('shows staff who cannot move it that it is set up, without the time controls', async () => {
     await show({ ...base, started: true }, { readOnly: true });
     expect(screen.getByText('This match is set up and not over yet.')).toBeTruthy();

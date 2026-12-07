@@ -1,5 +1,6 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 
+import { isOver } from './match-state';
 import type { Pairing, ScheduledMatch, SideRef, SlotSettings } from './types';
 
 /**
@@ -99,8 +100,8 @@ export function moveProblem(matches: ScheduledMatch[], id: string, date: string,
     return `A ${overs}-over match starting then would run past ${timeLabel(DAY_END_MIN)}.`;
   }
   const sameDay = matches.filter((m) => m.id !== id && m.date === date);
-  // A finished match has left the ground; it still counts towards a team's matches that day below.
-  const onGround = sameDay.filter((m) => !m.finished && m.match?.status !== 'completed');
+  // A match that is over has left the ground, forfeited ones included; it still counts towards a team's matches that day below.
+  const onGround = sameDay.filter((m) => !isOver(m));
   if (onGround.some((m) => Math.abs(m.startMin - startMin) < slot)) return 'Another match is on the ground at that time.';
   for (const key of [sideKey(match.home), sideKey(match.away)]) {
     const count = sameDay.filter((m) => sideKey(m.home) === key || sideKey(m.away) === key).length;
