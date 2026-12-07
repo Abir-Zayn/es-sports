@@ -4,7 +4,8 @@ const same = <T,>(value: T) => value;
 
 module.exports = {
   __esModule: true,
-  default: { View },
+  // Gesture-handler wraps its components with this; the stub returns them unanimated.
+  default: { View, createAnimatedComponent: same },
   Easing: { linear: same },
   Extrapolation: { CLAMP: 'clamp' },
   interpolate: () => 0,
@@ -12,4 +13,5 @@ module.exports = {
   useReducedMotion: () => true,
   useSharedValue: (value: number) => ({ value }),
   withTiming: same,
+  withSpring: same,
 };
