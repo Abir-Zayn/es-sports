@@ -129,8 +129,8 @@ export function GroupsSection({ tournament: t, teams: entered, round, canChange 
 const createStyles = (colors: Palette) => StyleSheet.create({
   gap: { gap: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.sm },
-  grow: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.md },
+  grow: { flex: 1, gap: spacing.sm },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingBottom: spacing.lg },
   title: typography.headlineMd,
   error: { color: colors.danger },
 });
