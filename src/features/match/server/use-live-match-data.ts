@@ -33,7 +33,7 @@ async function loadStoredPayload(matchId: string): Promise<Extract<LiveMatchPayl
   const match = await findSpectatorMatch(matchId);
   if (!match) throw new MatchNotFoundError();
   const [players, rows] = await Promise.all([fetchPlayers(match.id), fetchEvents(match.id)]);
-  const isLive = match.status !== 'completed' && (match.status === 'live' || rows.some((r) => !r.voided_at && r.kind === 'innings_start'));
+  const isLive = match.status !== 'forfeited' && match.status !== 'completed' && (match.status === 'live' || rows.some((r) => !r.voided_at && r.kind === 'innings_start'));
   return { source: 'stored', match, players, rows, isLive };
 }
 

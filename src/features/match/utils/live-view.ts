@@ -3,7 +3,7 @@ import { getLocale, translate, type Locale } from '@/i18n';
 
 import type { BowlerLine, Innings, LiveBatter, LiveSide, MatchInfoData, OverSummary, OversData, WagonBatter } from '../types';
 
-export type LiveStatus = 'live' | 'completed' | 'scheduled';
+export type LiveStatus = 'live' | 'completed' | 'scheduled' | 'forfeited';
 
 /** Everything the spectator screens show for one match, whatever it was loaded from. */
 export type LiveMatchViewData = {

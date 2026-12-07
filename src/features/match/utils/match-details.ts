@@ -46,10 +46,11 @@ const when = (iso: string | null, locale: Locale) => {
   return Number.isNaN(date.getTime()) ? null : formatDate(date, 'EEE d MMM yyyy · h:mm a', locale);
 };
 
-const STATUS_KEYS: Record<LiveStatus, 'match.status.live' | 'match.status.completed' | 'match.status.scheduled'> = {
+const STATUS_KEYS: Record<LiveStatus, 'match.status.live' | 'match.status.completed' | 'match.status.scheduled' | 'match.status.forfeited'> = {
   live: 'match.status.live',
   completed: 'match.status.completed',
   scheduled: 'match.status.scheduled',
+  forfeited: 'match.status.forfeited',
 };
 
 const decisionClause = (decision: MatchSetup['decision'], locale: Locale) =>

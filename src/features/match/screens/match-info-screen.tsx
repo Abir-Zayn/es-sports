@@ -34,7 +34,7 @@ export function MatchInfoScreen() {
       {info.tossNote ? <TossBanner team={info.tossNote.team} decision={info.tossNote.decision} /> : (
         <Text muted>{t('match.toss.notYet')}</Text>
       )}
-      {view.source === 'stored' && isUuid(matchId) ? <TakeoverAction matchId={matchId} /> : null}
+      {view.source === 'stored' && isUuid(matchId) && view.header.status !== 'forfeited' ? <TakeoverAction matchId={matchId} /> : null}
       <MatchDetailsList details={info.details} />
       {view.source === 'stored' && isUuid(matchId) ? <FriendlySync matchId={matchId} /> : null}
       {info.streams.length > 0 ? <WatchLiveSection streams={info.streams} /> : null}

@@ -15,7 +15,8 @@ const scoreText = ({ score, overs }: FixtureSide) => (score ? `${score}${overs ?
  * A match as a flat horizontal bar: date circle, "vs", the two team names stacked (the first larger, no
  * logos), then the start time. A match that has begun adds both scores beside the time, split by a thin
  * divider, and a line under the teams: who won, or what the chase needs. A live match also carries a LIVE
- * badge beside the first team. The horizontal dividing bar spans the full width of the tile with padding on both ends.
+ * badge beside the first team, and a forfeited one a muted Forfeited badge with no scores at all. The
+ * horizontal dividing bar spans the full width of the tile with padding on both ends.
  * It has no card of its own, so stack several for a list.
  */
 export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel }: Props) {
@@ -25,13 +26,21 @@ export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel }:
   const { day, weekday } = dateParts(fixture.date);
   const [one, two] = fixture.sides;
   const live = fixture.state === 'live';
+  const forfeited = fixture.state === 'forfeited';
   const played = fixture.state !== 'upcoming';
   const isResult = fixture.state === 'result';
+  // A forfeited match has no result, so it shows no scores to read one from.
+  const scored = live || isResult;
   const spoken = (side: FixtureSide) => `${side.team.name}${side.score ? ` ${scoreText(side)}` : ''}`;
   const when = live ? `, ${t('matchCard.liveLower')}` : fixture.time ? `, ${fixture.time}` : '';
+  const teams = scored
+    ? `${spoken(one)}, ${spoken(two)}`
+    : `${one.team.name} ${t('matchCard.versusSpoken')} ${two.team.name}`;
 
   const tileBadge = live ? (
     <AppBadge dot label={t('matchCard.live')} backgroundColor={colors.live} color={colors.onLive} />
+  ) : forfeited ? (
+    <AppBadge label={t('match.status.forfeited')} backgroundColor={colors.surfaceRaised} color={colors.textMuted} />
   ) : showBadge ? (
     isResult ? (
       <AppBadge
@@ -51,7 +60,7 @@ export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel }:
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${fixture.title}, ${fixture.day}${when}. ${played ? `${spoken(one)}, ${spoken(two)}` : `${one.team.name} ${t('matchCard.versusSpoken')} ${two.team.name}`}. ${fixture.note}`}
+      accessibilityLabel={`${fixture.title}, ${fixture.day}${when}. ${teams}. ${fixture.note}`}
       onPress={onPress}
       style={({ pressed }) => [styles.bar, pressed && styles.pressed]}
     >
@@ -75,16 +84,16 @@ export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel }:
                 {two.team.name}
               </Text>
             </View>
-            {played ? (
+            {scored ? (
               <View style={styles.scores}>
                 <Text style={[styles.first, styles.figure, !one.emphasised && styles.dim]}>{scoreText(one)}</Text>
                 <Text style={[styles.second, styles.figure, !two.emphasised && styles.dim]}>{scoreText(two)}</Text>
               </View>
             ) : null}
-            {played && fixture.time ? <View style={styles.rule} /> : null}
+            {scored && fixture.time ? <View style={styles.rule} /> : null}
             {fixture.time ? <Text style={styles.time}>{fixture.time}</Text> : null}
           </View>
-          {played && fixture.note ? <Text style={styles.result}>{fixture.note}</Text> : null}
+          {played && fixture.note ? <Text style={[styles.result, forfeited && styles.muted]}>{fixture.note}</Text> : null}
         </View>
       </View>
     </Pressable>
@@ -148,4 +157,5 @@ const createStyles = (colors: Palette) =>
     rule: { alignSelf: 'stretch', width: 1, marginVertical: dp(2), backgroundColor: colors.border },
     time: { ...typography.bodySm, color: colors.text, textAlign: 'right', fontVariant: ['tabular-nums'] },
     result: { ...typography.bodySm, paddingTop: spacing.xs, color: colors.link },
+    muted: { color: colors.textMuted },
   });
