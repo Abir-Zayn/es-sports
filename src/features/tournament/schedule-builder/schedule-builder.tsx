@@ -118,10 +118,23 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
         )) : null}
         {isOwner && freshRound && plan ? <RoundPlanCard plan={plan} teams={teams} onDraw={drawAndView} /> : null}
         {isOwner ? (
+          <View style={styles.publish}>
           <ScheduleControls mode={builder.mode} settings={builder.settings} hasMatches={planMatches.length > 0} locked={locked}
             onMode={builder.changeMode} onSettings={builder.changeSettings} onAdd={() => setAdding(true)}
             onDraw={() => (planMatches.length > 0 ? setConfirmRedraw(true) : drawAndView())} byGroups={plan?.kind === 'groups'}
             groupDays={groupDays} maxGroupDays={days.length} onGroupDays={setGroupDays} />
+          {matches.length > 0 || builder.dirty ? (
+            <>
+              {live ? <Text variant="caption" muted accessibilityLiveRegion="polite">Published. Moving or cancelling a match saves at once and tells both teams.</Text> : null}
+              {builder.publishError ? <Text accessibilityRole="alert" style={styles.error}>{builder.publishError}</Text> : null}
+              {live ? null : (
+                <Button label={published ? 'Publish changes' : 'Publish schedule'} loading={publish.isPending}
+                  disabled={builder.outOfDate || matches.length === 0} onPress={() => publish.mutate()} />
+              )}
+              {published && builder.dirty ? <Button label="Discard changes" variant="secondary" disabled={publish.isPending} onPress={builder.discard} /> : null}
+            </>
+          ) : null}
+          </View>
         ) : null}
         {builder.problem ? <Text accessibilityRole="alert" style={styles.error}>{builder.problem}</Text> : null}
         {builder.problem && outOfDays && isOwner && isUuid(tournamentId) ? (
@@ -133,9 +146,9 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
           </Text>
         ) : null}
         {matches.length === 0 ? (
-          <Text muted style={styles.empty}>
-            {teams.length < 2 ? 'Add at least 2 teams first.' : builder.mode === 'manual' ? 'No matches yet. Add the first one.' : 'No schedule yet. Pick the settings and draw it.'}
-          </Text>
+          teams.length < 2 || builder.mode === 'manual' ? (
+            <Text muted style={styles.empty}>{teams.length < 2 ? 'Add at least 2 teams first.' : 'No matches yet. Add the first one.'}</Text>
+          ) : null
         ) : (
           <>
             {plan?.kind === 'groups' ? (
@@ -153,19 +166,6 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
             )}
           </>
         )}
-        {isOwner && (matches.length > 0 || builder.dirty) ? (
-          <Card style={styles.publish}>
-            <Text variant="caption" muted accessibilityLiveRegion="polite">
-              {live ? 'Published. Moving or cancelling a match saves at once and tells both teams.' : 'Not published yet. Only the staff can see these changes.'}
-            </Text>
-            {builder.publishError ? <Text accessibilityRole="alert" style={styles.error}>{builder.publishError}</Text> : null}
-            {live ? null : (
-              <Button label={published ? 'Publish changes' : 'Publish schedule'} loading={publish.isPending}
-                disabled={builder.outOfDate || matches.length === 0} onPress={() => publish.mutate()} />
-            )}
-            {published && builder.dirty ? <Button label="Discard changes" variant="secondary" disabled={publish.isPending} onPress={builder.discard} /> : null}
-          </Card>
-        ) : null}
       </ScrollView>
       <EditMatchSheet
         match={editing}
