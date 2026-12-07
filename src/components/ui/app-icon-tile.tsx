@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
 
-import { radius as radii, shadows, sizes, useTheme } from '@/theme';
+import { dp, radius as radii, shadows, sizes, useTheme } from '@/theme';
 
 type IconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -15,6 +15,7 @@ type Props = {
   backgroundColor?: ColorValue;
   /** Defaults to the theme's text colour. */
   iconColor?: string;
+  /** Icon width and height. Defaults to a compact 20; pass a larger value where a tile needs a bolder icon. */
   iconSize?: number;
   borderColor?: ColorValue;
   borderWidth?: number;
@@ -32,7 +33,7 @@ export function AppIconTile({
   borderRadius = radii.pill,
   backgroundColor,
   iconColor,
-  iconSize = sizes.icon,
+  iconSize = dp(20),
   borderColor,
   borderWidth = 0,
   elevated = false,
