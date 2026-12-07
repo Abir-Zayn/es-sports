@@ -1,12 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { fetchProfilePhotos } from '@/features/profile/profile-photos';
 import { fake } from '@/features/tournament/__fixtures__/supabase-fake';
 import { ThemeProvider } from '@/theme';
 
 import { HallOfFameScreen } from '../hall-of-fame-screen';
 
 jest.mock('@/lib/supabase', () => ({ supabase: jest.requireActual('@/features/tournament/__fixtures__/supabase-fake').fake }));
+jest.mock('@/features/profile/profile-photos', () => ({ fetchProfilePhotos: jest.fn() }));
+const photos = jest.mocked(fetchProfilePhotos);
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
 // The worklets runtime does not exist under Jest, so animated values apply at once.
@@ -33,11 +36,12 @@ async function show() {
 beforeEach(() => {
   fake.reset();
   mockPush.mockClear();
+  photos.mockReset().mockResolvedValue({});
 });
 
 it('deals gold and silver face down for the last month, reveals a player on tap, then opens them', async () => {
   fake.rpcResult = { data: [row('Rafi Hasan', 212, 3), row('Nayeem Islam', 88, 9), row('Tanvir Ahmed', 40, 0)], error: null };
-  fake.results.profiles = { data: [{ id: 'id-Rafi Hasan', avatar_url: 'https://example.com/rafi.jpg' }], error: null };
+  photos.mockResolvedValue({ 'id-Rafi Hasan': 'https://example.com/rafi.jpg' });
   const before = Date.now();
   await show();
   // Card-sized placeholders hold the layout while the winners load.
@@ -54,7 +58,7 @@ it('deals gold and silver face down for the last month, reveals a player on tap,
   const monthAgo = new Date(before);
   monthAgo.setMonth(monthAgo.getMonth() - 1);
   expect(Math.abs(new Date(args.p_since).getTime() - monthAgo.getTime())).toBeLessThan(60_000);
-  expect(fake.queries.some((q) => q.table === 'profiles')).toBe(true);
+  expect(photos).toHaveBeenCalledWith(['id-Nayeem Islam', 'id-Rafi Hasan']);
 
   await fireEvent.press(gold);
   // 212 + 20 × 3 + 212 / 4 = 325.0

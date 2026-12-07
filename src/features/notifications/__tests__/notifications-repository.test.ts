@@ -1,3 +1,4 @@
+import { gql } from '@/lib/graphql';
 import { supabase } from '@/lib/supabase';
 
 import { watchNotifications } from '../notifications-channel';
@@ -8,30 +9,23 @@ const mockRemoveChannel = jest.fn();
 const mockSubscribe = jest.fn();
 const mockOn = jest.fn();
 
+jest.mock('@/lib/graphql', () => ({
+  ...jest.requireActual('@/lib/graphql'),
+  gql: jest.fn(),
+}));
 jest.mock('@/lib/supabase', () => ({
   supabase: {
-    rpc: jest.fn(),
-    from: jest.fn(),
     channel: jest.fn(),
     removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
   },
 }));
 
-const rpc = jest.mocked(supabase.rpc) as unknown as jest.Mock;
-const from = jest.mocked(supabase.from) as unknown as jest.Mock;
+const query = jest.mocked(gql) as unknown as jest.Mock;
 const channel = jest.mocked(supabase.channel) as unknown as jest.Mock;
 const NOW = Date.parse('2026-11-02T12:00:00Z');
 const at = (minutes: number) => new Date(NOW + minutes * 60_000).toISOString();
 
-function builder(result: { data: unknown; error: unknown }) {
-  const chain: Record<string, unknown> = {};
-  for (const step of ['select', 'eq', 'neq', 'in', 'order', 'limit']) {
-    chain[step] = () => chain;
-  }
-  chain.then = (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
-    Promise.resolve(result).then(resolve, reject);
-  return chain;
-}
+const collection = (rows: unknown[]) => ({ edges: rows.map((node) => ({ node })) });
 
 const row = (over: Partial<NotificationRow> = {}): NotificationRow => ({
   id: 'n-1',
@@ -46,8 +40,7 @@ const row = (over: Partial<NotificationRow> = {}): NotificationRow => ({
 });
 
 beforeEach(() => {
-  rpc.mockReset();
-  from.mockReset();
+  query.mockReset();
   channel.mockReset();
   mockRemoveChannel.mockReset();
   mockSubscribe.mockReset();
@@ -56,10 +49,10 @@ beforeEach(() => {
 
 describe('notifications repository', () => {
   it('maps invite and invite_response notifications and reconciles cancelled/expired invitations', async () => {
-    from.mockImplementation((table: string) => {
-      if (table === 'notifications') {
-        return builder({
-          data: [
+    query.mockImplementation(async (document: string) => {
+      if (document.includes('notificationsCollection')) {
+        return {
+          notificationsCollection: collection([
             row({ id: 'n-open', data: { invitation_id: 'inv-open', tournament_id: 't-1', team_id: 'team-1', status: 'pending' } }),
             row({ id: 'n-cancelled', data: { invitation_id: 'inv-cancelled', tournament_id: 't-1', team_id: 'team-1', status: 'pending' } }),
             row({
@@ -70,20 +63,18 @@ describe('notifications repository', () => {
               data: { invitation_id: 'inv-done', tournament_id: 't-1', team_id: 'team-1', status: 'accepted' },
               read_at: at(-5),
             }),
-          ],
-          error: null,
-        });
+          ]),
+        };
       }
-      if (table === 'invitations') {
-        return builder({
-          data: [
+      if (document.includes('invitationsCollection')) {
+        return {
+          invitationsCollection: collection([
             { id: 'inv-open', kind: 'team_owner', status: 'pending', expires_at: at(60), tournament_id: 't-1', team_id: 'team-1' },
             { id: 'inv-cancelled', kind: 'team_owner', status: 'cancelled', expires_at: at(60), tournament_id: 't-1', team_id: 'team-1' },
-          ],
-          error: null,
-        });
+          ]),
+        };
       }
-      return builder({ data: [], error: null });
+      throw new Error(`unexpected query ${document}`);
     });
 
     const list = await fetchNotifications(NOW);
@@ -107,12 +98,18 @@ describe('notifications repository', () => {
     });
   });
 
-  it('calls mark_notifications_read with ids or empty args for all', async () => {
-    rpc.mockResolvedValue({ data: null, error: null });
+  it('reads the JSON payload pg_graphql sends as a string', async () => {
+    query.mockResolvedValueOnce({ notificationsCollection: collection([row({ kind: 'system', data: '{"type":"scorer_assigned","match_id":"m1"}' as never })]) });
+    const [item] = await fetchNotifications(NOW);
+    expect(item.meta.scorerAssignment).toEqual({ matchId: 'm1' });
+  });
+
+  it('runs mark_notifications_read with the ids, or null for all', async () => {
+    query.mockResolvedValue({ mark_notifications_read: '' });
     await markNotificationsRead(['n-1']);
-    expect(rpc).toHaveBeenLastCalledWith('mark_notifications_read', { p_ids: ['n-1'] });
+    expect(query).toHaveBeenLastCalledWith(expect.stringContaining('mark_notifications_read'), { ids: ['n-1'] });
     await markNotificationsRead(null);
-    expect(rpc).toHaveBeenLastCalledWith('mark_notifications_read', {});
+    expect(query).toHaveBeenLastCalledWith(expect.stringContaining('mark_notifications_read'), { ids: null });
   });
 });
 
