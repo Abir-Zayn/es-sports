@@ -1070,6 +1070,7 @@ export type Database = {
           schedule_mode: string | null
           schedule_published_at: string | null
           side_format: string
+          schedule_grounds: number
           slots_per_day: number | null
           start_date: string
           teams_planned: number
@@ -1101,6 +1102,7 @@ export type Database = {
           schedule_mode?: string | null
           schedule_published_at?: string | null
           side_format: string
+          schedule_grounds?: number
           slots_per_day?: number | null
           start_date: string
           teams_planned: number
@@ -1132,6 +1134,7 @@ export type Database = {
           schedule_mode?: string | null
           schedule_published_at?: string | null
           side_format?: string
+          schedule_grounds?: number
           slots_per_day?: number | null
           start_date?: string
           teams_planned?: number
@@ -1379,6 +1382,10 @@ export type Database = {
       }
       draw_tournament_round: {
         Args: { p_advance: number; p_round: number; p_tournament: string }
+        Returns: undefined
+      }
+      set_schedule_grounds: {
+        Args: { p_grounds: number; p_tournament: string }
         Returns: undefined
       }
       set_tournament_round_groups: {

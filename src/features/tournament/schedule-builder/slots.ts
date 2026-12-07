@@ -18,6 +18,11 @@ const DAY_END_MIN = 23 * 60;
 export const MAX_TEAM_MATCHES_PER_DAY = 3;
 
 export const perDayOptions = [1, 2, 3, 4] as const;
+/** The most matches one day can be given (the server accepts 1 to 4). */
+export const MAX_PER_DAY = 4;
+/** The most matches that can be played at the same time (one per ground). */
+export const MAX_GROUNDS = 10;
+export const groundsOf = (settings: SlotSettings) => Math.max(1, settings.grounds ?? 1);
 
 /** 540 becomes "9:00 AM". */
 export function timeLabel(minutes: number): string {
@@ -57,19 +62,24 @@ export function placeMatches(pairings: Pairing[], days: string[], settings: Slot
   const pending = [...pairings];
   const placed: { pairing: Pairing; dayIndex: number; slotIndex: number }[] = [];
 
+  const grounds = groundsOf(settings);
   for (let dayIndex = 0; pending.length > 0; dayIndex++) {
     const round = Math.min(...pending.map((p) => p.round));
     const dayCounts = new Map<string, number>();
     const countOf = (side: SideRef) => dayCounts.get(sideKey(side)) ?? 0;
-    let slotIndex = 0;
-    for (let i = 0; i < pending.length && slotIndex < settings.perDay; ) {
-      const p = pending[i];
-      if (p.round === round && countOf(p.home) < MAX_TEAM_MATCHES_PER_DAY && countOf(p.away) < MAX_TEAM_MATCHES_PER_DAY) {
-        dayCounts.set(sideKey(p.home), countOf(p.home) + 1);
-        dayCounts.set(sideKey(p.away), countOf(p.away) + 1);
-        placed.push({ pairing: p, dayIndex, slotIndex: slotIndex++ });
-        pending.splice(i, 1);
-      } else i++;
+    // Each time slot holds up to `grounds` matches, and a team is in one match per slot.
+    for (let slotIndex = 0; slotIndex < settings.perDay && pending.length > 0; slotIndex++) {
+      const busy = new Set<string>();
+      for (let i = 0, used = 0; i < pending.length && used < grounds; ) {
+        const p = pending[i];
+        const free = ![p.home, p.away].some((side) => busy.has(sideKey(side)) || countOf(side) >= MAX_TEAM_MATCHES_PER_DAY);
+        if (p.round === round && free) {
+          for (const side of [p.home, p.away]) { busy.add(sideKey(side)); dayCounts.set(sideKey(side), countOf(side) + 1); }
+          placed.push({ pairing: p, dayIndex, slotIndex });
+          pending.splice(i, 1);
+          used++;
+        } else i++;
+      }
     }
   }
 
@@ -92,7 +102,7 @@ export function placeMatches(pairings: Pairing[], days: string[], settings: Slot
 }
 
 /** Why one match cannot move to this date and time, or null when it can. */
-export function moveProblem(matches: ScheduledMatch[], id: string, date: string, startMin: number, overs: number): string | null {
+export function moveProblem(matches: ScheduledMatch[], id: string, date: string, startMin: number, overs: number, grounds = 1): string | null {
   const match = matches.find((m) => m.id === id);
   if (!match) return 'This match is no longer in the schedule.';
   const slot = slotMinutes(overs);
@@ -102,8 +112,10 @@ export function moveProblem(matches: ScheduledMatch[], id: string, date: string,
   const sameDay = matches.filter((m) => m.id !== id && m.date === date);
   // A match that is over has left the ground, forfeited ones included; it still counts towards a team's matches that day below.
   const onGround = sameDay.filter((m) => !isOver(m));
-  if (onGround.some((m) => Math.abs(m.startMin - startMin) < slot)) return 'Another match is on the ground at that time.';
+  const clashing = onGround.filter((m) => Math.abs(m.startMin - startMin) < slot);
+  if (clashing.length >= grounds) return grounds > 1 ? `All ${grounds} grounds are in use at that time.` : 'Another match is on the ground at that time.';
   for (const key of [sideKey(match.home), sideKey(match.away)]) {
+    if (clashing.some((m) => sideKey(m.home) === key || sideKey(m.away) === key)) return 'A team in this match is already playing at that time.';
     const count = sameDay.filter((m) => sideKey(m.home) === key || sideKey(m.away) === key).length;
     if (count >= MAX_TEAM_MATCHES_PER_DAY) {
       return `A team in this match already plays ${MAX_TEAM_MATCHES_PER_DAY} matches that day.`;

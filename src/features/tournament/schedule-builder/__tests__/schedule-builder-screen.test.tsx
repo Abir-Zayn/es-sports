@@ -72,20 +72,18 @@ describe('schedule builder', () => {
     expect(await screen.findByLabelText('Matches · 3 days: 6')).toBeTruthy();
     expect(screen.getByText('Tap a match to change it.')).toBeTruthy();
     expect(screen.getByText('Sunday, 1 Nov')).toBeTruthy();
-    // Three matches at 9:00 AM, plus the "First match at" setting showing the same time.
-    expect(screen.getAllByText('9:00 AM').length).toBe(4);
+    expect(screen.getAllByText('9:00 AM').length).toBe(3);
     expect(screen.getAllByText('1:00 PM').length).toBe(3);
   });
 
-  it('adjusts start time with hour and minute sliders and moves a match', async () => {
+  it('types the first match time, then moves a match with the sliders', async () => {
     await show();
     await screen.findByLabelText('Format: 20 overs');
-    await setSlider('First match hour', 1);
-    await setSlider('First match minutes', 15);
-    expect(screen.getByText('10:15 AM')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('First match at hour'), '10');
+    await fireEvent.changeText(screen.getByLabelText('First match at minutes'), '15');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Draw schedule' }));
-    expect(screen.getAllByText('10:15 AM').length).toBe(4);
+    expect(screen.getAllByText('10:15 AM').length).toBe(3);
 
     await fireEvent.press(await screen.findByRole('button', { name: /^Match 3,/ }));
     // Match 3 is on day 2 at 10:15 AM; putting it on day 1 at 10:15 AM collides with Match 1.

@@ -15,10 +15,12 @@ type Props = {
   venue: string;
   /** Opens a match to move it. Omit for a read-only schedule. */
   onEdit?: (match: ScheduledMatch) => void;
+  /** Names the group a league match belongs to, shown in its title. */
+  groupOf?: (match: ScheduledMatch) => string | undefined;
 };
 
 /** One playing day: its date and match count, then each match as the shared match tile. */
-export function ScheduleDay({ date, matches, venue, onEdit }: Props) {
+export function ScheduleDay({ date, matches, venue, onEdit, groupOf }: Props) {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.day}>
@@ -30,7 +32,7 @@ export function ScheduleDay({ date, matches, venue, onEdit }: Props) {
       </View>
       <View style={styles.list}>
         {matches.map((match) => (
-          <FixtureTile key={match.id} fixture={toFixture(match, venue)} showBadge={Boolean(match.cancelled) || isForfeited(match)}
+          <FixtureTile key={match.id} fixture={toFixture(match, venue, groupOf?.(match))} showBadge={Boolean(match.cancelled) || isForfeited(match)}
             badgeLabel={match.cancelled ? 'Cancelled' : isForfeited(match) ? 'Forfeited' : undefined}
             onPress={onEdit ? () => onEdit(match) : undefined} />
         ))}
