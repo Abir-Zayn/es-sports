@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import Pencil from 'lucide-react-native/icons/pencil';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Text } from '@/components/ui';
+import { AppIconTile, Button, Card, Text } from '@/components/ui';
 import { useOpenTeam } from '@/features/team';
 import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -12,6 +13,7 @@ import { tournamentErrorText } from '../data/tournament-errors';
 import { tournamentKey, type EnteredTeam, type TournamentRecord } from '../data/tournament-repository';
 import { ChoiceChips } from '../schedule-builder/components/choice-chips';
 import { groupName, splitIntoGroups } from './group-teams';
+import { GroupCountEditor } from './group-count-editor';
 import { TeamsGroup } from './teams-group';
 
 type Props = {
@@ -34,6 +36,7 @@ export function GroupsSection({ tournament: t, teams: entered, round, canChange 
   const [advance, setAdvance] = useState(round.advance ?? Math.max(1, Math.min(2, maxAdvance)));
   const safeAdvance = Math.min(advance, maxAdvance);
   const [mode, setMode] = useState<'swap' | 'move' | null>(null);
+  const [editingGroups, setEditingGroups] = useState(false);
   const [picked, setPicked] = useState<EnteredTeam | null>(null);
   // Rounds live under the tournament key, so this refreshes them too.
   const refresh = () => void client.invalidateQueries({ queryKey: tournamentKey(t.id) });
@@ -88,8 +91,17 @@ export function GroupsSection({ tournament: t, teams: entered, round, canChange 
       {round.advance && groups ? <Text muted>{`Top ${round.advance} of each group go through to the next stage.`}</Text> : null}
       {canChange && full && round.groups > 1 ? (
         <Card style={styles.gap}>
-          <ChoiceChips label="Teams that go through from each group" value={safeAdvance} onChange={setAdvance}
-            choices={Array.from({ length: maxAdvance }, (_, i) => ({ value: i + 1, label: String(i + 1), spoken: `Top ${i + 1} of each group` }))} />
+          <View style={styles.header}>
+            <View style={styles.grow}>
+              <ChoiceChips label="Teams that go through from each group" value={safeAdvance} onChange={setAdvance}
+                choices={Array.from({ length: maxAdvance }, (_, i) => ({ value: i + 1, label: String(i + 1), spoken: `Top ${i + 1} of each group` }))} />
+            </View>
+            <AppIconTile icon={Pencil} accessibilityLabel="Edit number of groups" onPress={() => setEditingGroups((on) => !on)} />
+          </View>
+          {editingGroups ? (
+            <GroupCountEditor tournamentId={t.id} round={round.round} groups={round.groups} size={size} advance={safeAdvance}
+              onChanged={refresh} onClose={() => setEditingGroups(false)} />
+          ) : null}
           <Button label={groups ? 'Redraw groups' : 'Draw groups'} loading={draw.isPending} onPress={() => draw.mutate()} />
           {groups ? (
             <View style={styles.actions}>
@@ -126,6 +138,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   gap: { gap: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.sm },
   grow: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   title: typography.headlineMd,
   error: { color: colors.danger },
 });

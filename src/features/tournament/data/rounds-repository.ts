@@ -62,6 +62,14 @@ export async function drawRound(tournamentId: string, round: number, advance: nu
   if (error) throw toTournamentError(error);
 }
 
+/** Changes the group count (2 to 8) of the latest group round and redraws its groups at random. Owner only, until a match starts. */
+export async function setRoundGroups(tournamentId: string, round: number, groups: number, advance: number): Promise<void> {
+  const { error } = await traceApi('tournament.setRoundGroups', { tournamentId, round, groups, advance }, () => supabase.rpc('set_tournament_round_groups', {
+    p_tournament: tournamentId, p_round: round, p_groups: groups, p_advance: advance,
+  }));
+  if (error) throw toTournamentError(error);
+}
+
 /** Swaps two teams in different groups of the latest group round. */
 export async function swapRoundTeams(tournamentId: string, round: number, teamA: string, teamB: string): Promise<void> {
   const { error } = await traceApi('tournament.swapRound', { tournamentId, round, teamA, teamB }, () => supabase.rpc('swap_tournament_round_teams', {
