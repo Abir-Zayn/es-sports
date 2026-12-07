@@ -1,53 +1,43 @@
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Clock from 'lucide-react-native/icons/clock';
+import Layers from 'lucide-react-native/icons/layers';
 import ListOrdered from 'lucide-react-native/icons/list-ordered';
-import { StyleSheet, View } from 'react-native';
-
-import { Text } from '@/components/ui';
-import { dp, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
-
 import { CardDivider, SelectionField, SettingsCard } from '../../create/settings-card';
-import { perDayOptions, timeLabel } from '../slots';
+import { groundsOf, MAX_GROUNDS, perDayOptions } from '../slots';
 import type { SlotSettings } from '../types';
-import { StartTimeSliders } from './start-time-sliders';
+import { NumberInputRow } from './number-input-row';
+import { TimeInputRow } from './time-input-row';
 
-type Props = { settings: SlotSettings; onChange: (next: Partial<SlotSettings>) => void };
+type Props = { settings: SlotSettings; onChange: (next: Partial<SlotSettings>) => void; hidePerDay?: boolean;
+  /** Group stage only: how many days its matches take. `value` is null until picked. */
+  groupDays?: { value: number | null; max: number; onChange: (days: number) => void } };
 
 /** How many matches a day and when the first one starts. Applied the next time the schedule is drawn. */
-export function ScheduleSettings({ settings, onChange }: Props) {
-  const { colors } = useTheme();
-  const styles = useThemedStyles(createStyles);
+export function ScheduleSettings({ settings, onChange, hidePerDay, groupDays }: Props) {
   return (
     <SettingsCard>
-      <SelectionField
+      {groupDays ? <>
+        <SelectionField
+          label="Days for group matches"
+          icon={CalendarDays}
+          value={groupDays.value ?? 0}
+          placeholder="Select"
+          options={Array.from({ length: groupDays.max }, (_, i) => ({ value: i + 1, label: i === 0 ? '1 day' : `${i + 1} days` }))}
+          onChange={groupDays.onChange}
+        />
+        <CardDivider />
+      </> : null}
+      {hidePerDay ? null : <><SelectionField
         label="Matches per day"
         icon={ListOrdered}
         value={settings.perDay}
         options={perDayOptions.map((value) => ({ value, label: value === 1 ? '1 match' : `${value} matches` }))}
         onChange={(perDay) => onChange({ perDay })}
       />
+      <CardDivider /></>}
+      <NumberInputRow label="Matches at the same time" icon={Layers} value={groundsOf(settings)} max={MAX_GROUNDS} onChange={(grounds) => onChange({ grounds })} />
       <CardDivider />
-      <View style={styles.timeBlock}>
-        <View style={styles.timeHeader}>
-          <Clock size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
-          <Text style={styles.timeLabel}>First match at</Text>
-          <Text muted style={styles.timeValue}>
-            {timeLabel(settings.firstStartMin)}
-          </Text>
-        </View>
-        <StartTimeSliders
-          value={settings.firstStartMin}
-          labelPrefix="First match"
-          onChange={(firstStartMin) => onChange({ firstStartMin })}
-        />
-      </View>
+      <TimeInputRow label="First match at" icon={Clock} value={settings.firstStartMin} onChange={(firstStartMin) => onChange({ firstStartMin })} />
     </SettingsCard>
   );
 }
-
-const createStyles = (_colors: Palette) =>
-  StyleSheet.create({
-    timeBlock: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
-    timeHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-    timeLabel: { flex: 1 },
-    timeValue: { ...typography.bodyMd, fontVariant: ['tabular-nums'] },
-  });
