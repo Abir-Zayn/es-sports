@@ -65,8 +65,8 @@ export function RadialCreateMenu({ open, onChoose, onClose }: Props) {
   const closeStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${progress.value * 45}deg` }] }));
   if (!mounted) return null;
 
-  // Same spot as the raised + in BottomNav, whose bar sits spacing.sm above the bottom inset.
-  const centreFromBottom = spacing.sm + insets.bottom + CREATE_CENTRE_FROM_BAR_BOTTOM;
+  // Same spot as the raised + in the docked BottomNav (sits flush at bottom: 0 with insets.bottom padding).
+  const centreFromBottom = insets.bottom + CREATE_CENTRE_FROM_BAR_BOTTOM;
 
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
