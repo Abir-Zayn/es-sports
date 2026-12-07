@@ -38,6 +38,7 @@ function MatchCard({ match: m, canDecide, onOpen, pending, onDecide }: Decide & 
     live: { label: 'Live', backgroundColor: colors.dangerSoft, color: colors.dangerSoftText },
     result: { label: 'Result', backgroundColor: colors.successSoft, color: colors.success },
     cancelled: { label: 'Called off', backgroundColor: colors.surfaceRaised, color: colors.textMuted },
+    forfeited: { label: 'Forfeited', backgroundColor: colors.surfaceRaised, color: colors.textMuted },
     upcoming: { label: `${dayLabel(m.date)} · ${timeLabel(m.startMin)}`, backgroundColor: colors.surfaceRaised, color: colors.text },
   }[m.state];
   const decided = m.sides.some((s) => s.won);

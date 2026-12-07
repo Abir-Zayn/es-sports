@@ -1,3 +1,4 @@
+import { isOver } from '../schedule-builder/match-state';
 import type { StandingsRow } from '../data/standings-repository';
 import type { RoundView } from '../data/rounds-repository';
 import type { ScheduledMatch } from '../schedule-builder/types';
@@ -9,10 +10,10 @@ export const isKnockoutSize = (n: number) => (KNOCKOUT_SIZES as readonly number[
 /** The stage to offer first: 2, 4 or 8 teams most often play a knockout (final, semi-finals, quarter-finals). */
 export const nextStageFor = (n: number): 'groups' | 'knockout' => (isKnockoutSize(n) ? 'knockout' : 'groups');
 
-/** The round's league matches exist and every one is finished or cancelled. */
+/** The round's league matches exist and every one is over or cancelled. A forfeited match is over, so it does not hold the round up. */
 export function isRoundComplete(round: RoundView, matches: ScheduledMatch[]): boolean {
   const own = matches.filter((m) => m.stage === 'League' && m.round === round.round);
-  return own.length > 0 && own.every((m) => m.cancelled || m.match?.status === 'completed');
+  return own.length > 0 && own.every((m) => m.cancelled || isOver(m));
 }
 
 /**

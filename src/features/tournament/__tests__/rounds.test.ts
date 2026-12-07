@@ -49,6 +49,12 @@ describe('rounds in the schedule', () => {
     expect(isRoundComplete(r, [])).toBe(false);
   });
 
+  it('counts a forfeited match as over, so it never holds the round up', () => {
+    const r = round(['a1', 'a2'], 1, [['a1', 0], ['a2', 0]]);
+    expect(isRoundComplete(r, [played(1, 0, '2030-01-01', 'forfeited')])).toBe(true);
+    expect(isRoundComplete(r, [played(1, 0, '2030-01-01', 'forfeited'), played(2, 0, '2030-01-02', 'live')])).toBe(false);
+  });
+
   it('numbers a bracket after earlier matches and names the feeders', () => {
     const ko = knockoutPairings(['a', 'b', 'c', 'd'].map(team), 12);
     expect(ko.map((p) => `${p.number} ${p.stage}`)).toEqual(['13 Semi-final', '14 Semi-final', '15 Final']);

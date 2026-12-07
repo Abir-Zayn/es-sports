@@ -18,13 +18,13 @@ export type BracketSide = {
   /** Went through (confirmed) or won on the field. */
   won: boolean;
 };
-export type BracketState = 'upcoming' | 'live' | 'result' | 'cancelled';
+export type BracketState = 'upcoming' | 'live' | 'result' | 'cancelled' | 'forfeited';
 export type BracketMatch = {
   id: string; number: number; stage: KnockoutStage;
   /** "QF 2", "SF 1" or "Final". */
   label: string;
   state: BracketState; date: string; startMin: number;
-  /** The result line or the reason it was called off. */
+  /** The result line, why it was called off, or that it was forfeited with no winner. */
   note: string | null;
   /** The played match, to open its scorecard; null until it starts. */
   matchId: string | null;
@@ -50,7 +50,7 @@ export function buildBracket(schedule: ScheduledMatch[], eliminated: ReadonlySet
     const later = laterTeams(name);
     const matches = knockout.filter((m) => m.stage === name).sort((a, b) => a.number - b.number).map((m, index, all) => {
       const linked = m.match;
-      const state: BracketState = m.cancelled ? 'cancelled' : linked?.status === 'live' ? 'live' : linked?.status === 'completed' ? 'result' : 'upcoming';
+      const state: BracketState = m.cancelled ? 'cancelled' : linked?.status === 'forfeited' ? 'forfeited' : linked?.status === 'live' ? 'live' : linked?.status === 'completed' ? 'result' : 'upcoming';
       const teams = [teamOf(m.home), teamOf(m.away)] as const;
       const bothKnown = Boolean(teams[0] && teams[1]);
       const advanced = teams.find((t) => t && later.has(t.id));
@@ -68,11 +68,11 @@ export function buildBracket(schedule: ScheduledMatch[], eliminated: ReadonlySet
           won: Boolean(team && winnerId === team.id),
         };
       };
-      const finished = state === 'result' || state === 'cancelled';
+      const finished = state === 'result' || state === 'cancelled' || state === 'forfeited';
       return {
         id: m.id, number: m.number, stage: name, label: name === 'Final' ? 'Final' : `${STAGE_SHORT[name]} ${all.length > 1 ? index + 1 : ''}`.trim(),
         state, date: m.date, startMin: m.startMin,
-        note: m.cancelled ? `Called off: ${m.cancelled.reason}` : state === 'result' ? linked?.result_summary ?? 'Match completed' : null,
+        note: m.cancelled ? `Called off: ${m.cancelled.reason}` : state === 'forfeited' ? 'Forfeited (No winner)' : state === 'result' ? linked?.result_summary ?? 'Match completed' : null,
         matchId: linked?.id ?? null, sides: [side(m.home, 0), side(m.away, 1)],
         awaitingDecision: finished && bothKnown && !confirmed,
         suggestedWinnerId: bothKnown ? (linked?.winner_side === 'b' ? teams[1]?.id : teams[0]?.id) ?? null : null,

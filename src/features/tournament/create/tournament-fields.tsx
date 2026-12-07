@@ -14,8 +14,8 @@ import { DatePicker } from './date-picker';
 import { districtOptions } from './districts';
 import { fitTeams, GROUPS, OVERS, oversFormatName, oversPresets, teamPresets, teamRange, type DraftErrors, type TournamentDraft } from './draft';
 import { NumberChoiceField } from './number-choice-field';
-import { CardDivider, SelectionField, SettingsCard } from './settings-card';
 import type { SavedLocation } from './saved-location';
+import { CardDivider, SelectionField, SettingsCard } from './settings-card';
 import { RegistrationFields, SquadMemberFields } from './squad-format-fields';
 
 type Props = {
@@ -67,7 +67,7 @@ export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddT
     </SettingsCard>
     <SettingsCard>
       <NumberChoiceField label="Overs" icon={Volleyball} unit="overs" value={draft.overs} min={OVERS.min} max={OVERS.max}
-        presets={oversPresets} describe={oversFormatName} onChange={(value) => onChange('overs', value)} />
+        presets={oversPresets} describe={oversFormatName} editable onChange={(value) => onChange('overs', value)} />
       <CardDivider />
       <NumberChoiceField label="Total Groups" icon={UsersRound} unit="groups" value={draft.groups} min={GROUPS.min} max={GROUPS.max}
         presets={[1, 2, 3, 4, 6, 8]}

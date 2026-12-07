@@ -42,6 +42,13 @@ describe('buildSchedule', () => {
     expect(buildSchedule(noLive, 'live')).toEqual([]);
     expect(buildSchedule([], 'all')).toEqual([]);
   });
+
+  it('lists a forfeited match under its own heading, never as a result', () => {
+    const forfeited: Fixture = { ...tournamentFixtures[1], id: 'm20', state: 'forfeited', note: 'Forfeited (No winner)' };
+    expect(buildSchedule([forfeited], 'all').map((g) => g.title)).toEqual(['Forfeited']);
+    expect(buildSchedule([...tournamentFixtures, forfeited], 'all').map((g) => g.title)).toEqual(['Live now', 'Upcoming', 'Results', 'Forfeited']);
+    expect(buildSchedule([...tournamentFixtures, forfeited], 'result')[0].slices[0].fixtures.map((f) => f.id)).toEqual(['m11', 'm10']);
+  });
 });
 
 describe('dateParts', () => {
