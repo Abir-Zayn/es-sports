@@ -20,6 +20,9 @@ type Props = {
   matchIdFor?: (fixture: Fixture) => string | undefined;
 };
 
+/** A forfeited match has no result and is not live, so it opens on Info. */
+const openState = (state: Fixture['state']) => (state === 'live' ? 'live' : state === 'result' ? 'result' : 'upcoming');
+
 /** Live now, Upcoming or Results: month headings over flat bars (a live match has no month heading). */
 export function ScheduleGroupSection({ group, showTitle, showBadge = false, badgeLabel, openable = true, badgeFor, matchIdFor }: Props) {
   const openMatch = useOpenMatch();
@@ -40,7 +43,7 @@ export function ScheduleGroupSection({ group, showTitle, showBadge = false, badg
               fixture={fixture}
               showBadge={showBadge || Boolean(badgeFor?.(fixture))}
               badgeLabel={badgeFor?.(fixture) ?? badgeLabel}
-              onPress={openable && (!matchIdFor || matchIdFor(fixture)) ? () => openMatch(matchIdFor?.(fixture) ?? fixture.id, fixture.state) : undefined}
+              onPress={openable && (!matchIdFor || matchIdFor(fixture)) ? () => openMatch(matchIdFor?.(fixture) ?? fixture.id, openState(fixture.state)) : undefined}
             />
           ))}
         </View>

@@ -11,7 +11,7 @@ export const matchTabs: { id: MatchTabId; label: string }[] = [
 ];
 
 /** What a match is doing, which decides the screen shown first. */
-export type MatchState = 'live' | 'upcoming' | 'result';
+export type MatchState = 'live' | 'upcoming' | 'result' | 'forfeited';
 
 /** Navigation within one match's screens. Switching tabs replaces the screen so Back leaves the match. */
 export function useMatchRoutes(id: string) {
@@ -46,6 +46,7 @@ export function useOpenMatch() {
   return (id: string, state: MatchState) => {
     switch (state) {
       case 'live':
+      case 'forfeited':
         return router.push({ pathname: '/match/[id]', params: { id } });
       case 'result':
         return router.push({ pathname: '/match/[id]/scorecard', params: { id } });

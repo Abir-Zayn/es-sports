@@ -77,6 +77,8 @@ function wagonBattersOf(score: ScoreState, setup: MatchSetup): WagonBatter[] {
 }
 
 function summaryOf(setup: MatchSetup, score: ScoreState, status: LiveStatus, toss: string | null, locale: Locale): string {
+  // A forfeited match has no result to read from the score, whatever was bowled.
+  if (status === 'forfeited') return translate(locale, 'match.forfeited.noWinner');
   const result = formatMatchResult(score, locale);
   if (result) return result;
   if (status === 'completed') return translate(locale, 'match.matchComplete');
@@ -97,15 +99,17 @@ export function buildLiveView(
   const setup = setupFromRows(match, players);
   const score = replayEvents({ ...newSession(), setup }, rows).score;
   const toss = tossLine(setup, match.toss_winner_side !== null, locale);
-  const status: LiveStatus = match.status === 'completed' ? 'completed' : score || match.status === 'live' ? 'live' : 'scheduled';
+  const status: LiveStatus = match.status === 'forfeited' ? 'forfeited' : match.status === 'completed' ? 'completed' : score || match.status === 'live' ? 'live' : 'scheduled';
   const header = headerOf(setup, status, toss, locale);
   const unknown = translate(locale, 'match.unknownPlayer');
   const nameOf = (key: string | null) => setup.teams.KK.players.concat(setup.teams.CS.players).find((p) => p.id === key)?.name ?? unknown;
-  const result = score ? formatMatchResult(score, locale) : null;
+  const result = score && status !== 'forfeited' ? formatMatchResult(score, locale) : null;
   const cards = matchCardsOf({ match, players, rows, setup, score, status, result, nameOf, locale });
   if (!score) {
     return {
-      source: 'stored', header, summary: toss ?? translate(locale, 'match.yetToStart'), currentRunRate: '0.00', requiredRunRate: null,
+      source: 'stored', header,
+      summary: status === 'forfeited' ? translate(locale, 'match.forfeited.noWinner') : toss ?? translate(locale, 'match.yetToStart'),
+      currentRunRate: '0.00', requiredRunRate: null,
       sides: [side(setup, 'KK', null, false, locale), side(setup, 'CS', null, false, locale)],
       crease: null, recentOvers: [], wagonBatters: [], stream: null, topPlayers: [], ...cards,
     };
@@ -131,7 +135,7 @@ export function buildLiveView(
       partnership: partnershipOf(rows, score.innings, locale),
       bowler: bowler ? { name: bowler.name, overs: oversText(bowler.balls), maidens: bowler.maidens, runs: bowler.runs, wickets: bowler.wickets } : null,
     },
-    recentOvers: oversOf(rows, score.innings, nameOf, score.complete || status === 'completed', locale),
+    recentOvers: oversOf(rows, score.innings, nameOf, score.complete || status === 'completed' || status === 'forfeited', locale),
     wagonBatters: wagonBattersOf(score, setup),
     stream: null,
     topPlayers: status === 'completed' ? topPlayersOf(score, locale) : [],
