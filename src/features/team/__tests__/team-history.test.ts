@@ -31,3 +31,14 @@ it('finds the team on side b by name even when the fixture listed it away, and c
   expect(matches.find((m) => m.id === 'live')?.outcome).toBe('In progress');
   expect(record).toEqual({ played: 2, won: 0, lost: 1, position: 0 });
 });
+
+it('keeps a forfeited match with its own marker, never a tie or a win, and leaves it out of the record', () => {
+  const rows = [
+    row(2, true, played({ id: 'ff', status: 'forfeited', winner_side: null, result_summary: null, team_b_runs: null, team_b_balls: null })),
+    row(1, true, played({ id: 'w' })),
+  ];
+  const { matches, record } = toHistory('se', 'Sylhet Empire', rows);
+  expect(matches.map((m) => [m.id, m.result])).toEqual([['ff', 'F'], ['w', 'W']]);
+  expect(matches[0].outcome).toBe('Forfeited (No winner)');
+  expect(record).toEqual({ played: 1, won: 1, lost: 0, position: 0 });
+});

@@ -8,17 +8,19 @@ import type { TeamMatch } from '../types';
 
 type Props = { match: TeamMatch; onPress: () => void };
 
-/** One of the team's matches: a result badge (W, L or LIVE), the opponent, both scores and the outcome. */
+/** One of the team's matches: a result badge (W, L, T, F or LIVE), the opponent, both scores and the outcome. */
 export function HistoryMatchCard({ match, onPress }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const live = match.result === 'live';
   const lost = match.result === 'L';
-  const level = match.result === 'T';
+  const forfeited = match.result === 'F';
+  // A tie and a forfeit both leave the team neither winner nor loser.
+  const level = match.result === 'T' || forfeited;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${match.label}${live ? ', live' : ''}. Against ${match.opponent.name}. ${match.scores}. ${match.outcome}`}
+      accessibilityLabel={`${match.label}${live ? ', live' : forfeited ? ', forfeited' : ''}. Against ${match.opponent.name}. ${match.scores}. ${match.outcome}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
@@ -39,7 +41,7 @@ export function HistoryMatchCard({ match, onPress }: Props) {
           </Text>
         </View>
         <Text style={styles.scores}>{match.scores}</Text>
-        <Text style={[styles.outcome, lost && styles.outcomeLoss]}>{match.outcome}</Text>
+        <Text style={[styles.outcome, lost && styles.outcomeLoss, forfeited && styles.outcomeLevel]}>{match.outcome}</Text>
       </View>
       <ChevronRight size={dp(18)} color={colors.outline} />
     </Pressable>
@@ -76,4 +78,5 @@ const createStyles = (colors: Palette) =>
     scores: { ...typography.bodySm, fontVariant: ['tabular-nums'], color: colors.textMuted },
     outcome: { ...typography.bodySm, color: colors.link },
     outcomeLoss: { color: colors.dangerSoftText },
+    outcomeLevel: { color: colors.textMuted },
   });
