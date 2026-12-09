@@ -49,7 +49,7 @@ export type MatchResult = {
   teams: [ResultTeam, ResultTeam];
 };
 
-export type FixtureState = 'live' | 'upcoming' | 'result';
+export type FixtureState = 'live' | 'upcoming' | 'result' | 'forfeited';
 
 export type FixtureSide = {
   team: TeamInfo;

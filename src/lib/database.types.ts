@@ -1070,6 +1070,7 @@ export type Database = {
           schedule_mode: string | null
           schedule_published_at: string | null
           side_format: string
+          schedule_grounds: number
           slots_per_day: number | null
           start_date: string
           teams_planned: number
@@ -1101,6 +1102,7 @@ export type Database = {
           schedule_mode?: string | null
           schedule_published_at?: string | null
           side_format: string
+          schedule_grounds?: number
           slots_per_day?: number | null
           start_date: string
           teams_planned: number
@@ -1132,6 +1134,7 @@ export type Database = {
           schedule_mode?: string | null
           schedule_published_at?: string | null
           side_format?: string
+          schedule_grounds?: number
           slots_per_day?: number | null
           start_date?: string
           teams_planned?: number
@@ -1381,6 +1384,10 @@ export type Database = {
         Args: { p_advance: number; p_round: number; p_tournament: string }
         Returns: undefined
       }
+      set_schedule_grounds: {
+        Args: { p_grounds: number; p_tournament: string }
+        Returns: undefined
+      }
       set_tournament_round_groups: {
         Args: { p_advance: number; p_groups: number; p_round: number; p_tournament: string }
         Returns: undefined
@@ -1421,6 +1428,10 @@ export type Database = {
           p_start_date: string
           p_tournament: string
         }
+        Returns: undefined
+      }
+      rename_tournament_team: {
+        Args: { p_name: string; p_team: string; p_tournament: string }
         Returns: undefined
       }
       update_tournament_team_images: {
