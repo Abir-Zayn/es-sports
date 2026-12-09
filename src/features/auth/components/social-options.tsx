@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { dp, spacing, useThemedStyles, type Palette } from '@/theme';
 
@@ -57,11 +57,7 @@ export function SocialOptions() {
         leading={<Image source={phoneIcon} style={styles.logo} contentFit="contain" accessibilityElementsHidden />}
         onPress={() => setNotice(t('auth.social.phoneSoon'))}
       />
-      {error ? (
-        <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">
-          {error}
-        </Text>
-      ) : null}
+      <ErrorSnackbar message={error} />
       {/* Absolute, so the message never adds height between the phone button and the footer link. */}
       <View style={styles.noticeSlot} accessibilityLiveRegion="polite">
         {notice ? (

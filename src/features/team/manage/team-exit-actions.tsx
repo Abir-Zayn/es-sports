@@ -3,7 +3,7 @@ import Trash from 'lucide-react-native/icons/trash';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { PersonRow, Sheet } from '@/features/tournament/roster';
 import { dp, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -30,7 +30,7 @@ export function TeamExitActions({ teamName, myRole, meId, members, busy, error, 
 
   return (
     <View style={s.zone}>
-      {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
+      <ErrorSnackbar message={error} />
       {owner ? (
         <Button label="Hand over and leave" variant="secondary" disabled={busy || others.length === 0}
           leading={<LogOut size={dp(18)} color={colors.text} />} onPress={() => setChoosing(true)} />

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text, TextField } from '@/components/ui';
-import { spacing, useTheme } from '@/theme';
+import { Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
+import { spacing } from '@/theme';
 
 import { Sheet } from '../../roster/components/sheet';
 import type { GuestPlayerInput, PlayerRole } from '../../roster/types';
@@ -33,7 +33,6 @@ export function AddGuestSheet({ visible, onClose, ...form }: Props) {
 }
 
 function GuestForm({ locked, adding, error, onAdd, note = GUEST_NOTE }: Omit<Props, 'visible' | 'onClose'>) {
-  const { colors } = useTheme();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<PlayerRole>('Batter');
@@ -48,11 +47,7 @@ function GuestForm({ locked, adding, error, onAdd, note = GUEST_NOTE }: Omit<Pro
       <Text variant="caption" muted>
         {note}
       </Text>
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>
-          {error}
-        </Text>
-      ) : null}
+      <ErrorSnackbar message={error} />
       <Button label="Add to squad" loading={adding} onPress={() => onAdd({ name, phone, role }, reason)} />
     </>
   );

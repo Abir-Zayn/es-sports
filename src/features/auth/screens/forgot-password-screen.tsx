@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text, TextField } from '@/components/ui';
+import { Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { spacing, useThemedStyles, type Palette } from '@/theme';
 
@@ -65,7 +65,7 @@ export function ForgotPasswordScreen() {
         <Text accessibilityLiveRegion="polite">
           {t('auth.forgot.sentBody', { email: sentTo })}
         </Text>
-        {formError ? <Text style={styles.formError} accessibilityLiveRegion="polite">{formError}</Text> : null}
+        <ErrorSnackbar message={formError} />
         <Button label={remaining > 0 ? t('auth.forgot.resendIn', { seconds: remaining }) : t('auth.forgot.resend')}
           disabled={remaining > 0} loading={loading} onPress={submit} />
         <Button label={t('auth.forgot.anotherEmail')} variant="secondary" disabled={loading} onPress={() => {
@@ -94,11 +94,7 @@ export function ForgotPasswordScreen() {
           returnKeyType="send"
           onSubmitEditing={submit}
         />
-        {formError ? (
-          <Text variant="caption" style={styles.formError} accessibilityLiveRegion="polite">
-            {formError}
-          </Text>
-        ) : null}
+        <ErrorSnackbar message={formError} />
         <Button label={remaining > 0 ? t('auth.forgot.sendAgainIn', { seconds: remaining }) : t('auth.forgot.send')}
           onPress={submit} loading={loading} disabled={remaining > 0} />
       </View>

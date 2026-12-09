@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Card, Text } from '@/components/ui';
+import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { searchPlayers, suggestPlayers } from '@/features/match/server/search-players';
 import { isUuid } from '@/features/scoring/data/uuid';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -96,11 +96,7 @@ export function AddTeamsScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}>
-          {actions.inlineError || (sheet === null && (inviteOwner.error || inviteModerator.error)) ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {rosterErrorText(actions.inlineError ?? inviteOwner.error ?? inviteModerator.error)}
-            </Text>
-          ) : null}
+          <ErrorSnackbar message={actions.inlineError || (sheet === null && (inviteOwner.error || inviteModerator.error)) ? rosterErrorText(actions.inlineError ?? inviteOwner.error ?? inviteModerator.error) : null} />
           <Card style={styles.combined}>
           <RegistrationSection
             roster={data}

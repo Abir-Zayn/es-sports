@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { invitationErrorText } from '@/features/invitations';
 import { searchPlayers } from '@/features/match';
 import { UserSearchSheet } from '@/features/tournament/roster';
@@ -79,13 +79,12 @@ export function TeamManageScreen() {
             logo={{ uri: picked, saving: m.logo.isPending, onPick: pickLogo, onError: setLogoError }}
             register={{ busy: m.register.isPending, onRegister: () => m.register.mutate() }}
             onEdit={() => { m.edit.reset(); setEditing(true); }} />
-          {logoError ? <Text accessibilityRole="alert" style={s.error}>{logoError}</Text> : null}
+          <ErrorSnackbar message={logoError} />
           {m.manager ? (
             <Button label={full ? `Team is full (${TEAM_MAX} players)` : 'Invite players'} disabled={m.busy || full}
               leading={<UserPlus size={dp(18)} color={colors.primaryText} />} onPress={() => { m.invite.reset(); setAdding(true); }} />
           ) : <Text muted>Only the owner or an admin can invite players.</Text>}
-          {actionError ? <Text accessibilityRole="alert" style={s.error}>
-            {m.invite.error || m.cancel.error ? invitationErrorText(actionError) : teamErrorText(actionError)}</Text> : null}
+          <ErrorSnackbar message={actionError ? (m.invite.error || m.cancel.error ? invitationErrorText(actionError) : teamErrorText(actionError)) : null} />
           <Text accessibilityRole="header" style={s.heading}>{`Members · ${memberList.length}`}</Text>
           <MemberList members={memberList} myRole={m.myRole} meId={m.meId} busy={m.busy} onRemove={confirmRemove}
             onSetAvailability={(member) => { m.availability.reset(); setStatusFor(member); }} />

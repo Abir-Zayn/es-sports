@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppBadge, Button, Text } from '@/components/ui';
+import { AppBadge, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { ScreenHeader } from '@/features/profile/components/screen-header';
 import { dp, radius, shadows, sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -32,7 +32,7 @@ export function DeletedTournamentsScreen() {
       <ScreenHeader title="Recently deleted" />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}>
         <Text muted>{`Deleted tournaments stay here for ${RESTORE_DAYS} days. Restore one to bring back its teams, staff and schedule; after that it is deleted for good.`}</Text>
-        {restore.isError ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(restore.error)}</Text> : null}
+        <ErrorSnackbar message={restore.isError ? tournamentErrorText(restore.error) : null} />
         {deleted.isPending ? <ActivityIndicator color={colors.link} accessibilityLabel="Loading deleted tournaments" /> : null}
         {deleted.isError ? (
           <View style={styles.center}>

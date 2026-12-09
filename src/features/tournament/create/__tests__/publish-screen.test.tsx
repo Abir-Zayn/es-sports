@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/theme';
 
 import { emptyDraft, localDateKey } from '../draft';
 import { loadDraft } from '../draft-storage';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
@@ -71,7 +72,7 @@ describe('publishing from the create screen', () => {
     mockPublish.mockRejectedValue(Object.assign(new Error('x'), { code: '22023' }));
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: 'Publish tournament' }));
-    expect(await screen.findByText(/Check the details/)).toBeTruthy();
+    await waitFor(() => expect(currentSnackbar()).toMatch(/Check the details/));
     expect(mockReplace).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Tournament name').props.value).toBe('Port City Cup');
   });

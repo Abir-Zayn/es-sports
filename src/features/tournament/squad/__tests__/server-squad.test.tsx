@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/theme';
 import { fake } from '../../__fixtures__/supabase-fake';
 import { ServerSquadScreen } from '../server/server-squad-screen';
 import { fetchServerSquad, squadSaveProblem } from '../server/squad-server';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 jest.mock('@/lib/supabase', () => ({ supabase: jest.requireActual('../../__fixtures__/supabase-fake').fake }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }) }));
@@ -89,7 +90,7 @@ describe('the squad screen', () => {
     await show();
     await fireEvent.press(screen.getByRole('button', { name: 'Take Lonicav out of the squad' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save squad' }));
-    expect(await screen.findByText(/already plays for another team/)).toBeTruthy();
+    await waitFor(() => expect(currentSnackbar()).toMatch(/already plays for another team/));
   });
 
   it('is read-only for a plain player', async () => {

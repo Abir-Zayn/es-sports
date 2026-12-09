@@ -9,7 +9,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOTTOM_NAV_CLEARANCE } from '@/components/navigation/bottom-nav';
-import { Button, SettingsGroup, SettingsRow, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, SettingsGroup, SettingsRow, Text } from '@/components/ui';
 import { signOut, useAuth } from '@/features/auth';
 import { useOpenTeam } from '@/features/team/use-team-routes';
 import { useTranslation } from '@/i18n';
@@ -112,11 +112,7 @@ export function ProfileScreen() {
             onPress={() => router.push('/notifications')}
           />
         </SettingsGroup>
-        {error ? (
-          <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">
-            {error}
-          </Text>
-        ) : null}
+        <ErrorSnackbar message={error} />
         <Button label={t('profile.logOut')} variant="secondary" loading={loggingOut} onPress={logOut} />
       </View>
     </ScrollView>

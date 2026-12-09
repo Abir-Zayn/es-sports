@@ -2,7 +2,7 @@ import Crown from 'lucide-react-native/icons/crown';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { Button, SegmentedControl, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, SegmentedControl, Text } from '@/components/ui';
 import { Sheet } from '@/features/tournament/roster';
 import { useTranslation } from '@/i18n';
 import { dp, radius, sp, spacing, typography, useThemedStyles, type Palette } from '@/theme';
@@ -104,7 +104,7 @@ function TossBody({ names, onStart, saving = false, error, random, spinMs = SPIN
               accessibilityState={{ selected: decision === choice }} onPress={() => setDecision(choice)} />
           </View>)}
         </View>
-        {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+        <ErrorSnackbar message={error} />
         <Button label={saving ? t('friendly.toss.savingMatch') : t('friendly.toss.startScoring')} disabled={!decision || saving}
           onPress={() => { if (flip && decision) onStart(decideToss(flip, decision, new Date())); }} />
       </> : null}

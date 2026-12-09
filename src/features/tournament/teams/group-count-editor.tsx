@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { spacing, useThemedStyles, type Palette } from '@/theme';
 
 import { GROUPS } from '../create/draft';
@@ -27,7 +27,7 @@ export function GroupCountEditor({ tournamentId, round, groups, size, advance, o
       <ChoiceChips label="Number of groups" value={groups} onChange={(n) => n !== groups && save.mutate(n)}
         choices={Array.from({ length: Math.max(0, max - 1) }, (_, i) => ({ value: i + 2, label: String(i + 2), spoken: `${i + 2} groups` }))} />
       <Text muted>Changing the number of groups redraws the teams at random.</Text>
-      {save.error ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(save.error)}</Text> : null}
+      <ErrorSnackbar message={save.error ? tournamentErrorText(save.error) : null} />
       <Button label="Cancel" variant="secondary" size="compact" loading={save.isPending} onPress={onClose} />
     </View>
   );

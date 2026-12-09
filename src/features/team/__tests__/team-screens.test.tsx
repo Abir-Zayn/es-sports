@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/theme';
 
 import { CreateTeamScreen } from '../create/create-team-screen';
 import { teamRoute } from '../real/with-real-team';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 const REAL = 'f5b00000-0000-4000-8000-000000000001';
 const mockReplace = jest.fn();
@@ -42,7 +43,7 @@ describe('create team screen', () => {
     await show(<CreateTeamScreen />);
     await fireEvent.changeText(screen.getByLabelText('Team name'), 'A');
     await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
-    expect(screen.getByText(/Enter a team name of 2 to 40/)).toBeTruthy();
+    expect(currentSnackbar()).toMatch(/Enter a team name of 2 to 40/);
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
@@ -63,7 +64,7 @@ describe('create team screen', () => {
     await show(<CreateTeamScreen />);
     await fireEvent.changeText(screen.getByLabelText('Team name'), 'Port City');
     await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
-    expect(await screen.findByText(/Could not reach the server/)).toBeTruthy();
+    await waitFor(() => expect(currentSnackbar()).toMatch(/Could not reach the server/));
     expect(screen.getByLabelText('Team name').props.value).toBe('Port City');
     await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
     await waitFor(() => expect(mockRpc).toHaveBeenCalledTimes(2));

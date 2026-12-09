@@ -11,6 +11,7 @@ export { PasswordField } from './password-field';
 export { SearchField } from './search-field';
 export { SegmentedControl, type SegmentedOption } from './segmented-control';
 export { Section } from './section';
+export { ErrorSnackbar, hideSnackbar, showSnackbar, SnackbarHost, useErrorSnackbar } from './snackbar';
 export { SectionHeader } from './section-header';
 export { SettingsGroup } from './settings-group';
 export { SettingsRow } from './settings-row';

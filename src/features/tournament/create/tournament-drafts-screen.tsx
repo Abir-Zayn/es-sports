@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOTTOM_NAV_CLEARANCE } from '@/components/navigation/bottom-nav';
-import { AppIconTile, Button, Card, Text } from '@/components/ui';
+import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -94,7 +94,7 @@ export function TournamentDraftsScreen() {
                   <Button label="Delete draft" variant="ghost" loading={deletion.isPending} onPress={confirmDelete} />
                 </View>
               </Card>
-              {deletion.isError ? <Text accessibilityRole="alert">Could not delete your draft. Please try again.</Text> : null}
+              <ErrorSnackbar message={deletion.isError ? 'Could not delete your draft. Please try again.' : null} />
             </View>
           ) : null /* New tournaments start from the + button in the bottom bar. */}
           <MyTournamentsSection userId={userId} />

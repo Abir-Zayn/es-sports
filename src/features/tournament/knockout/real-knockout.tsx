@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Text } from '@/components/ui';
+import { Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useOpenMatch } from '@/features/match/utils/use-match-routes';
 import { spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -101,7 +101,7 @@ export function RealKnockout({ tournament: t, isOwner = false }: Props) {
               pending={settle.isPending ? settle.variables ?? null : null}
               onDecide={(fixtureId, winnerId) => settle.mutate({ fixtureId, winnerId })} />
           ) : null}
-          {settle.error ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(settle.error)}</Text> : null}
+          <ErrorSnackbar message={settle.error ? tournamentErrorText(settle.error) : null} />
         </>
       )}
       <TeamsStatus teams={all} />

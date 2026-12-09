@@ -11,6 +11,7 @@ import { emptyDraft, formatDate, localDateKey } from '../draft';
 import { clearDraft, loadDraft, saveDraft } from '../draft-storage';
 import { loadSavedLocation, rememberLocation } from '../saved-location';
 import { TournamentDraftsScreen } from '../tournament-drafts-screen';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('../../data/tournament-repository', () => ({
@@ -134,9 +135,9 @@ describe('create tournament form', () => {
     load.mockResolvedValue(valid); pick.mockRejectedValue(new Error('Photos unavailable')); save.mockRejectedValue(new Error('Storage unavailable'));
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: 'Add tournament cover' }));
-    expect(await screen.findByText('Photos unavailable')).toBeTruthy();
+    await waitFor(() => expect(currentSnackbar()).toMatch('Photos unavailable'));
     await fireEvent.press(screen.getByRole('button', { name: 'Save tournament draft' }));
-    expect(await screen.findByText('Could not save your draft. Your entries are still here. Please try again.')).toBeTruthy();
+    await waitFor(() => expect(currentSnackbar()).toBe('Could not save your draft. Your entries are still here. Please try again.'));
     expect(screen.getByDisplayValue(valid.name)).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
   });

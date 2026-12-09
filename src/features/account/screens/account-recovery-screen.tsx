@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Redirect } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { signOut, useAuth } from '@/features/auth';
 import { useTranslation } from '@/i18n';
 
@@ -75,7 +75,7 @@ export function AccountRecoveryScreen() {
         </>
       )}
       <Button label={t('profile.logOut')} variant="secondary" loading={busy === 'logout'} disabled={busy === 'restore'} onPress={() => void submit('logout')} />
-      {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+      <ErrorSnackbar message={error} />
     </AccountPage>
   );
 }

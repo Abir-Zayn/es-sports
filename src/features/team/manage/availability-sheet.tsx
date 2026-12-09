@@ -1,6 +1,5 @@
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { Sheet } from '@/features/tournament/roster';
-import { useTheme } from '@/theme';
 
 import { availabilityLabel } from '../data/team-management';
 import { availabilities, type Availability, type TeamMemberRecord } from '../data/team-repository';
@@ -21,7 +20,6 @@ const hint: Record<Availability, string> = {
 
 /** Sets one member's availability: available, injured or resting. */
 export function AvailabilitySheet({ member, busy, error, onChoose, onClose }: Props) {
-  const { colors } = useTheme();
   return (
     <Sheet visible={member !== null} title={member ? `${member.name}'s status` : 'Status'} onClose={onClose}>
       {availabilities.map((item) => (
@@ -35,7 +33,7 @@ export function AvailabilitySheet({ member, busy, error, onChoose, onClose }: Pr
         />
       ))}
       {member ? <Text variant="caption" muted>{hint[member.availability]}</Text> : null}
-      {error ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{error}</Text> : null}
+      <ErrorSnackbar message={error} />
     </Sheet>
   );
 }

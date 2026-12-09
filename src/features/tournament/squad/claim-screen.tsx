@@ -4,7 +4,7 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { claimGuestProfile, findClaim } from '../roster/squad-repository';
@@ -57,11 +57,7 @@ export function ClaimScreen() {
             ) : (
               <Text muted>If this is you, claim it to keep its matches and stats on your own profile.</Text>
             )}
-            {take.isError ? (
-              <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>
-                {rosterErrorText(take.error)}
-              </Text>
-            ) : null}
+            <ErrorSnackbar message={take.isError ? rosterErrorText(take.error) : null} />
             {found.claimed || take.isSuccess ? (
               <Button label="Go home" variant="secondary" onPress={goHome} />
             ) : (

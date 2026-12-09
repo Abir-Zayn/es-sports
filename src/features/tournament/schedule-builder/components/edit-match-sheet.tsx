@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 
-import { Button, Text, TextField } from '@/components/ui';
-import { spacing, useTheme } from '@/theme';
+import { Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
+import { spacing } from '@/theme';
 
 import { Sheet } from '../../roster/components/sheet';
 import { isForfeited, isOver } from '../match-state';
@@ -42,7 +42,6 @@ export function EditMatchSheet(props: Props) {
 }
 
 function EditMatchBody({ match, days, onSave, onRemove, onCancelMatch, onStart, continueScoring, readOnly, onClose }: Props & { match: ScheduledMatch }) {
-  const { colors } = useTheme();
   const [date, setDate] = useState(match.date);
   const [startMin, setStartMin] = useState(match.startMin);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +88,7 @@ function EditMatchBody({ match, days, onSave, onRemove, onCancelMatch, onStart, 
       <Text muted>{summary}</Text>
       {readOnly ? null : <WhenChips days={days} date={date} startMin={startMin}
         onDate={(next) => { setDate(next); setError(null); }} onStart={(next) => { setStartMin(next); setError(null); }} />}
-      {error ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{error}</Text> : null}
+      <ErrorSnackbar message={error} />
       {match.started ? <Text muted>{readOnly ? 'This match is set up and not over yet.' : 'This match is set up and not over yet. You can still change its time.'}</Text> : null}
       {match.started ? continueScoring : null}
       {onStart ? <Button label="Start match" variant="secondary" disabled={busy} onPress={onStart} /> : null}

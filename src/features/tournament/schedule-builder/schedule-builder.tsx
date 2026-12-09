@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Text } from '@/components/ui';
+import { Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { dp, sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { oversLabel, type TournamentDraft } from '../create/draft';
@@ -126,7 +126,7 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
           {matches.length > 0 || builder.dirty ? (
             <>
               {live ? <Text variant="caption" muted accessibilityLiveRegion="polite">Published. Moving or cancelling a match saves at once and tells both teams.</Text> : null}
-              {builder.publishError ? <Text accessibilityRole="alert" style={styles.error}>{builder.publishError}</Text> : null}
+              <ErrorSnackbar message={builder.publishError} />
               {live ? null : (
                 <Button label={published ? 'Publish changes' : 'Publish schedule'} loading={publish.isPending}
                   disabled={builder.outOfDate || matches.length === 0} onPress={() => publish.mutate()} />

@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/theme';
 
 import { ForgotPasswordScreen } from '../screens/forgot-password-screen';
 import { ResetPasswordScreen } from '../screens/reset-password-screen';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 jest.mock('@/lib/supabase', () => ({ supabase: { auth: {
   setSession: jest.fn(), getUser: jest.fn(), updateUser: jest.fn(), resetPasswordForEmail: jest.fn(),
@@ -106,7 +107,7 @@ it('prevents duplicate saves, then allows retry after a network failure', async 
     rejectUpdate(new Error('offline'));
     await Promise.all([first, second]);
   });
-  expect(screen.getByText('Couldn’t connect. Check your connection and try again.')).toBeTruthy();
+  expect(currentSnackbar()).toMatch('Couldn’t connect. Check your connection and try again.');
   await fireEvent.press(screen.getByRole('button', { name: 'Save new password' }));
   await waitFor(() => expect(screen.getByText('Password updated.')).toBeTruthy());
 });

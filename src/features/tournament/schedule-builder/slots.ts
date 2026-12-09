@@ -102,7 +102,7 @@ export function placeMatches(pairings: Pairing[], days: string[], settings: Slot
 }
 
 /** Why one match cannot move to this date and time, or null when it can. */
-export function moveProblem(matches: ScheduledMatch[], id: string, date: string, startMin: number, overs: number, grounds = 1): string | null {
+export function moveProblem(matches: ScheduledMatch[], id: string, date: string, startMin: number, overs: number): string | null {
   const match = matches.find((m) => m.id === id);
   if (!match) return 'This match is no longer in the schedule.';
   const slot = slotMinutes(overs);
@@ -110,10 +110,9 @@ export function moveProblem(matches: ScheduledMatch[], id: string, date: string,
     return `A ${overs}-over match starting then would run past ${timeLabel(DAY_END_MIN)}.`;
   }
   const sameDay = matches.filter((m) => m.id !== id && m.date === date);
-  // A match that is over has left the ground, forfeited ones included; it still counts towards a team's matches that day below.
-  const onGround = sameDay.filter((m) => !isOver(m));
-  const clashing = onGround.filter((m) => Math.abs(m.startMin - startMin) < slot);
-  if (clashing.length >= grounds) return grounds > 1 ? `All ${grounds} grounds are in use at that time.` : 'Another match is on the ground at that time.';
+  // Any number of matches may share a time (local grounds host several), but a team plays one at a time. A match
+  // that is over has left the ground, forfeited ones included; it still counts towards a team's matches that day below.
+  const clashing = sameDay.filter((m) => !isOver(m) && Math.abs(m.startMin - startMin) < slot);
   for (const key of [sideKey(match.home), sideKey(match.away)]) {
     if (clashing.some((m) => sideKey(m.home) === key || sideKey(m.away) === key)) return 'A team in this match is already playing at that time.';
     const count = sameDay.filter((m) => sideKey(m.home) === key || sideKey(m.away) === key).length;

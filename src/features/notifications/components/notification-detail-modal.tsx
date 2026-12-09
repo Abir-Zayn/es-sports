@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useTranslation, type TranslationKey } from '@/i18n';
 import { dp, radius, shadows, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -38,11 +38,7 @@ export function NotificationDetailModal({ item, busy = false, error, onClose, on
           <Text style={styles.title}>{item.title}</Text>
           <Text style={styles.time}>{item.sentLabel}</Text>
           <Text style={styles.message}>{item.message}</Text>
-          {error ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {error}
-            </Text>
-          ) : null}
+          <ErrorSnackbar message={error} />
           {canRespond && onRespond ? (
             <View style={styles.actions}>
               <Button

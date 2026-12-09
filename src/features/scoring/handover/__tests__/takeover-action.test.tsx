@@ -6,6 +6,7 @@ import { TakeoverAction } from '../components/takeover-action';
 import { HandoverError } from '../handover-errors';
 import { fetchNames, fetchTakeoverFacts, takeOverScoring } from '../handover-repository';
 import type { TakeoverFacts } from '../types';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 const mockPush = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -66,9 +67,9 @@ describe('"Take over scoring" for the creator', () => {
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: 'Take over scoring' }));
     await act(async () => { alert.mock.calls[0][2]?.find((button) => button.text === 'Take over')?.onPress?.(); });
-    expect(await screen.findByText(/^Rafi scored a moment ago/)).toBeTruthy();
+    await waitFor(() => expect(currentSnackbar()).toMatch(/^Rafi scored a moment ago/));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Take over scoring' })).toBeNull());
-    expect(screen.getByText(/^Rafi scored a moment ago/)).toBeTruthy();
+    expect(currentSnackbar()).toMatch(/^Rafi scored a moment ago/);
     expect(mockPush).not.toHaveBeenCalled();
     alert.mockRestore();
   });

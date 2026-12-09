@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, AppTabs, Button, Text, TextField } from '@/components/ui';
+import { AppIconTile, AppTabs, Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { localEventId } from '@/features/scoring/local-id';
 import { dp, radius, sizes, spacing, typography, useThemedStyles, type AvatarTone, type Palette } from '@/theme';
@@ -78,7 +78,7 @@ export function CreateTeamScreen() {
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]} keyboardShouldPersistTaps="handled">
         <TeamLogoPicker uri={logoUri} shortName={shortName} tone={tone} onPick={setLogoUri} onError={setLogoError} />
-        {logoError ? <Text accessibilityRole="alert" style={styles.error}>{logoError}</Text> : null}
+        <ErrorSnackbar message={logoError} />
         <TextField label="Team name" value={name} onChangeText={changeName} placeholder="e.g. Chattogram Strikers" maxLength={40} autoCapitalize="words" />
         <TextField label="Short name" value={shortName} onChangeText={changeShortName} placeholder="e.g. CS" maxLength={4} autoCapitalize="characters" />
         <View style={styles.group}>
@@ -86,7 +86,7 @@ export function CreateTeamScreen() {
           <AppTabs tabs={toneTabs} selected={tone} onSelect={setTone} />
         </View>
         <TextField label="Area (optional)" value={area} onChangeText={setArea} placeholder="e.g. Halishahar" maxLength={60} />
-        {shown ? <Text accessibilityRole="alert" style={styles.error}>{shown}</Text> : null}
+        <ErrorSnackbar message={shown} />
         <Button label="Create team" loading={mutation.isPending} disabled={!userId} onPress={submit} />
         <Text variant="caption" muted>You become the owner. Invite at least 3 players next; once they accept, register the team (4 to 16 players).</Text>
       </ScrollView>

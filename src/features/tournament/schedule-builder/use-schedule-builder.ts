@@ -6,7 +6,7 @@ import { tournamentErrorText } from '../data/tournament-errors';
 import { groupMatchProblem } from './generate';
 import { drawSchedule } from './round-draw';
 import { cancelPublishedMatch, fetchSchedule, movePublishedMatch, publishSchedule, ScheduleError } from './schedule-repository';
-import { byKickoff, groundsOf, moveProblem } from './slots';
+import { byKickoff, moveProblem } from './slots';
 import type { Competition, RoundPlan, Schedule, ScheduledMatch, ScheduleMode, ScheduleTeam, SlotSettings, StageName } from './types';
 
 export const scheduleKey = (tournamentId: string) => ['tournament-schedule', tournamentId] as const;
@@ -121,7 +121,7 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
       id: `new-${number}`, number, stage: match.stage, round: match.stage === 'League' ? plan?.round ?? 0 : stageRound[match.stage], date: match.date, startMin: match.startMin,
       home: { kind: 'team', team: match.home }, away: { kind: 'team', team: match.away },
     };
-    const refused = moveProblem([...playing, added], added.id, match.date, match.startMin, overs, groundsOf(settings));
+    const refused = moveProblem([...playing, added], added.id, match.date, match.startMin, overs);
     if (refused) return refused;
     edit([...matches, added]);
     return null;
@@ -134,7 +134,7 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
 
   /** Moves one match, or returns why it cannot go there. A published, unchanged schedule saves at once. */
   async function move(id: string, date: string, startMin: number): Promise<string | null> {
-    const refused = moveProblem(playing, id, date, startMin, overs, groundsOf(settings));
+    const refused = moveProblem(playing, id, date, startMin, overs);
     if (refused) return refused;
     if (!live) {
       edit(matches.map((m) => (m.id === id ? { ...m, date, startMin } : m)));

@@ -4,7 +4,7 @@ import Camera from 'lucide-react-native/icons/camera';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { ErrorSnackbar, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -57,7 +57,7 @@ export function TeamImagePicker({ label, uri, size = dp(48), placeholder, onChan
       {placeholder ? <View style={s.badge}><Camera size={dp(12)} color={s.badgeIcon.color} /></View> : null}
     </Pressable>
     {uri ? <Text onPress={() => onChange(undefined, undefined)} accessibilityRole="button" accessibilityLabel={t('friendly.image.removeA11y', { label })} style={s.remove}>{t('friendly.image.remove')}</Text> : null}
-    {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
+    <ErrorSnackbar message={error} />
   </View>;
 }
 

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '@/components/ui';
+import { ErrorSnackbar, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -116,11 +116,7 @@ export function NotificationsScreen() {
         <Text style={styles.title}>{t('notifications.title')}</Text>
         {unreadCount > 0 ? <Text style={styles.pill}>{t('notifications.unreadCount', { count: unreadCount })}</Text> : null}
       </View>
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.errorBanner}>
-          {error}
-        </Text>
-      ) : null}
+      <ErrorSnackbar message={error} />
       <View>
         <NotificationTabs selected={tab} onSelect={setTab} />
       </View>

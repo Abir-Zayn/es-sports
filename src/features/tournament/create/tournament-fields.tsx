@@ -6,7 +6,7 @@ import Volleyball from 'lucide-react-native/icons/volleyball';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { dp, sp, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { CoverPicker, ProfilePhotoPicker } from './cover-picker';
@@ -35,7 +35,7 @@ export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddT
         <CoverPicker uri={draft.coverUri} onChange={(uri) => onChange('coverUri', uri)} onBusyChange={onBusyChange} onError={setPhotoError} />
         <ProfilePhotoPicker uri={draft.profileUri} onChange={(uri) => onChange('profileUri', uri)} onBusyChange={onBusyChange} onError={setPhotoError} />
       </View>
-      {photoError ? <Text variant="caption" accessibilityRole="alert" style={styles.error}>{photoError}</Text> : null}
+      <ErrorSnackbar message={photoError} />
     </View>
     <View style={styles.nameWrap}>
       <TextInput accessibilityLabel="Tournament name" placeholder="Tournament name…" placeholderTextColor={colors.textMuted}
