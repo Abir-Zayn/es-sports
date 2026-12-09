@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { isUuid } from '@/features/scoring/data/uuid';
 import { radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -89,7 +89,7 @@ function FullScheduleBody({ tournamentId, setup, teams, isOwner, editMode, botto
       {isOwner && dirty ? (
         <View style={styles.banner}>
           <Text variant="caption" muted>Changes are not published yet. Teams see them once you publish.</Text>
-          {builder.publishError ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{builder.publishError}</Text> : null}
+          <ErrorSnackbar message={builder.publishError} />
           <Button label={saved.data?.publishedAt ? 'Publish changes' : 'Publish schedule'} loading={publish.isPending}
             disabled={builder.outOfDate || matches.length === 0} onPress={() => publish.mutate()} />
         </View>

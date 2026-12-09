@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { searchPlayers } from '@/features/match/server/search-players';
 import { UserSearchSheet, type UserSummary } from '@/features/tournament/roster';
 import { translate, useTranslation, type Locale } from '@/i18n';
-import { spacing, typography, useTheme } from '@/theme';
+import { spacing, typography } from '@/theme';
 
 import { ScorerNotice } from '../../components/scorer-ui';
 import { handoverErrorText } from '../handover-errors';
@@ -36,7 +36,6 @@ const endedText = (outcome: HandoverOutcome, name: string, locale: Locale): stri
  * Guests cannot score, so the picker only finds accounts. The scorer keeps scoring until the other person accepts.
  */
 export function HandoverSection({ matchId, ready, onLeave }: Props) {
-  const { colors } = useTheme();
   const { t, locale } = useTranslation();
   const userId = useAuth().session?.user.id ?? '';
   const [picking, setPicking] = useState(false);
@@ -79,7 +78,7 @@ export function HandoverSection({ matchId, ready, onLeave }: Props) {
     </>}
     {ended ? <ScorerNotice>{endedText(ended, nameOf(ended.toUser), locale)}</ScorerNotice> : null}
     {ended?.kind === 'accepted' ? <Button label={t('handover.section.leaveBtn')} variant="secondary" size="compact" onPress={onLeave} /> : null}
-    {error && !picking ? <Text accessibilityRole="alert" style={[styles.caption, { color: colors.dangerSoftText }]}>{error}</Text> : null}
+    <ErrorSnackbar message={error && !picking ? error : null} />
     <UserSearchSheet visible={picking} title={t('handover.section.pickTitle')} actionLabel={t('handover.section.pickAction')} inviting={offer.isPending} error={error}
       hint={t('handover.section.pickHint')} search={searchPlayers}
       excludeIds={[userId]} onInvite={confirm} onClose={() => setPicking(false)} />

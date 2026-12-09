@@ -1,7 +1,7 @@
 import Lock from 'lucide-react-native/icons/lock';
 import { StyleSheet, View } from 'react-native';
 
-import { AppBadge, Button, Text } from '@/components/ui';
+import { AppBadge, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { DatePicker } from '../../create/date-picker';
@@ -53,11 +53,7 @@ export function RegistrationSection({ roster, caps, busy, error, onSetDeadline, 
           Deadline {formatDate(roster.registration.deadline)}
         </Text>
       ) : null}
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      ) : null}
+      <ErrorSnackbar message={error} />
       {roster.locked ? (
         <View style={styles.locked}>
           <Lock size={sizes.iconSmall} color={colors.accent} />

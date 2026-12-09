@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Checkbox, Text } from '@/components/ui';
+import { Button, Card, Checkbox, ErrorSnackbar, Text } from '@/components/ui';
 import { radius, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { advanceRound, type RoundView } from '../data/rounds-repository';
@@ -105,7 +105,7 @@ export function NextRoundCard({ tournament: t, teams, round }: Props) {
       {nextKind === 'knockout' && !knockout ? <Text muted>Choose 2, 4 or 8 teams for a knockout.</Text> : null}
       <Button label={knockout ? 'Start the knockout' : `Start round ${round.round + 2}`} disabled={!ready} loading={advance.isPending}
         onPress={() => advance.mutate({ teams: knockout ? order : chosenRanked, groups: knockout ? 0 : groups })} />
-      {advance.error ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(advance.error)}</Text> : null}
+      <ErrorSnackbar message={advance.error ? tournamentErrorText(advance.error) : null} />
     </Card>
   );
 }

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 
-import { Button, SettingsGroup, SettingsRow, Text, TextField } from '@/components/ui';
+import { Button, ErrorSnackbar, SettingsGroup, SettingsRow, Text, TextField } from '@/components/ui';
 import { signOut, useAuth } from '@/features/auth';
 import { useTranslation } from '@/i18n';
 
@@ -96,7 +96,7 @@ export function ManageAccountScreen() {
           </SettingsGroup>
         </>
       )}
-      {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+      <ErrorSnackbar message={error} />
     </AccountPage>
   );
 }

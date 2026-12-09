@@ -4,7 +4,7 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { useTranslation } from '@/i18n';
 import { radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -89,11 +89,7 @@ export function InvitationsScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}>
-          {answer.isError ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {invitationErrorText(answer.error)}
-            </Text>
-          ) : null}
+          <ErrorSnackbar message={answer.isError ? invitationErrorText(answer.error) : null} />
           {list.length === 0 ? (
             <Text muted accessibilityLiveRegion="polite">
               {t('invitations.empty')}

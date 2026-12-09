@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppTabs, Button, Text, TextField } from '@/components/ui';
+import { AppTabs, Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
 import { Sheet } from '@/features/tournament/roster';
 import { spacing, useThemedStyles, type AvatarTone, type Palette } from '@/theme';
 
@@ -44,7 +44,7 @@ function EditBody({ team, busy, error, onSave }: Omit<Props, 'onClose' | 'team'>
         <AppTabs tabs={toneTabs} selected={input.tone} onSelect={(tone) => change({ tone })} />
       </View>
       <TextField label="Area (optional)" value={input.area} onChangeText={(area) => change({ area })} maxLength={60} />
-      {shown ? <Text accessibilityRole="alert" style={s.error}>{shown}</Text> : null}
+      <ErrorSnackbar message={shown} />
       <Button label="Save changes" loading={busy} disabled={unchanged} onPress={save} />
     </View>
   );

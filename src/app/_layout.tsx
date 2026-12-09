@@ -7,6 +7,7 @@ import { Alert, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplash } from '@/components/splash/animated-splash';
+import { SnackbarHost } from '@/components/ui';
 import { accountState, isAccountActive, isSessionRevokedError } from '@/features/account';
 import { AuthProvider, signOut, useAuth } from '@/features/auth';
 import { usePushNotifications } from '@/features/notifications';
@@ -125,6 +126,7 @@ function AppShell() {
         <AnimatedSplash ready={appReady} onShown={hideNativeSplash} onDone={endSplash} />
       )}
       {splashDone && appReady && active ? <AutoOpenWhatsNew /> : null}
+      <SnackbarHost />
     </ProfileProvider>
   );
 }

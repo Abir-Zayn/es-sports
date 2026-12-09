@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { Button, PasswordField, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, PasswordField } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { spacing, useThemedStyles, type Palette } from '@/theme';
 
@@ -67,7 +67,7 @@ export function RecoveredPasswordForm({ userId }: { userId: string }) {
         <PasswordField ref={confirmRef} label={t('auth.confirmNewPassword')} value={confirm} onChangeText={setConfirm}
           error={errors.confirm} editable={!loading} autoComplete="new-password" textContentType="newPassword"
           returnKeyType="done" onSubmitEditing={submit} />
-        {formError ? <Text style={styles.error} accessibilityLiveRegion="polite">{formError}</Text> : null}
+        <ErrorSnackbar message={formError} />
         <Button label={t('auth.recover.save')} loading={loading} onPress={submit} />
       </View>
     </AuthLayout>

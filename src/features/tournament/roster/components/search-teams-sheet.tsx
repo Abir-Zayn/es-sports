@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, InitialsAvatar, SearchField, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, InitialsAvatar, SearchField, Text } from '@/components/ui';
 import { fetchTeamDirectory, teamDirectoryKey } from '@/features/team/data/team-lifecycle';
 import { fetchBusyReasons } from '@/features/team/data/team-sync';
 import { sizes, spacing, typography, useTheme } from '@/theme';
@@ -61,7 +61,7 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
       <View style={styles.searchRow}>
         <SearchField value={query} onChangeText={setQuery} placeholder="Search by team name or short name" accessibilityLabel="Search teams" />
       </View>
-      {add.isError ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{rosterErrorText(add.error)}</Text> : null}
+      <ErrorSnackbar message={add.isError ? rosterErrorText(add.error) : null} />
       <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
         {teams.isPending ? <ActivityIndicator color={colors.link} accessibilityLabel="Searching teams" />
           : teams.isError ? <Text muted>Could not search teams. Check your connection and try again.</Text>

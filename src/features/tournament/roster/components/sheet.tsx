@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIconTile, Text } from '@/components/ui';
+import { AppIconTile, SnackbarHost, Text } from '@/components/ui';
 import { dp, radius, sizes, spacing, useThemedStyles, type Palette } from '@/theme';
 
 /** Room left above a full sheet, so the screen behind stays visible and the sheet reads as a sheet. */
@@ -41,6 +41,7 @@ export function Sheet({ visible, title, onClose, fill = false, children }: Props
           {children}
         </SafeAreaView>
       </KeyboardAvoidingView>
+      <SnackbarHost />
     </Modal>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text, TextField } from '@/components/ui';
+import { Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
 import { Sheet } from '@/features/tournament/roster';
 import { useTranslation } from '@/i18n';
 import { spacing, useThemedStyles, type Palette } from '@/theme';
@@ -36,7 +36,7 @@ function DeleteBody({ label, busy, error, onConfirm, onClose }: Omit<Props, 'vis
     <Text>{t('friendly.delete.warning', { label })}</Text>
     <TextField label={t('friendly.delete.confirmLabel', { word: deleteConfirmWord })} value={typed} onChangeText={setTyped}
       autoCapitalize="characters" autoCorrect={false} editable={!busy} />
-    {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
+    <ErrorSnackbar message={error} />
     <Button label={t('friendly.delete.confirmButton')} disabled={!ready || busy} loading={busy} onPress={onConfirm} />
     <Button label={t('friendly.delete.keepButton')} variant="secondary" disabled={busy} onPress={onClose} />
   </View>;

@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { useLiveMatchData } from '@/features/match/server/use-live-match-data';
 import { useTranslation } from '@/i18n';
@@ -67,7 +67,7 @@ export function HandoverScreen() {
         ? sides.map((side) => <Text key={side.team.short + side.team.name}>{`${side.team.name}  ${side.score} ${side.overs}`.trim()}</Text>)
         : <Text muted>{t(match.isError ? 'handover.screen.scoreError' : 'handover.screen.scoreLoading')}</Text>}
     </ScorerSection>
-    {error ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{error}</Text> : null}
+    <ErrorSnackbar message={error} />
     <View style={styles.actions}>
       <Button label={t('handover.screen.acceptBtn')} loading={accept.isPending} disabled={busy} onPress={onAccept} />
       <Button label={t('handover.screen.declineBtn')} variant="secondary" loading={decline.isPending} disabled={busy} onPress={onDecline} />

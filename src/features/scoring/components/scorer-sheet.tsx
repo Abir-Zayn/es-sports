@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Text } from '@/components/ui';
+import { AppIconTile, SnackbarHost, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { radius, sizes, spacing, useThemedStyles, type Palette } from '@/theme';
 
@@ -23,6 +23,7 @@ export function ScorerSheet({ title, visible, onClose, children }: {
           <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </View>
       </View>
+      <SnackbarHost />
     </Modal>
   );
 }

@@ -3,7 +3,7 @@ import Pencil from 'lucide-react-native/icons/pencil';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppIconTile, Button, Card, Text } from '@/components/ui';
+import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useOpenTeam } from '@/features/team';
 import { dp, sizes, spacing, useThemedStyles, type Palette } from '@/theme';
 
@@ -102,7 +102,7 @@ export function GroupsSection({ tournament: t, teams: entered, round, canChange 
               onChanged={refresh} onClose={() => setEditingGroups(false)} />
           ) : null}
           <Button label={groups ? 'Redraw groups' : 'Draw groups'} loading={draw.isPending} onPress={() => draw.mutate()} />
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(error)}</Text> : null}
+          <ErrorSnackbar message={error ? tournamentErrorText(error) : null} />
         </Card>
       ) : null}
     </View>

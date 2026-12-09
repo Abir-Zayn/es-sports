@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { useTranslation } from '@/i18n';
-import { spacing, useTheme } from '@/theme';
+import { spacing } from '@/theme';
 
 import { handoverErrorText } from '../handover-errors';
 import { canOfferTakeover } from '../handover-rules';
@@ -18,7 +18,6 @@ import { useNow, useTakeover, useTakeoverFacts } from '../use-handover';
  */
 export function TakeoverAction({ matchId }: { matchId: string }) {
   const router = useRouter();
-  const { colors } = useTheme();
   const { t } = useTranslation();
   const userId = useAuth().session?.user.id;
   const { facts, scorerName } = useTakeoverFacts(matchId, Boolean(userId));
@@ -43,7 +42,7 @@ export function TakeoverAction({ matchId }: { matchId: string }) {
   );
   return <View style={styles.box}>
     {offered ? <Button label={t('handover.takeover.btn')} loading={takeover.isPending} onPress={ask} /> : null}
-    {error ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{error}</Text> : null}
+    <ErrorSnackbar message={error} />
   </View>;
 }
 

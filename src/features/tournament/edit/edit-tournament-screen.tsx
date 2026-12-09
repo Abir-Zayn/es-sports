@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -98,7 +98,7 @@ function EditTournamentForm({ record, userId, onDone }: { record: TournamentReco
           <CoverPicker uri={form.coverUri} onChange={(uri) => change('coverUri', uri)} onBusyChange={setPicking} onError={setPhotoError} />
           <ProfilePhotoPicker uri={form.profileUri} onChange={(uri) => change('profileUri', uri)} onBusyChange={setPicking} onError={setPhotoError} />
         </View>
-        {photoError ? <Text variant="caption" accessibilityRole="alert" style={styles.error}>{photoError}</Text> : null}
+        <ErrorSnackbar message={photoError} />
       </View>
       <SettingsCard>
         <DatePicker label="Start date" value={form.startDate} onChange={(value) => change('startDate', value)} error={errors.startDate} />
@@ -117,8 +117,8 @@ function EditTournamentForm({ record, userId, onDone }: { record: TournamentReco
           onChange={(value) => change('registrationDeadline', value)} error={errors.registrationDeadline} />
         <Text variant="caption" muted style={styles.hint}>Team owners add players inside this window. It must close by the start date.</Text>
       </SettingsCard>
-      {Object.values(errors).some(Boolean) ? <Text accessibilityRole="alert" style={styles.error}>Check the highlighted fields to save your changes.</Text> : null}
-      {save.isError ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(save.error)} Your changes are still here.</Text> : null}
+      <ErrorSnackbar message={Object.values(errors).some(Boolean) ? 'Check the highlighted fields to save your changes.' : null} />
+      <ErrorSnackbar message={save.isError ? `${tournamentErrorText(save.error)} Your changes are still here.` : null} />
       <Button label="Save changes" loading={save.isPending} disabled={picking} onPress={submit} />
     </ScrollView>
     <ConfirmSheet visible={leaving} title="Discard changes?" message="Your edits to this tournament have not been saved."

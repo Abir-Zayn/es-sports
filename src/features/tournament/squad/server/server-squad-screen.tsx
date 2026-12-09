@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Card, Text } from '@/components/ui';
+import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { searchPlayers, suggestPlayers } from '@/features/match/server/search-players';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -126,7 +126,7 @@ function SquadPicker({ squad, tournamentId, teamId }: { squad: ServerSquad; tour
         </Card>
       )}
       {problem && dirty ? <Text accessibilityRole="alert" style={styles.error}>{problem}</Text> : null}
-      {save.isError ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(save.error)}</Text> : null}
+      <ErrorSnackbar message={save.isError ? tournamentErrorText(save.error) : null} />
       {editable ? (
         <View style={styles.actions}>
           <Button label="Save squad" loading={save.isPending} disabled={!dirty || Boolean(problem)} onPress={() => save.mutate()} />

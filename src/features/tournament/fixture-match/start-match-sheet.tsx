@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { searchPlayers } from '@/features/match/server/search-players';
 import { spacing, useTheme } from '@/theme';
@@ -55,7 +55,7 @@ export function StartMatchSheet({ tournamentId, match, playersPerSide, onClose }
         <Button label={`${awaySquad.data!.teamName}: ${away.length}/${playersPerSide}`} variant="secondary" onPress={() => setPicker('away')} />
         <Button label={`Scorer: ${scorer.name}`} variant="secondary" onPress={() => setPicker('scorer')} />
         {scorer.id !== userId ? <Button label="Score it myself" variant="ghost" onPress={() => setScorer({ id: userId, name: 'Me' })} /> : null}
-        {start.isError ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{tournamentErrorText(start.error)}</Text> : null}
+        <ErrorSnackbar message={start.isError ? tournamentErrorText(start.error) : null} />
         <Button label="Start match" loading={start.isPending} disabled={home.length !== playersPerSide || away.length !== playersPerSide || !scorer.id}
           onPress={() => start.mutate()} />
       </>}

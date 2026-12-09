@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { Button, Checkbox, PasswordField, Text, TextField } from '@/components/ui';
+import { Button, Checkbox, ErrorSnackbar, PasswordField, Text, TextField } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { spacing, useThemedStyles, type Palette } from '@/theme';
 
@@ -76,7 +76,7 @@ export function SignUpScreen() {
       <AuthLayout scrollable title={t('auth.signUp.confirmTitle')} subtitle={t('auth.signUp.confirmSubtitle')}>
         <Text accessibilityLiveRegion="polite">{t('auth.signUp.confirmBody', { email: submittedEmail })}</Text>
         {resent ? <Text style={styles.sent} accessibilityLiveRegion="polite">{t('auth.signUp.confirmResent')}</Text> : null}
-        {formError ? <Text style={styles.formError} accessibilityLiveRegion="polite">{formError}</Text> : null}
+        <ErrorSnackbar message={formError} />
         <Button label={t('auth.login.resend')} variant="secondary" loading={loading} onPress={resend} />
         <AuthSwitchLink prompt={t('auth.signUp.confirmedPrompt')} action={t('auth.signUp.logIn')} href="/login" replace />
       </AuthLayout>
@@ -142,11 +142,7 @@ export function SignUpScreen() {
           </Link>
           {t('auth.signUp.agreeSuffix')}
         </Checkbox>
-        {formError ? (
-          <Text variant="caption" style={styles.formError} accessibilityLiveRegion="polite">
-            {formError}
-          </Text>
-        ) : null}
+        <ErrorSnackbar message={formError} />
         <Button label={t('auth.signUp.submit')} onPress={submit} loading={loading} />
       </View>
 

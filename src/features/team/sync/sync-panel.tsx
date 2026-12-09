@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import { StyleSheet, View } from 'react-native';
 
-import { AppBadge, Button, InitialsAvatar, Text } from '@/components/ui';
+import { AppBadge, Button, ErrorSnackbar, InitialsAvatar, Text } from '@/components/ui';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type AvatarTone, type Palette } from '@/theme';
 
 import { teamErrorText } from '../data/team-errors';
@@ -51,7 +51,7 @@ export function SyncPanel({ target, teams }: Props) {
       })}
       {request.isSuccess ? <Text style={s.done} accessibilityLiveRegion="polite">
         {request.data === 0 ? 'Every team was already asked.' : `Sent to ${request.data} team ${request.data === 1 ? 'owner' : 'owners'}.`}</Text> : null}
-      {request.isError ? <Text accessibilityRole="alert" style={s.error}>{teamErrorText(request.error)}</Text> : null}
+      <ErrorSnackbar message={request.isError ? teamErrorText(request.error) : null} />
       <Button label={askable === 0 ? 'All teams asked' : 'Sync to team records'} disabled={askable === 0 || syncs.isPending}
         loading={request.isPending} onPress={() => request.mutate()} />
     </View>

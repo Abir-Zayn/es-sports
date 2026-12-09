@@ -4,7 +4,7 @@ import ImageIcon from 'lucide-react-native/icons/image';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, InitialsAvatar, Text, TextField } from '@/components/ui';
+import { Button, ErrorSnackbar, InitialsAvatar, Text, TextField } from '@/components/ui';
 import { dp, radius, sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { suggestShortName } from '../permissions';
@@ -149,7 +149,7 @@ function TeamForm({ team, isNew, saving, error, onPickingChange, onSave }: FormP
       <Text variant="caption" muted>
         {isNew ? 'Tap a photo to add it. You can invite the team owner next; they bring in the players.' : 'Tap a photo to change or remove it. A replaced or removed photo is deleted for good.'}
       </Text>
-      {shownError ? <Text accessibilityRole="alert" style={styles.error}>{shownError}</Text> : null}
+      <ErrorSnackbar message={shownError} />
       <Button label={isNew ? 'Create team' : 'Save team'} loading={saving} disabled={busy || !changed || Boolean(nameError) || (isNew && !short)}
         onPress={() => onSave({ ...(renamed ? { name: name.trim() } : {}), short, logoUri, coverUri, previousLogoUrl: team.logoUrl ?? null, previousCoverUrl: team.coverUrl ?? null })} />
     </>

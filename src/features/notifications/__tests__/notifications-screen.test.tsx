@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/theme';
 import * as notificationsRepo from '../notifications-repository';
 import { NotificationsScreen } from '../notifications-screen';
 import type { AppNotification } from '../types';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 const mockPush = jest.fn();
 jest.mock('@/lib/supabase', () => ({
@@ -160,6 +161,6 @@ test('shows "no longer open" and refetches when accepting a cancelled invite thr
 
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: 'Accept Team owner invitation' }));
-  expect(await screen.findByText('This invitation is no longer open.')).toBeTruthy();
+  await waitFor(() => expect(currentSnackbar()).toMatch('This invitation is no longer open.'));
   await waitFor(() => expect(screen.getByText('No longer open')).toBeTruthy());
 });

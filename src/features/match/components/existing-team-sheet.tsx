@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { InitialsAvatar, SearchField, Text } from '@/components/ui';
+import { ErrorSnackbar, InitialsAvatar, SearchField, Text } from '@/components/ui';
 import { teamErrorText } from '@/features/team/data/team-errors';
 import { canManage } from '@/features/team/data/team-management';
 import { fetchMyTeams, fetchMyZonedTeams, fetchTeamMembers, myTeamsKey, type TeamMemberRecord, type TeamRecord } from '@/features/team/data/team-repository';
@@ -70,7 +70,7 @@ function Teams({ meId, otherTeamId, onPick }: Omit<Props, 'visible' | 'onClose'>
           </Pressable>
         );
       })}
-      {pick.isError ? <Text accessibilityRole="alert" style={s.reason}>{teamErrorText(pick.error)}</Text> : null}
+      <ErrorSnackbar message={pick.isError ? teamErrorText(pick.error) : null} />
     </View>
   );
 }

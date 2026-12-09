@@ -3,7 +3,7 @@ import Lock from 'lucide-react-native/icons/lock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, SearchField, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, SearchField, Text } from '@/components/ui';
 import { searchPlayers } from '@/features/match/server/search-players';
 import { dp, radius, spacing, useTheme } from '@/theme';
 
@@ -94,11 +94,7 @@ function SearchBody({ hint, excludeIds, bookedBy, inviting, error, onInvite, onI
       <View style={styles.searchRow}>
         <SearchField value={text} onChangeText={setText} placeholder="Search players by name" accessibilityLabel="Search players by name" autoFocus={!suggest} />
       </View>
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>
-          {error}
-        </Text>
-      ) : null}
+      <ErrorSnackbar message={error} />
       <ScrollView
         style={styles.list}
         keyboardShouldPersistTaps="handled"

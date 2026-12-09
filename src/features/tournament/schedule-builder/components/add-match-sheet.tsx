@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
-import { spacing, useTheme } from '@/theme';
+import { Button, ErrorSnackbar } from '@/components/ui';
+import { spacing } from '@/theme';
 
 import { Sheet } from '../../roster/components/sheet';
 import type { ScheduleTeam, StageName } from '../types';
@@ -34,7 +34,6 @@ export function AddMatchSheet({ visible, onClose, ...rest }: Props) {
 }
 
 function AddMatchBody({ teams, groupIds, defaultStage = 'League', days, firstStartMin, onAdd, onClose }: Omit<Props, 'visible'>) {
-  const { colors } = useTheme();
   const [homeId, setHomeId] = useState<string | null>(null);
   const [awayId, setAwayId] = useState<string | null>(null);
   const [stage, setStage] = useState<StageName>(defaultStage);
@@ -56,7 +55,7 @@ function AddMatchBody({ teams, groupIds, defaultStage = 'League', days, firstSta
       <ChoiceChips label="Team one" value={homeId} onChange={clear(setHomeId)} choices={choices(awayId)} />
       <ChoiceChips label="Team two" value={awayId} onChange={clear(setAwayId)} choices={choices(homeId)} />
       <WhenChips days={days} date={date} startMin={startMin} onDate={clear(setDate)} onStart={clear(setStartMin)} />
-      {error ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{error}</Text> : null}
+      <ErrorSnackbar message={error} />
       <Button
         label="Add match"
         disabled={!home || !away || !date}

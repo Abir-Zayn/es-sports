@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { Button, PasswordField, Text, TextField } from '@/components/ui';
+import { Button, ErrorSnackbar, PasswordField, Text, TextField } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { spacing, useThemedStyles, type Palette } from '@/theme';
 
@@ -96,11 +96,7 @@ export function LoginScreen() {
             {t('auth.login.forgot')}
           </Link>
         </Text>
-        {formError ? (
-          <Text variant="caption" style={styles.formError} accessibilityLiveRegion="polite">
-            {formError}
-          </Text>
-        ) : null}
+        <ErrorSnackbar message={formError} />
         {notice ? <Text variant="caption" accessibilityLiveRegion="polite">{notice}</Text> : null}
         <Button label={t('auth.login.submit')} onPress={submit} loading={loading} />
         {confirmationEmail ? <Button label={t('auth.login.resend')} variant="secondary" onPress={resend} disabled={loading} /> : null}

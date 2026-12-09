@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { respondTeamSync } from '@/features/team/data/team-sync';
 import { teamErrorText } from '@/features/team/data/team-errors';
 import { sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -36,7 +36,7 @@ export function TeamSyncCard({ item, notificationsKey }: { item: AppNotification
             disabled={respond.isPending} accessibilityLabel={`Decline: ${item.title}`} onPress={() => respond.mutate(false)} />
         </View>
       ) : sync && sync.status !== 'pending' ? <Text style={s.status}>{outcome[sync.status]}</Text> : null}
-      {respond.isError ? <Text accessibilityRole="alert" style={s.error}>{teamErrorText(respond.error)}</Text> : null}
+      <ErrorSnackbar message={respond.isError ? teamErrorText(respond.error) : null} />
     </NotificationRow>
   );
 }

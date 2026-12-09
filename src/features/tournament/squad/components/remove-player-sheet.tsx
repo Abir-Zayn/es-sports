@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button, Text, TextField } from '@/components/ui';
+import { Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
 import { useTheme } from '@/theme';
 
 import { Sheet } from '../../roster/components/sheet';
@@ -38,11 +38,7 @@ function RemoveForm({ player, locked, removing, error, onRemove, onClose }: Prop
           <TextField label="Reason" value={reason} onChangeText={setReason} placeholder="e.g. Injury, tactical replacement" maxLength={120} autoFocus />
         </>
       ) : null}
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>
-          {error}
-        </Text>
-      ) : null}
+      <ErrorSnackbar message={error} />
       <Button label="Remove player" loading={removing} onPress={() => onRemove(reason)} />
       <Button label="Keep them" variant="secondary" disabled={removing} onPress={onClose} />
     </>

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, InitialsAvatar, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, InitialsAvatar, Text } from '@/components/ui';
 import { fetchMyTeams, myTeamsKey } from '@/features/team';
 import { fetchBusyReasons } from '@/features/team/data/team-sync';
 import { isUuid } from '@/features/scoring/data/uuid';
@@ -49,7 +49,7 @@ function OwnTeams({ tournamentId, userId, takenIds, onCreateTeam, onClose }: Omi
   return (
     <>
       <Text muted>Choose a team you own or administer. Its owner stays the same.</Text>
-      {add.isError ? <Text accessibilityRole="alert" style={{ color: colors.dangerSoftText }}>{rosterErrorText(add.error)}</Text> : null}
+      <ErrorSnackbar message={add.isError ? rosterErrorText(add.error) : null} />
       <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
         {teams.isPending ? <ActivityIndicator color={colors.link} accessibilityLabel="Loading your teams" />
           : teams.isError ? <Text muted>Could not load your teams. Check your connection and try again.</Text>

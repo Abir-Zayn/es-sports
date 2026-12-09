@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -151,18 +151,18 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
           onAddTeams={() => { void publish('teams'); }}
           savedLocation={locationDismissed ? null : savedLocation.data} onDismissSavedLocation={() => setLocationDismissed(true)} />
       </View>
-      {Object.values(errors).some(Boolean) ? <Text accessibilityRole="alert" style={styles.error}>Check the highlighted fields to save your tournament.</Text> : null}
-      {mutation.isError ? <Text accessibilityRole="alert" style={styles.error}>Could not save your draft. Your entries are still here. Please try again.</Text> : null}
-      {autosave.failed ? <Text accessibilityRole="alert" style={styles.error}>Automatic saving failed. Your entries are still here; try saving again.</Text> : null}
-      {publisher.isError ? <Text accessibilityRole="alert" style={styles.error}>{tournamentErrorText(publisher.error)}</Text> : null}
+      <ErrorSnackbar message={Object.values(errors).some(Boolean) ? 'Check the highlighted fields to save your tournament.' : null} />
+      <ErrorSnackbar message={mutation.isError ? 'Could not save your draft. Your entries are still here. Please try again.' : null} />
+      <ErrorSnackbar message={autosave.failed ? 'Automatic saving failed. Your entries are still here; try saving again.' : null} />
+      <ErrorSnackbar message={publisher.isError ? tournamentErrorText(publisher.error) : null} />
       <Button label="Publish tournament" loading={publisher.isPending} disabled={busy} onPress={() => { void publish(); }} />
     </ScrollView>
     <Modal visible={leaving} transparent animationType="none" onRequestClose={() => setLeaving(false)}>
       <View style={styles.modal}>
         <View style={styles.exit} accessibilityViewIsModal>
           <Text variant="heading">Keep your tournament?</Text><Text muted>Save your draft to pick up where you left off.</Text>
-          {mutation.isError ? <Text accessibilityRole="alert" style={styles.error}>Could not save. Please try again.</Text> : null}
-          {discarding.isError ? <Text accessibilityRole="alert" style={styles.error}>Could not discard your changes. Please try again.</Text> : null}
+          <ErrorSnackbar message={mutation.isError ? 'Could not save. Please try again.' : null} />
+          <ErrorSnackbar message={discarding.isError ? 'Could not discard your changes. Please try again.' : null} />
           <Button label="Save draft and leave" loading={mutation.isPending} disabled={discarding.isPending} onPress={() => { void save(false); }} />
           <Button label="Keep editing" variant="secondary" disabled={mutation.isPending || discarding.isPending} onPress={() => setLeaving(false)} />
           <Button label="Discard" variant="ghost" loading={discarding.isPending} disabled={mutation.isPending}

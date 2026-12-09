@@ -7,6 +7,7 @@ import { InvitationError } from '../invitation-errors';
 import * as repo from '../invitations-repository';
 import { InvitationsScreen } from '../invitations-screen';
 import type { Invitation } from '../types';
+import { currentSnackbar } from '@/components/ui/snackbar';
 
 const mockPush = jest.fn();
 jest.mock('@/lib/supabase', () => ({
@@ -122,7 +123,7 @@ describe('InvitationsScreen', () => {
     await fireEvent.press(
       await screen.findByRole('button', { name: 'Accept: Own Bayazid Blasters in HSF Premier League 2026' }),
     );
-    expect(await screen.findByText('This invitation is no longer open.')).toBeTruthy();
+    await waitFor(() => expect(currentSnackbar()).toMatch('This invitation is no longer open.'));
     await waitFor(() => expect(screen.getByText('Cancelled')).toBeTruthy());
   });
 });
