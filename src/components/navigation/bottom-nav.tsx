@@ -9,28 +9,28 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { useTranslation } from '@/i18n';
-import { shadows, sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, shadows, sizes, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { BallIcon } from './ball-icon';
 
 type IconComponent = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
-/** Space a screen should leave at its bottom so content clears the floating bar. */
-export const BOTTOM_NAV_CLEARANCE = 104;
+/** Space a screen should leave at its bottom so content clears the docked curved bar and raised button. */
+export const BOTTOM_NAV_CLEARANCE = 96;
 const NAV_HEIGHT = 68;
-export const CREATE_SIZE = 52;
+const CREATE_OVERHANG = 15;
+export const CREATE_SIZE = 58;
 /**
- * Distance from the bar's bottom edge to the centre of the raised + button.
- * The + button center sits on the top edge of the bar (y = 0), so the distance is NAV_HEIGHT.
+ * Distance from the bar's content bottom (above safe-area inset) to the centre of the raised + button.
+ * The button protrudes `CREATE_OVERHANG` above the arch peak, so its centre sits at `CREATE_SIZE / 2 - CREATE_OVERHANG`.
  */
-export const CREATE_CENTRE_FROM_BAR_BOTTOM = NAV_HEIGHT;
+export const CREATE_CENTRE_FROM_BAR_BOTTOM = NAV_HEIGHT - (CREATE_SIZE / 2 - CREATE_OVERHANG);
 
 type TabButtonProps = TabTriggerSlotProps & { label: string; icon: IconComponent };
 
 function TabButton({ label, icon: Icon, isFocused, ref, ...props }: TabButtonProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  // Active is coral; inactive is muted at 50%. Same icon in both states.
   const color = isFocused ? colors.primary : colors.textMuted;
   return (
     // The router types `ref` against a different element type than Pressable's; they are the same host view.
@@ -48,61 +48,42 @@ function TabButton({ label, icon: Icon, isFocused, ref, ...props }: TabButtonPro
 }
 
 /**
- * Builds the SVG path for a rounded rectangular bottom bar featuring a smooth concave notch (scoop)
- * in the center that cradles the raised + floating action button with comfortable padding.
+ * Builds the SVG path for a full-width docked bottom bar with rounded top shoulders and a gentle
+ * convex arch peaking in the center beneath the raised coral Create button.
  */
-export function buildNotchBarPath(width: number, height: number, cornerRadius = 20): string {
-  const strokePad = 0.5;
+export function buildDockedArchPath(width: number, height: number, cornerRadius = 28): string {
   const safeWidth = Math.max(width, 200);
-  const r = Math.min(cornerRadius, (height - strokePad * 2) / 2);
+  const safeHeight = Math.max(height, 48);
+  const yPeak = 0.5;
+  const yShoulder = 14;
+  const r = Math.min(cornerRadius, safeWidth / 4, Math.max(8, safeHeight - yShoulder));
   const cx = safeWidth / 2;
-  const s = 56;
-  const depth = 38;
-  const c1 = 0.45;
-  const c2 = 0.55;
-
-  const leftShoulderX = cx - s;
-  const rightShoulderX = cx + s;
-
-  const cp1x = leftShoulderX + s * c1;
-  const cp2x = cx - s * c2;
-  const cp3x = cx + s * c2;
-  const cp4x = rightShoulderX - s * c1;
-
-  const yTop = strokePad;
-  const yBottom = height - strokePad;
-  const yDepth = strokePad + depth;
-
-  const xLeft = strokePad;
-  const xRight = safeWidth - strokePad;
+  // Quadratic midpoint is 0.5 * yShoulder + 0.5 * cy; setting cy = 2 * yPeak - yShoulder peaks cleanly at yPeak.
+  const cy = 2 * yPeak - yShoulder;
+  const yBottom = safeHeight + 1;
 
   return [
-    `M ${(xLeft + r).toFixed(2)} ${yTop.toFixed(2)}`,
-    `L ${leftShoulderX.toFixed(2)} ${yTop.toFixed(2)}`,
-    `C ${cp1x.toFixed(2)} ${yTop.toFixed(2)}, ${cp2x.toFixed(2)} ${yDepth.toFixed(2)}, ${cx.toFixed(2)} ${yDepth.toFixed(2)}`,
-    `C ${cp3x.toFixed(2)} ${yDepth.toFixed(2)}, ${cp4x.toFixed(2)} ${yTop.toFixed(2)}, ${rightShoulderX.toFixed(2)} ${yTop.toFixed(2)}`,
-    `L ${(xRight - r).toFixed(2)} ${yTop.toFixed(2)}`,
-    `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${xRight.toFixed(2)} ${(yTop + r).toFixed(2)}`,
-    `L ${xRight.toFixed(2)} ${(yBottom - r).toFixed(2)}`,
-    `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(xRight - r).toFixed(2)} ${yBottom.toFixed(2)}`,
-    `L ${(xLeft + r).toFixed(2)} ${yBottom.toFixed(2)}`,
-    `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${xLeft.toFixed(2)} ${(yBottom - r).toFixed(2)}`,
-    `L ${xLeft.toFixed(2)} ${(yTop + r).toFixed(2)}`,
-    `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(xLeft + r).toFixed(2)} ${yTop.toFixed(2)}`,
+    `M 0 ${yBottom.toFixed(2)}`,
+    `L 0 ${(yShoulder + r).toFixed(2)}`,
+    `Q 0 ${(yShoulder + 2).toFixed(2)} ${r.toFixed(2)} ${yShoulder.toFixed(2)}`,
+    `Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${(safeWidth - r).toFixed(2)} ${yShoulder.toFixed(2)}`,
+    `Q ${safeWidth.toFixed(2)} ${(yShoulder + 2).toFixed(2)} ${safeWidth.toFixed(2)} ${(yShoulder + r).toFixed(2)}`,
+    `L ${safeWidth.toFixed(2)} ${yBottom.toFixed(2)}`,
     'Z',
   ].join(' ');
 }
 
-/** Floating five-slot bar: Home, Tournaments, the raised Create button with smooth hole cutout, Matches, Profile. */
+/** Docked five-slot bar: Home, Tournaments, raised circular Create CTA, Matches, Profile. */
 export function BottomNav({ onCreate }: { onCreate: () => void }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const { width: windowWidth } = useWindowDimensions();
-  const defaultWidth = Math.max(0, windowWidth - spacing.lg * 2);
+  const defaultWidth = Math.max(0, windowWidth);
   const [layoutWidth, setLayoutWidth] = useState<number | null>(null);
   const barWidth = layoutWidth && layoutWidth > 0 ? layoutWidth : defaultWidth;
+  const totalHeight = NAV_HEIGHT + insets.bottom;
 
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;
@@ -111,16 +92,16 @@ export function BottomNav({ onCreate }: { onCreate: () => void }) {
     }
   }, [layoutWidth, defaultWidth]);
 
-  const pathData = useMemo(() => buildNotchBarPath(barWidth, NAV_HEIGHT), [barWidth]);
+  const pathData = useMemo(() => buildDockedArchPath(barWidth, totalHeight), [barWidth, totalHeight]);
 
   return (
     <View
-      style={[styles.bar, { bottom: spacing.sm + insets.bottom }]}
+      style={[styles.bar, { height: totalHeight, paddingBottom: insets.bottom }]}
       accessibilityRole="tablist"
       onLayout={onLayout}
       pointerEvents="box-none"
     >
-      <Svg width={barWidth} height={NAV_HEIGHT} style={styles.svgBackground} pointerEvents="none">
+      <Svg width={barWidth} height={totalHeight} style={styles.svgBackground} pointerEvents="none">
         <Path d={pathData} fill={colors.surface} stroke={colors.border} strokeWidth={1} />
       </Svg>
       <TabTrigger name="home" asChild>
@@ -136,7 +117,7 @@ export function BottomNav({ onCreate }: { onCreate: () => void }) {
           onPress={onCreate}
           style={({ pressed }) => [styles.create, pressed && styles.pressed]}
         >
-          <Plus size={24} color={colors.primaryText} strokeWidth={2.5} />
+          <Plus size={dp(26)} color={colors.primaryText} strokeWidth={2.5} />
         </Pressable>
       </View>
       <TabTrigger name="matches" asChild>
@@ -153,11 +134,12 @@ const createStyles = (colors: Palette) =>
   StyleSheet.create({
     bar: {
       position: 'absolute',
-      left: spacing.lg,
-      right: spacing.lg,
-      height: NAV_HEIGHT,
+      bottom: 0,
+      left: 0,
+      right: 0,
       flexDirection: 'row',
       alignItems: 'center',
+      overflow: 'visible',
     },
     svgBackground: {
       position: 'absolute',
@@ -169,16 +151,18 @@ const createStyles = (colors: Palette) =>
       alignItems: 'center',
       justifyContent: 'center',
       height: NAV_HEIGHT,
+      paddingTop: dp(10),
     },
-    inactive: { opacity: 0.5 },
+    inactive: { opacity: 0.55 },
     createSlot: {
       flex: 1,
       alignItems: 'center',
-      justifyContent: 'center',
       height: NAV_HEIGHT,
+      overflow: 'visible',
     },
     create: {
-      marginTop: -NAV_HEIGHT / 2,
+      position: 'absolute',
+      top: -CREATE_OVERHANG,
       width: CREATE_SIZE,
       height: CREATE_SIZE,
       borderRadius: CREATE_SIZE / 2,

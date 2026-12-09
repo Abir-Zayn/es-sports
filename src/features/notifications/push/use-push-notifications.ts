@@ -1,10 +1,11 @@
-import * as Notifications from 'expo-notifications';
+import type { NotificationResponse } from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { savePushToken } from '@/lib/push-token';
 
+import { loadNotifications, PUSH_UNAVAILABLE } from './notifications-module';
 import { getPushToken, tapTarget } from './push-device';
 
 const ATTEMPTS = 3;
@@ -17,7 +18,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 export function usePushNotifications(userId: string | undefined, ready: boolean): void {
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || PUSH_UNAVAILABLE) return;
+    const Notifications = loadNotifications();
     let cancelled = false;
     let saved: string | null = null;
     let deviceToken: string | null = null;
@@ -54,8 +56,9 @@ export function usePushNotifications(userId: string | undefined, ready: boolean)
   }, [userId]);
 
   useEffect(() => {
-    if (!ready) return;
-    const open = (response: Notifications.NotificationResponse | null) => {
+    if (!ready || PUSH_UNAVAILABLE) return;
+    const Notifications = loadNotifications();
+    const open = (response: NotificationResponse | null) => {
       const target = tapTarget(response);
       if (target) router.push(target as Href);
     };

@@ -20,6 +20,7 @@ const STATUS_KEY = {
   live: 'match.hero.live',
   completed: 'match.hero.completed',
   scheduled: 'match.hero.scheduled',
+  forfeited: 'match.hero.forfeited',
 } as const;
 
 /** Top of the live screen: top bar, status pill, each team's score under its crest, then the chase or result banner. */
@@ -60,7 +61,7 @@ export function LiveHero({ view, onBack, onShare }: Props) {
 
         <View style={styles.banner}>
           <Text style={styles.summary} accessibilityLiveRegion="polite">{view.summary}</Text>
-          {status === 'scheduled' ? null : (
+          {status === 'scheduled' || status === 'forfeited' ? null : (
             <View style={styles.rates}>
               <Rate label="CRR" value={view.currentRunRate} />
               {view.requiredRunRate !== null ? <View style={styles.rateDivider} /> : null}

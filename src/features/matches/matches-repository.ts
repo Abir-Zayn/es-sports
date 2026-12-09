@@ -47,9 +47,11 @@ export const formatOvers = (balls?: number | null, limit?: number | null) => {
 export function matchRowToFixture(row: RawMatchRow, locale: Locale = getLocale()): Fixture {
   const isCompleted = row.status === 'completed';
   const isLive = row.status === 'live';
-  const state: FixtureState = isLive ? 'live' : isCompleted ? 'result' : 'upcoming';
+  const isForfeited = row.status === 'forfeited';
+  const isFinished = isCompleted || isForfeited;
+  const state: FixtureState = isLive ? 'live' : isCompleted ? 'result' : isForfeited ? 'forfeited' : 'upcoming';
 
-  const dateIso = (isCompleted ? row.completed_at : null) ?? row.scheduled_at ?? row.started_at ?? row.created_at;
+  const dateIso = (isFinished ? row.completed_at : null) ?? row.scheduled_at ?? row.started_at ?? row.created_at;
   let date = '';
   let day = '';
   let time: string | undefined = undefined;
@@ -64,10 +66,11 @@ export function matchRowToFixture(row: RawMatchRow, locale: Locale = getLocale()
     day = date;
   }
 
-  const scoreA = row.team_a_runs != null ? `${row.team_a_runs}/${row.team_a_wickets ?? 0}` : '';
+  // A forfeited match has no result, so it carries no score and no overs to read one from.
+  const scoreA = !isForfeited && row.team_a_runs != null ? `${row.team_a_runs}/${row.team_a_wickets ?? 0}` : '';
   const oversA = isCompleted || isLive ? formatOvers(row.team_a_balls, row.overs_limit) : undefined;
 
-  const scoreB = row.team_b_runs != null ? `${row.team_b_runs}/${row.team_b_wickets ?? 0}` : '';
+  const scoreB = !isForfeited && row.team_b_runs != null ? `${row.team_b_runs}/${row.team_b_wickets ?? 0}` : '';
   const oversB = isCompleted || isLive ? formatOvers(row.team_b_balls, row.overs_limit) : undefined;
 
   const winner = row.winner_side;
@@ -86,7 +89,7 @@ export function matchRowToFixture(row: RawMatchRow, locale: Locale = getLocale()
     },
     score: scoreA,
     overs: oversA,
-    emphasised: isCompleted ? isWinnerA : true,
+    emphasised: isCompleted ? isWinnerA : !isForfeited,
   };
 
   const sideB: FixtureSide = {
@@ -98,16 +101,19 @@ export function matchRowToFixture(row: RawMatchRow, locale: Locale = getLocale()
     },
     score: scoreB,
     overs: oversB,
-    emphasised: isCompleted ? isWinnerB : true,
+    emphasised: isCompleted ? isWinnerB : !isForfeited,
   };
 
-  const note = isCompleted
-    ? (row.result_summary || (isWinnerA ? translate(locale, 'matches.teamWon', { team: row.team_a_name }) : isWinnerB ? translate(locale, 'matches.teamWon', { team: row.team_b_name }) : translate(locale, 'matches.matchTied')))
-    : row.title || translate(locale, 'matches.defaultVenue');
+  const note = isForfeited
+    ? translate(locale, 'match.forfeited.noWinner')
+    : isCompleted
+      ? (row.result_summary || (isWinnerA ? translate(locale, 'matches.teamWon', { team: row.team_a_name }) : isWinnerB ? translate(locale, 'matches.teamWon', { team: row.team_b_name }) : translate(locale, 'matches.matchTied')))
+      : row.title || translate(locale, 'matches.defaultVenue');
 
   return {
     id: row.id,
     state,
+    ...(isFinished ? { completedAt: dateIso } : {}),
     title: row.title ?? translate(locale, 'match.vsTitle', { teamA: row.team_a_name, teamB: row.team_b_name }),
     date,
     day,
@@ -135,10 +141,13 @@ export async function fetchMatchRows(
   const normalizedStatus = status === 'upcoming' ? 'scheduled' : status;
   if (!supabase || typeof supabase.from !== 'function') return null;
   const orderCol = normalizedStatus === 'scheduled' ? 'scheduled_at' : 'completed_at';
-  const query = supabase
-    .from('matches')
-    .select(MATCH_COLUMNS)
-    .eq('status', normalizedStatus)
+  const selected = supabase.from('matches').select(MATCH_COLUMNS);
+  // A forfeited match is over, so it belongs with the results; it keeps completed_at null, which sorts it above
+  // the finished ones instead of off the end of the page.
+  const filtered = normalizedStatus === 'completed'
+    ? selected.in('status', ['completed', 'forfeited'])
+    : selected.eq('status', normalizedStatus);
+  const query = filtered
     .order(orderCol, { ascending: normalizedStatus === 'scheduled' })
     .limit(30);
   const { data, error } = signal ? await query.abortSignal(signal) : await query;

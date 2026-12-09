@@ -53,8 +53,8 @@ export type MemberTag = 'Captain' | 'Keeper' | 'Invited' | 'Manager' | 'Staff';
 
 export type TeamMember = { name: string; kind: MemberKind; detail: string; tag?: MemberTag };
 
-/** W won, L lost, T tied or no result. */
-export type HistoryResult = 'live' | 'W' | 'L' | 'T';
+/** W won, L lost, T tied or no result, F forfeited with no winner. */
+export type HistoryResult = 'live' | 'W' | 'L' | 'T' | 'F';
 
 export type TeamMatch = {
   id: string;

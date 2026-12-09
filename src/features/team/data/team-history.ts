@@ -3,6 +3,7 @@
 import { format, parseISO } from 'date-fns';
 
 import { formatOvers } from '@/features/matches/matches-repository';
+import { getLocale, translate, type Locale } from '@/i18n';
 import { traceApi } from '@/lib/api-log';
 import { supabase } from '@/lib/supabase';
 import type { AvatarTone } from '@/theme';
@@ -66,12 +67,15 @@ async function fetchFixtures(teamId: string, tournamentIds: string[]): Promise<H
   return (data ?? []) as unknown as HistoryRow[];
 }
 
-/** Rows as history cards and the record of finished ones. A tie or no result counts as played, not won or lost. */
-export function toHistory(teamId: string, teamName: string, rows: HistoryRow[]): { matches: TeamMatch[]; record: HistoryRecord } {
+/**
+ * Rows as history cards and the record of finished ones. A tie or no result counts as played, not won or lost.
+ * A forfeited match has no result at all, so it keeps its own marker and stays out of the record.
+ */
+export function toHistory(teamId: string, teamName: string, rows: HistoryRow[], locale: Locale = getLocale()): { matches: TeamMatch[]; record: HistoryRecord } {
   const matches: TeamMatch[] = [];
   for (const row of rows) {
     const m = row.match;
-    if (!m || (m.status !== 'live' && m.status !== 'completed')) continue;
+    if (!m || (m.status !== 'live' && m.status !== 'completed' && m.status !== 'forfeited')) continue;
     const home = row.home_team_id === teamId;
     const opponent = home ? row.away : row.home;
     // Which side of the scorecard is this team: by name, else the fixture's home side is side a.
@@ -82,7 +86,7 @@ export function toHistory(teamId: string, teamName: string, rows: HistoryRow[]):
       const wickets = (s === 'a' ? m.team_a_wickets : m.team_b_wickets) ?? 0;
       return `${runs}/${wickets} (${formatOvers(s === 'a' ? m.team_a_balls : m.team_b_balls, m.overs_limit)})`;
     };
-    const result = m.status === 'live' ? 'live' : m.winner_side === side ? 'W' : m.winner_side ? 'L' : 'T';
+    const result = m.status === 'live' ? 'live' : m.status === 'forfeited' ? 'F' : m.winner_side === side ? 'W' : m.winner_side ? 'L' : 'T';
     matches.push({
       id: m.id, result,
       label: (row.friendly ? ['FRIENDLY', safeDay(row.match_date)]
@@ -92,10 +96,12 @@ export function toHistory(teamId: string, teamName: string, rows: HistoryRow[]):
         ? { short: opponent.short_name, name: opponent.name, tone: (tones.includes(opponent.tone ?? '') ? opponent.tone : 'neutral') as AvatarTone, avatarUri: opponent.logo_url ?? undefined }
         : { short: 'TBD', name: 'To be decided', tone: 'neutral' },
       scores: `${score(side)} · ${score(side === 'a' ? 'b' : 'a')}`,
-      outcome: m.status === 'live' ? 'In progress' : m.result_summary ?? 'Match completed',
+      outcome: m.status === 'live' ? 'In progress'
+        : m.status === 'forfeited' ? translate(locale, 'match.forfeited.noWinner')
+          : m.result_summary ?? 'Match completed',
     });
   }
-  const finished = matches.filter((m) => m.result !== 'live');
+  const finished = matches.filter((m) => m.result === 'W' || m.result === 'L' || m.result === 'T');
   return {
     matches,
     record: { played: finished.length, won: finished.filter((m) => m.result === 'W').length, lost: finished.filter((m) => m.result === 'L').length, position: 0 },

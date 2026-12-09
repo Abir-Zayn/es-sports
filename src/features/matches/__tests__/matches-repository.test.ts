@@ -41,6 +41,16 @@ describe('matches repository & mapping', () => {
     created_at: '2026-11-01T09:00:00Z',
   };
 
+  /** A reads chain that records the status filter it was given and resolves to `result`. */
+  const stubRead = (result: { data: RawMatchRow[] | null; error: { message: string } | null }) => {
+    const filters = { eq: jest.fn(), in: jest.fn() };
+    const chain = { order: jest.fn().mockReturnValue({ limit: jest.fn().mockResolvedValue(result) }) };
+    filters.eq.mockReturnValue(chain);
+    filters.in.mockReturnValue(chain);
+    jest.mocked(supabase.from).mockReturnValue({ select: jest.fn().mockReturnValue(filters) } as never);
+    return filters;
+  };
+
   it('maps a completed match row into a result fixture with scores, logos and result note', () => {
     const fixture = matchRowToFixture({
       ...sampleCompletedRow,
@@ -84,13 +94,30 @@ describe('matches repository & mapping', () => {
     expect(fixture.note).toBe('Halishahar Strikers vs Agrabad Tigers');
   });
 
-  it('fetches real matches from supabase when available', async () => {
-    const mockOrder = jest.fn().mockReturnValue({
-      limit: jest.fn().mockResolvedValue({ data: [sampleCompletedRow], error: null }),
+  it('maps a forfeited match row into a forfeited fixture: no winner, no scores, no result note', () => {
+    const fixture = matchRowToFixture({
+      ...sampleCompletedRow,
+      id: 'match-real-3',
+      status: 'forfeited',
+      completed_at: null,
+      winner_side: null,
+      result_summary: null,
+      team_b_runs: null,
+      team_b_wickets: null,
+      team_b_balls: null,
     });
-    const mockEq = jest.fn().mockReturnValue({ order: mockOrder });
-    const mockSelect = jest.fn().mockReturnValue({ eq: mockEq });
-    jest.mocked(supabase.from).mockReturnValue({ select: mockSelect } as never);
+
+    expect(fixture.state).toBe('forfeited');
+    expect(fixture.note).toBe('Forfeited (No winner)');
+    expect(fixture.sides.map((side) => [side.score, side.overs, side.emphasised]))
+      .toEqual([['', undefined, false], ['', undefined, false]]);
+    // It is over, so it still dates and orders itself with the results.
+    expect(fixture.date).toBe('2026-11-01');
+    expect(fixture.completedAt).toBe('2026-11-01T10:00:00Z');
+  });
+
+  it('fetches real matches from supabase when available', async () => {
+    stubRead({ data: [sampleCompletedRow], error: null });
 
     const matches = await fetchMatches('completed');
     expect(matches).toHaveLength(1);
@@ -98,24 +125,27 @@ describe('matches repository & mapping', () => {
     expect(matches[0].state).toBe('result');
   });
 
+  it('asks for completed and forfeited matches together, so a forfeited match is never left out', async () => {
+    const filters = stubRead({ data: [{ ...sampleCompletedRow, status: 'forfeited', winner_side: null }], error: null });
+
+    const matches = await fetchMatches('completed');
+    expect(filters.in).toHaveBeenCalledWith('status', ['completed', 'forfeited']);
+    expect(filters.eq).not.toHaveBeenCalled();
+    expect(matches[0].state).toBe('forfeited');
+  });
+
   it('returns no matches, never samples, when supabase query returns empty', async () => {
-    const mockOrder = jest.fn().mockReturnValue({
-      limit: jest.fn().mockResolvedValue({ data: [], error: null }),
-    });
-    const mockEq = jest.fn().mockReturnValue({ order: mockOrder });
-    const mockSelect = jest.fn().mockReturnValue({ eq: mockEq });
-    jest.mocked(supabase.from).mockReturnValue({ select: mockSelect } as never);
+    const filters = stubRead({ data: [], error: null });
 
     await expect(fetchMatches('upcoming')).resolves.toEqual([]);
+    expect(filters.eq).toHaveBeenCalledWith('status', 'scheduled');
   });
 });
 
 describe('a failed matches read', () => {
   it('throws, so the screen shows its error state instead of an empty list', async () => {
-    const mockOrder = jest.fn().mockReturnValue({
-      limit: jest.fn().mockResolvedValue({ data: null, error: { message: 'offline' } }),
-    });
-    jest.mocked(supabase.from).mockReturnValue({ select: () => ({ eq: () => ({ order: mockOrder }) }) } as never);
+    const chain = { order: jest.fn().mockReturnValue({ limit: jest.fn().mockResolvedValue({ data: null, error: { message: 'offline' } }) }) };
+    jest.mocked(supabase.from).mockReturnValue({ select: () => ({ eq: () => chain, in: () => chain }) } as never);
     await expect(fetchMatches('completed')).rejects.toMatchObject({ message: 'offline' });
   });
 });
