@@ -26,6 +26,10 @@ export function ShotDirectionScreen() {
     dispatch({ type: 'shot', angle: direction, id: localEventId() });
     if (score.awaitingBowler) routes.replace('over'); else routes.back();
   };
+  const skipRestOfMatch = () => {
+    dispatch({ type: 'record-shots', value: false, id: localEventId() });
+    if (score.awaitingBowler) routes.replace('over'); else routes.back();
+  };
   return <View style={s.overlay}>
     <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, sizes.cardPaddingTight) }]} accessibilityViewIsModal>
       <View style={s.handle} />
@@ -38,6 +42,7 @@ export function ShotDirectionScreen() {
         <Text muted style={s.direction}>{t('scoring.shot.directionPrefix')} <Text style={s.selected}>{directionLabel(angle, locale)}</Text></Text>
         <View style={s.actions}><View style={s.skip}><Button label={t('scoring.shot.skip')} variant="secondary" onPress={() => finish()} /></View>
           <View style={s.save}><Button label={t('scoring.shot.save')} onPress={() => finish(angle)} /></View></View>
+        <Button label={t('scoring.shot.skipRestOfMatch')} variant="ghost" onPress={skipRestOfMatch} />
         <ScorerNotice>{t('scoring.shot.notice')}</ScorerNotice>
       </ScrollView>
     </View>

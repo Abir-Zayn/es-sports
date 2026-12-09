@@ -28,6 +28,7 @@ export function useMatchSync({ session, userId, matchId, fixtureRef, saved }: Ar
   const matchCreated = useRef(saved.matchExists);
   const startPending = useRef(saved.matchExists && saved.auditLength === 0);
   const storedResult = useRef(saved.resultKey);
+  const storedRecordShots = useRef(session.setup.recordShots);
 
   // The outbox outlives this screen, so leaving only stops listening; unsent changes keep going out.
   useEffect(() => outbox.subscribe(setSnapshot), [outbox]);
@@ -37,12 +38,20 @@ export function useMatchSync({ session, userId, matchId, fixtureRef, saved }: Ar
       const event = session.audit[handled.current];
       if (event.type === 'start' && !matchCreated.current) {
         matchCreated.current = true;
+        storedRecordShots.current = session.setup.recordShots;
         const rows = buildMatchRows(matchId, fixtureRef, session.setup, new Date());
         outbox.push({ kind: 'create', match: rows.match, players: rows.players, scorers: rows.scorers });
       } else if (event.type === 'start' && startPending.current) {
         startPending.current = false;
+        storedRecordShots.current = session.setup.recordShots;
         outbox.push({ kind: 'start', recordShots: session.setup.recordShots, startedAt: new Date().toISOString(),
           tossWinner: sideOf[session.setup.tossWinner], tossDecision: session.setup.decision });
+      } else if (event.type === 'start' && session.setup.recordShots !== storedRecordShots.current) {
+        storedRecordShots.current = session.setup.recordShots;
+        outbox.push({ kind: 'record-shots', recordShots: session.setup.recordShots });
+      } else if (event.type === 'record-shots') {
+        storedRecordShots.current = event.value;
+        outbox.push({ kind: 'record-shots', recordShots: event.value });
       }
       const op = auditToOp(matchId, event);
       if (op) outbox.push({ kind: 'event', op });

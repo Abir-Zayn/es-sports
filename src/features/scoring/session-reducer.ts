@@ -10,6 +10,7 @@ export type AuditEvent =
   | { id: string; type: 'bowler'; innings: 1 | 2; playerId: string }
   | { id: string; type: 'swap'; innings: 1 | 2 }
   | { id: string; type: 'shot'; deliveryId?: string; angle?: number }
+  | { id: string; type: 'record-shots'; value: boolean }
   | { id: string; type: 'undo'; deliveryId: string };
 
 export type ScorerSession = {
@@ -30,6 +31,7 @@ export type ScorerAction =
   | { type: 'delivery'; input: DeliveryInput; id: string }
   | { type: 'bowler'; playerId: string; id: string }
   | { type: 'shot'; angle?: number; id: string }
+  | { type: 'record-shots'; value: boolean; id: string }
   | { type: 'overlay'; value: OverlaySettings };
 
 export function scorerReducer(state: ScorerSession, action: ScorerAction): ScorerSession {
@@ -48,6 +50,15 @@ export function scorerReducer(state: ScorerSession, action: ScorerAction): Score
     };
   }
   if (!state.score) return state;
+  if (action.type === 'record-shots') {
+    if (state.setup.recordShots === action.value && (action.value || !state.pendingShot)) return state;
+    return {
+      ...state,
+      setup: { ...state.setup, recordShots: action.value },
+      pendingShot: action.value ? state.pendingShot : null,
+      audit: log({ id: action.id, type: 'record-shots', value: action.value }),
+    };
+  }
   if (action.type === 'undo') {
     const previous = state.history.at(-1);
     if (!previous) return state;

@@ -19,13 +19,14 @@ export { isUuid };
 /**
  * Finds the match a scorer screen should open. A match id opens that match. Any other id is a fixture
  * reference: it resumes the newest match from this user that is still live, or returns null so a new
- * one starts. A friendly reference names one match only, so it opens that match finished or not.
+ * one starts. A forfeited match is opened too, so the scorer is told it was forfeited instead of finding
+ * nothing. A friendly reference names one match only, so it opens that match finished or not.
  */
 export async function findMatch(routeId: string, userId: string): Promise<MatchRow | null> {
   const query = supabase.from('matches').select(MATCH_COLUMNS);
   const { data, error } = isUuid(routeId)
     ? await query.eq('id', routeId).maybeSingle<MatchRow>()
-    : await (routeId.startsWith(FRIENDLY_REF_PREFIX) ? query : query.eq('status', 'live'))
+    : await (routeId.startsWith(FRIENDLY_REF_PREFIX) ? query : query.in('status', ['live', 'forfeited']))
       .eq('created_by', userId).eq('fixture_ref', routeId).order('created_at', { ascending: false }).limit(1).maybeSingle<MatchRow>();
   if (error) throw error;
   return data;
@@ -102,6 +103,15 @@ export async function startSavedMatch(matchId: string, recordShots: boolean, sta
     .eq('id', matchId).in('status', ['scheduled', 'live']).select('id');
   if (error) throw error;
   expectChange(data, 'start this match');
+}
+
+/** Updates whether shot directions are recorded for an in-progress match. RLS checks the assigned scorer. */
+export async function setRecordShots(matchId: string, recordShots: boolean): Promise<void> {
+  const { data, error } = await supabase.from('matches')
+    .update({ record_shots: recordShots })
+    .eq('id', matchId).in('status', ['scheduled', 'live']).select('id');
+  if (error) throw error;
+  expectChange(data, 'update shot recording');
 }
 
 // The generated types make every rpc argument a non-null string, but the functions accept a null head.

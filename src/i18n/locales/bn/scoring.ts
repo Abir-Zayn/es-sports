@@ -56,6 +56,9 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.pad.freeHitBanner': 'পরের বৈধ বলে ফ্রি হিট',
   'scoring.pad.swapBattersA11y': 'স্ট্রাইকার ও নন-স্ট্রাইকার বদলান',
   'scoring.pad.bowlerStats': '{{overs}}-{{maidens}}-{{runs}}-{{wickets}} · Econ {{econ}}',
+  'scoring.pad.recordShotsTitle': 'শটের দিক সংরক্ষণ',
+  'scoring.pad.recordShotsOn': 'প্রতিটি রানের শটে জিজ্ঞেস করা হচ্ছে · বন্ধ করে এড়িয়ে যান',
+  'scoring.pad.recordShotsOff': 'এখন এড়িয়ে যাওয়া হচ্ছে · যেকোনো সময় আবার চালু করুন',
 
   'scoring.keypad.deadLabel': 'ডেড',
   'scoring.keypad.undoLabel': 'আন্ডু',
@@ -140,6 +143,7 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.shot.hint': 'এক ট্যাপেই জোন সেভ হবে। অথবা মাঠে বসিয়ে সেভ করুন।',
   'scoring.shot.directionPrefix': 'দিক',
   'scoring.shot.skip': 'এড়িয়ে যান',
+  'scoring.shot.skipRestOfMatch': 'বাকি ম্যাচের জন্য এড়িয়ে যান',
   'scoring.shot.save': 'শট সেভ করুন',
   'scoring.shot.notice': 'শুধুমাত্র ব্যাট থেকে আসা রানের জন্য দেখানো হয়। 4 ও 6 বাউন্ডারিতে যায়।',
   'scoring.shot.zoneGroupA11y': 'শট জোন',

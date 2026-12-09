@@ -12,6 +12,7 @@ import { OverBalls } from './components/over-balls';
 import { ScoreSummary } from './components/score-summary';
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
 import { ScoringKeypad } from './components/scoring-keypad';
+import { SwitchRow } from './components/switch-row';
 import { SyncBadge } from './components/sync-badge';
 import { formatMatchResult } from './data/match-result';
 import { applyDelivery } from './engine/score-delivery';
@@ -73,6 +74,11 @@ export function ScorerPadScreen() {
     <ScoreSummary score={score} />
     <CreaseSummary score={score} disabled={disabled} onSwap={() => dispatch({ type: 'swap', id: localEventId() })} />
     <OverBalls deliveries={score.currentOver} number={Math.floor(score.balls / 6) + 1} />
+    {!score.complete ? <SwitchRow
+      title={t('scoring.pad.recordShotsTitle')}
+      detail={t(setup.recordShots ? 'scoring.pad.recordShotsOn' : 'scoring.pad.recordShotsOff')}
+      value={setup.recordShots}
+      onChange={(value) => dispatch({ type: 'record-shots', value, id: localEventId() })} /> : null}
     {score.freeHit ? <Text style={s.freeHit}>{t('scoring.pad.freeHitBanner')}</Text> : null}
     {extra ? <ExtrasSheet key={extra} kind={extra} onClose={() => setExtra(null)} onConfirm={record} /> : null}
   </ScorerFrame>;

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 
 import type { OutboxStoppedError } from '../data/outbox';
-import { isNotAllowed, plural } from '../data/outbox-errors';
+import { isForfeited, isNotAllowed, plural } from '../data/outbox-errors';
 import { outboxes } from '../data/outboxes';
 import { ScoringMovedNotice } from '../handover/components/scoring-moved-notice';
 import { ScorerFrame, ScorerNotice } from './scorer-ui';
@@ -27,8 +27,10 @@ export function ScorerError({ message, stopped, onRetry }: { message: string; st
     } }],
   );
   return <ScorerFrame>
-    {isNotAllowed(stopped) ? <ScoringMovedNotice stopped={stopped} /> : <ScorerNotice>{message}</ScorerNotice>}
-    <Button label={t('common.retry')} onPress={onRetry} />
+    {isForfeited(stopped) ? <ScorerNotice>{stopped.message}</ScorerNotice>
+      : isNotAllowed(stopped) ? <ScoringMovedNotice stopped={stopped} /> : <ScorerNotice>{message}</ScorerNotice>}
+    {/* A forfeited match will refuse every change again, so there is nothing to retry. */}
+    {isForfeited(stopped) ? null : <Button label={t('common.retry')} onPress={onRetry} />}
     {stopped ? <Button label={t('scoring.error.discardAllBtn')} variant="secondary" onPress={() => discard(stopped)} /> : null}
   </ScorerFrame>;
 }

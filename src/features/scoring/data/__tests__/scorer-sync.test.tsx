@@ -30,6 +30,7 @@ jest.mock('../match-repository', () => ({
   signedInUserId: jest.fn().mockResolvedValue('user-1'),
   createMatch: jest.fn().mockResolvedValue(undefined),
   startSavedMatch: jest.fn().mockResolvedValue(undefined),
+  setRecordShots: jest.fn().mockResolvedValue(undefined),
   applyOp: jest.fn().mockResolvedValue(undefined),
   saveResult: jest.fn().mockResolvedValue(undefined),
   reopenMatch: jest.fn().mockResolvedValue(undefined),
@@ -119,5 +120,29 @@ describe('saving a scoring session', () => {
     await saved();
     expect(calls.slice(-2)).toEqual(['void', 'reopen']);
     expect(repo.saveResult).toHaveBeenCalledTimes(1);
+  });
+
+  it('persists mid-match record-shots toggles without moving the score head', async () => {
+    const calls: string[] = [];
+    repo.createMatch.mockImplementation(async () => { calls.push('match'); });
+    repo.setRecordShots.mockImplementation(async (_match, value) => { calls.push(`shots:${value}`); });
+    repo.applyOp.mockImplementation(async (_match, op) => { calls.push(op.kind === 'insert' ? op.row.kind : op.kind); });
+    const { send, saved } = await openScorer();
+
+    await send(
+      { type: 'start', id: 'start' },
+      runs(4, 'b1'),
+      { type: 'record-shots', value: false, id: 'off' },
+      runs(2, 'b2'),
+      { type: 'record-shots', value: true, id: 'on' },
+      runs(6, 'b3'),
+      { type: 'shot', angle: 90, id: 'sh3' },
+    );
+    await saved();
+
+    expect(calls).toEqual(['match', 'innings_start', 'delivery', 'shots:false', 'delivery', 'shots:true', 'delivery', 'angle']);
+    expect(repo.setRecordShots).toHaveBeenNthCalledWith(1, '66666666-6666-4666-8666-666666666666', false);
+    expect(repo.setRecordShots).toHaveBeenNthCalledWith(2, '66666666-6666-4666-8666-666666666666', true);
+    expect(repo.applyOp).toHaveBeenCalledWith('66666666-6666-4666-8666-666666666666', expect.objectContaining({ kind: 'insert' }), null, 'b2');
   });
 });
