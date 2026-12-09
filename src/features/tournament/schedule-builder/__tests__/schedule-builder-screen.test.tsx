@@ -86,10 +86,6 @@ describe('schedule builder', () => {
     expect(screen.getAllByText('10:15 AM').length).toBe(3);
 
     await fireEvent.press(await screen.findByRole('button', { name: /^Match 3,/ }));
-    // Match 3 is on day 2 at 10:15 AM; putting it on day 1 at 10:15 AM collides with Match 1.
-    await fireEvent.press(screen.getByRole('radio', { name: 'Sunday 1 November' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByText('Another match is on the ground at that time.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Tuesday 10 November' }));
     await setSlider('Start hour', 1);
     await setSlider('Start minutes', 15);

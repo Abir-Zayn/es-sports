@@ -67,10 +67,9 @@ describe('placing matches', () => {
     expect(matches[3].date).toBe(days[1]);
   });
 
-  it('refuses a move onto a busy slot or a 4th match for a team on the same day', () => {
+  it('refuses a team playing twice at once or a 4th match for a team on the same day', () => {
     const { matches } = placeMatches(generatePairings(teams(4), 'league'), days, { perDay: 2, firstStartMin: 540 }, 20);
     const [first, second, third] = matches;
-    expect(moveProblem(matches, third.id, first.date, first.startMin, 20)).toBe('Another match is on the ground at that time.');
     const sharesTeam = sides(third).some((s) => sides(first).includes(s) || sides(second).includes(s));
     expect(sharesTeam).toBe(true);
     expect(moveProblem(matches, third.id, first.date, 20 * 60, 20)).toMatch(/run past/);
@@ -83,6 +82,10 @@ describe('placing matches', () => {
       id: `m${n}`, number: n, stage: 'League', round: 0, date: '2026-11-01', startMin,
       home: { kind: 'team', team: t1 }, away: { kind: 'team', team: opp },
     });
+    // Matches may share a time; only a team cannot be in two at once.
+    const other: ScheduledMatch = { id: 'o', number: 9, stage: 'League', round: 0, date: '2026-11-01', startMin: 7 * 60, home: { kind: 'team', team: t3 }, away: { kind: 'team', team: t4 } };
+    expect(moveProblem([make(1, 7 * 60, t2), other], 'o', '2026-11-01', 7 * 60, 20)).toBeNull();
+    expect(moveProblem([make(1, 7 * 60, t3), other], 'o', '2026-11-01', 7 * 60, 20)).toBe('A team in this match is already playing at that time.');
     const busyDay = [make(1, 7 * 60, t2), make(2, 11 * 60, t3), make(3, 15 * 60, t4), make(4, 19 * 60, t2)];
     expect(moveProblem(busyDay, 'm4', '2026-11-01', 19 * 60, 20)).toBe('A team in this match already plays 3 matches that day.');
   });
@@ -93,8 +96,9 @@ describe('placing matches', () => {
     const played: ScheduledMatch = { id: 'sf', number: 7, stage: 'Semi-final', round: 1, date: '2026-11-25', startMin: 100, home: side(t1), away: side(t2), finished: true };
     const final: ScheduledMatch = { id: 'final', number: 9, stage: 'Final', round: 2, date: '2026-11-26', startMin: 40, home: side(t3), away: side(t4) };
     expect(moveProblem([played, final], 'final', '2026-11-25', 100, 4)).toBeNull();
-    // Still refused while that match is to be played, or under way.
-    expect(moveProblem([{ ...played, finished: false }, final], 'final', '2026-11-25', 100, 4)).toBe('Another match is on the ground at that time.');
+    // A team in it still cannot play twice at once while that match is to be played, or under way.
+    expect(moveProblem([{ ...played, finished: false, away: side(t3) }, final], 'final', '2026-11-25', 100, 4)).toBe('A team in this match is already playing at that time.');
+    expect(moveProblem([{ ...played, away: side(t3) }, final], 'final', '2026-11-25', 100, 4)).toBeNull();
   });
 
   it('lets a match move onto the slot of a forfeited one, which has left the ground too', () => {
@@ -106,8 +110,8 @@ describe('placing matches', () => {
     };
     const final: ScheduledMatch = { id: 'final', number: 9, stage: 'Final', round: 2, date: '2026-11-26', startMin: 40, home: side(t3), away: side(t4) };
     expect(moveProblem([gone, final], 'final', '2026-11-25', 100, 4)).toBeNull();
-    expect(moveProblem([{ ...gone, match: { status: 'live' } as ScheduledMatch['match'] }, final], 'final', '2026-11-25', 100, 4))
-      .toBe('Another match is on the ground at that time.');
+    expect(moveProblem([{ ...gone, away: side(t3), match: { status: 'live' } as ScheduledMatch['match'] }, final], 'final', '2026-11-25', 100, 4))
+      .toBe('A team in this match is already playing at that time.');
   });
 });
 
