@@ -60,8 +60,10 @@ function Tile({ match, active, onPress }: { match: BracketMatch; active: boolean
   const styles = useThemedStyles(createStyles);
   const decided = match.sides.some((s) => s.won);
   const said = match.sides.map((s) => `${s.name}${s.score ? ` ${s.score}` : ''}${s.won ? ', through' : ''}`).join(' against ');
+  // The tile is too narrow for the whole note, so it says the one word and leaves the rest to the stage list below.
+  const forfeited = match.state === 'forfeited';
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${match.label}: ${said}`} accessibilityState={{ selected: active }}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${match.label}: ${said}${forfeited ? `. ${match.note ?? 'Forfeited'}` : ''}`} accessibilityState={{ selected: active }}
       onPress={onPress} style={({ pressed }) => [styles.tile, match.awaitingDecision && styles.awaiting, pressed && styles.pressed]}>
       <View style={styles.tileHead}>
         <Text style={styles.tileLabel}>{match.label}</Text>
@@ -73,6 +75,7 @@ function Tile({ match, active, onPress }: { match: BracketMatch; active: boolean
           {s.score ? <Text style={[styles.tileScore, s.won ? styles.strong : styles.weak]}>{s.score}</Text> : null}
         </View>
       ))}
+      {forfeited ? <Text numberOfLines={1} style={styles.forfeited}>Forfeited</Text> : null}
     </Pressable>
   );
 }
@@ -96,6 +99,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   pressed: { opacity: 0.7 },
   tileHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tileLabel: { ...typography.labelSm, color: colors.textMuted },
+  forfeited: { ...typography.labelSm, color: colors.textMuted, fontStyle: 'italic' },
   live: { width: dp(6), height: dp(6), borderRadius: radius.pill, backgroundColor: colors.live },
   line2: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: dp(4) },
   code: { ...typography.labelMd, flexShrink: 1 },

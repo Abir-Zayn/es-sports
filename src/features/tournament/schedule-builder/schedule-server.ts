@@ -5,13 +5,14 @@ import { supabase } from '@/lib/supabase';
 import type { AvatarTone } from '@/theme';
 
 import { toTournamentError } from '../data/tournament-errors';
+import { groundsOf } from './slots';
 import type { Schedule, ScheduledMatch, ScheduleMode, SideRef, SlotSettings, StageName, LinkedMatch } from './types';
 
 const stages: readonly StageName[] = ['League', 'Round of 16', 'Quarter-final', 'Semi-final', 'Final'];
 const tones: readonly AvatarTone[] = ['blue', 'yellow', 'neutral'];
 /** 16 teams in a league with knockouts is 123 matches; the server allows 200. */
 const FIXTURE_LIMIT = 1200;
-const DEFAULT_SETTINGS: SlotSettings = { perDay: 2, firstStartMin: 9 * 60 };
+const DEFAULT_SETTINGS: SlotSettings = { perDay: 2, firstStartMin: 9 * 60, grounds: 1 };
 
 type TeamRow = { id: string; name: string; short_name: string; tone?: string | null; logo_url?: string | null } | null;
 type FixtureRow = {
@@ -42,12 +43,14 @@ export function toScheduledMatch(row: FixtureRow): ScheduledMatch {
 
 /** The published schedule, or null when the owner has not published one yet. */
 export async function fetchServerSchedule(tournamentId: string): Promise<Schedule | null> {
-  const [settings, fixtures] = await Promise.all([
+  const [settings, fixtures, groundsRow] = await Promise.all([
     traceApi('schedule.settings', { tournamentId }, () => supabase.from('tournaments')
       .select('schedule_mode, slots_per_day, first_start_min, schedule_published_at').eq('id', tournamentId).maybeSingle()),
     traceApi('schedule.fixtures', { tournamentId }, () => supabase.from('tournament_fixtures')
       .select('id, number, stage, round, home_label, away_label, match_date, start_min, status, cancel_reason, match_id, home:teams!tournament_fixtures_home_team_id_fkey(id, name, short_name, tone, logo_url), away:teams!tournament_fixtures_away_team_id_fkey(id, name, short_name, tone, logo_url), match:matches!tournament_fixtures_match_id_fkey(id, status, team_a_runs, team_a_wickets, team_a_balls, team_b_runs, team_b_wickets, team_b_balls, overs_limit, winner_side, result_summary, completed_at)')
       .eq('tournament_id', tournamentId).order('match_date').order('start_min').limit(FIXTURE_LIMIT)),
+    // Its own query so a server without the grounds column still loads the schedule (one ground).
+    supabase.from('tournaments').select('schedule_grounds').eq('id', tournamentId).maybeSingle(),
   ]);
   if (settings.error) throw toTournamentError(settings.error);
   if (fixtures.error) throw toTournamentError(fixtures.error);
@@ -56,7 +59,8 @@ export async function fetchServerSchedule(tournamentId: string): Promise<Schedul
   return {
     tournamentId,
     mode: row.schedule_mode === 'manual' ? 'manual' : 'auto',
-    settings: { perDay: row.slots_per_day ?? DEFAULT_SETTINGS.perDay, firstStartMin: row.first_start_min ?? DEFAULT_SETTINGS.firstStartMin },
+    settings: { perDay: row.slots_per_day ?? DEFAULT_SETTINGS.perDay, firstStartMin: row.first_start_min ?? DEFAULT_SETTINGS.firstStartMin,
+      grounds: (groundsRow.data as { schedule_grounds?: number } | null)?.schedule_grounds ?? 1 },
     matches: (fixtures.data ?? []).map(toScheduledMatch),
     publishedAt: row.schedule_published_at,
   };
@@ -81,6 +85,11 @@ export async function publishServerSchedule(tournamentId: string, mode: Schedule
   const before = await fetchServerSchedule(tournamentId);
   const onServer = new Set((before?.matches ?? []).map((m) => m.id));
   const append = Boolean(before?.matches.some((m) => m.started));
+  // Before publishing, so the server's clash check allows matches at the same time. Skipped for one ground.
+  if (groundsOf(settings) > 1) {
+    const { error: groundsError } = await supabase.rpc('set_schedule_grounds', { p_tournament: tournamentId, p_grounds: groundsOf(settings) });
+    if (groundsError) throw toTournamentError(groundsError);
+  }
   const p = schedulePayload(mode, settings, append ? matches.filter((m) => !onServer.has(m.id)) : matches);
   const { error } = await traceApi('schedule.publish', { tournamentId, matches: p.matches.length, append }, () => append
     ? supabase.rpc('add_tournament_fixtures', { p_tournament: tournamentId, p })

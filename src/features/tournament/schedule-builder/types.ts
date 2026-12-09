@@ -43,7 +43,13 @@ export type ScheduledMatch = Pairing & {
 export type Competition = TournamentDraft['competition'];
 
 /** How matches are spread over the tournament days. */
-export type SlotSettings = { perDay: number; firstStartMin: number };
+export type SlotSettings = {
+  /** Time slots a day; each holds up to `grounds` matches. */
+  perDay: number;
+  firstStartMin: number;
+  /** Matches played at the same time, one per ground. Absent means 1. */
+  grounds?: number;
+};
 
 /** Auto: drawn from the teams and settings, then adjusted. Manual: the owner adds each match. */
 export type ScheduleMode = 'auto' | 'manual';

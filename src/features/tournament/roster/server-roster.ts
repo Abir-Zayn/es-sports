@@ -12,7 +12,7 @@ import {
 import { removeTeamPhotos, uploadTeamPhoto } from '../data/team-images';
 import { TournamentError, tournamentErrorText } from '../data/tournament-errors';
 import {
-  addTournamentTeam, createTournamentTeam, requestTournamentTeam, removeTournamentModerator, removeTournamentTeam,
+  addTournamentTeam, createTournamentTeam, renameTournamentTeam, requestTournamentTeam, removeTournamentModerator, removeTournamentTeam,
   setTournamentTeamEliminated, updateTournamentTeamImages,
 } from '../data/tournament-writes';
 import { RosterError } from './roster-store';
@@ -139,6 +139,7 @@ export async function updateTeamImages(
   teamId: string,
   input: TeamPhotosInput,
 ): Promise<Roster> {
+  if (input.name !== undefined) await renameTournamentTeam(tournamentId, teamId, input.name).catch((error) => { throw toRosterError(error); });
   const uploaded: string[] = [];
   const resolve = async (uri: string, previous: string | null | undefined, kind: 'profile' | 'cover') => {
     if (!uri) return null;

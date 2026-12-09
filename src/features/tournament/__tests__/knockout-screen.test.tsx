@@ -101,6 +101,33 @@ describe('real tournament knockout', () => {
     expect(fake.rpc).toHaveBeenCalledWith('confirm_knockout_winner', { p_fixture: 'sf1', p_winner: 'a' });
   });
 
+  it('shows a forfeited match as forfeited with no winner, and lets the owner choose who goes through', async () => {
+    fake.results.tournament_teams = { data: ['Alpha XI', 'Bravo XI', 'Charlie XI', 'Delta XI'].map((n) => team(n[0].toLowerCase(), n, false)), error: null };
+    const side = (id: string, name: string) => ({ kind: 'team' as const, team: { id, name, short: name.slice(0, 3).toUpperCase() } });
+    const base = { round: 1, date: '2026-11-28', startMin: 600 };
+    const matches: ScheduledMatch[] = [
+      { ...base, id: 'sf1', number: 1, stage: 'Semi-final', home: side('a', 'Alpha XI'), away: side('b', 'Bravo XI'), match: {
+        id: 'm1', status: 'forfeited', team_a_runs: 40, team_a_wickets: 1, team_a_balls: 30, team_b_runs: null, team_b_wickets: null,
+        team_b_balls: null, overs_limit: 20, winner_side: null, result_summary: null, completed_at: null } },
+      { ...base, id: 'fin', number: 2, stage: 'Final', date: '2026-11-29', home: { kind: 'tbd', label: 'Winner of SF 1' }, away: { kind: 'tbd', label: 'Winner of SF 2' } },
+    ];
+    await publishSchedule('k3', true, 'manual', { perDay: 2, firstStartMin: 600 }, matches);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } } });
+    await render(<ThemeProvider><QueryClientProvider client={client}>
+      <RealKnockout tournament={{ id: 'k3', venue: 'Main Ground' } as TournamentRecord} isOwner />
+    </QueryClientProvider></ThemeProvider>);
+
+    expect(await screen.findByText('Forfeited (No winner)')).toBeTruthy();
+    // The bracket tile and the card badge both say so; neither calls it a result or a called-off match.
+    expect(screen.getAllByText('Forfeited').length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('SF: Alpha XI 40/1 against Bravo XI. Forfeited (No winner)')).toBeTruthy();
+    expect(screen.queryByText('Result')).toBeNull();
+    expect(screen.queryByText('Called off')).toBeNull();
+    expect(screen.getByText('No winner on the field. Choose who goes through.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Alpha XI goes through'));
+    expect(fake.rpc).toHaveBeenCalledWith('confirm_knockout_winner', { p_fixture: 'sf1', p_winner: 'a' });
+  });
+
   it('explains the empty state before any team joins', async () => {
     fake.results.tournament_teams = { data: [], error: null };
     await show();

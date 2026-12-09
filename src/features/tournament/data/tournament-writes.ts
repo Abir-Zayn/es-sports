@@ -120,6 +120,14 @@ export type TeamPhotoUrls = { logoUrl: string | null; coverUrl: string | null };
 export type PreviousTeamPhotos = { previousLogoUrl: string | null; previousCoverUrl: string | null };
 
 /** Updates a team's profile and cover photo URLs and returns the previous URLs so stale storage files can be removed. */
+/** Renames a team in the tournament. Its owner may always; staff only while it has no owner. */
+export async function renameTournamentTeam(tournamentId: string, teamId: string, name: string): Promise<void> {
+  const { error } = await traceApi('tournament.renameTeam', { tournamentId, teamId }, () =>
+    supabase.rpc('rename_tournament_team', { p_tournament: tournamentId, p_team: teamId, p_name: name }),
+  );
+  if (error) throw toTournamentError(error);
+}
+
 export async function updateTournamentTeamImages(
   tournamentId: string,
   teamId: string,

@@ -60,6 +60,8 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
   const [editing, setEditing] = useState<ScheduledMatch | null>(null);
   const [adding, setAdding] = useState(false);
   const [confirmRedraw, setConfirmRedraw] = useState(false);
+  // Group stage: how many days its matches take. Asked before drawing; the days after are left for the next rounds.
+  const [groupDays, setGroupDays] = useState<number | null>(null);
   const { matches, saved, publish, live } = builder;
   const router = useRouter();
   const plan = setup.plan;
@@ -70,6 +72,11 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
   const outOfDays = Boolean(builder.problem?.startsWith('No days are left'));
   const playingDays = [...new Set(matches.map((m) => m.date))];
   const locked = live && matches.some((m) => m.started && (!setup.plan || (setup.plan.kind === 'groups' ? m.stage === 'League' && m.round === setup.plan.round : m.stage !== 'League')));
+  const lastPlayed = planMatches.reduce((last, m) => (m.date > last ? m.date : last), '');
+  const daysLeft = days.filter((d) => d > lastPlayed);
+  const nextRoundDays = daysLeft.length === 0
+    ? 'No days are left for the next rounds. Pick fewer days for the group matches, or move the end date in Edit tournament.'
+    : `Left for the next rounds: ${shortDate(daysLeft[0])}${daysLeft.length > 1 ? ` – ${shortDate(daysLeft[daysLeft.length - 1])}` : ''} (${daysLeft.length} ${daysLeft.length === 1 ? 'day' : 'days'}).`;
   const published = Boolean(saved.data?.publishedAt);
   const status: ScheduleStatus = locked ? 'underway' : live ? 'published' : published && builder.dirty ? 'changes' : 'draft';
 
@@ -77,6 +84,10 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
   const groupsIntroFor = groups && gr && !isDrawn(gr)
     ? groupsIntro(gr.round === 0 ? groups.tournament.teamsPlanned : gr.teamIds.length, gr.groups, groups.teams.filter((e) => gr.teamIds.includes(e.team.id)).length)
     : null;
+
+  const viewFull = () => router.push({ pathname: '/tournament/full-schedule', params: { tournamentId } });
+  /** Draws, then opens the full schedule page when the draw worked (group rounds only). */
+  const drawAndView = () => { if (builder.draw(groupDays ?? undefined) && plan?.kind === 'groups') viewFull(); };
 
   if (saved.isPending) return <ActivityIndicator color={colors.link} accessibilityLabel="Loading schedule" style={styles.status} />;
   if (saved.isError) {
@@ -105,11 +116,25 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
             <Text muted>{ids.map((id) => teams.find((team) => team.id === id)?.name ?? 'Team').join(' · ')}</Text>
           </Card>
         )) : null}
-        {isOwner && freshRound && plan ? <RoundPlanCard plan={plan} teams={teams} onDraw={builder.draw} /> : null}
+        {isOwner && freshRound && plan ? <RoundPlanCard plan={plan} teams={teams} onDraw={drawAndView} /> : null}
         {isOwner ? (
+          <View style={styles.publish}>
           <ScheduleControls mode={builder.mode} settings={builder.settings} hasMatches={planMatches.length > 0} locked={locked}
             onMode={builder.changeMode} onSettings={builder.changeSettings} onAdd={() => setAdding(true)}
-            onDraw={() => (planMatches.length > 0 ? setConfirmRedraw(true) : builder.draw())} />
+            onDraw={() => (planMatches.length > 0 ? setConfirmRedraw(true) : drawAndView())} byGroups={plan?.kind === 'groups'}
+            groupDays={groupDays} maxGroupDays={days.length} onGroupDays={setGroupDays} />
+          {matches.length > 0 || builder.dirty ? (
+            <>
+              {live ? <Text variant="caption" muted accessibilityLiveRegion="polite">Published. Moving or cancelling a match saves at once and tells both teams.</Text> : null}
+              {builder.publishError ? <Text accessibilityRole="alert" style={styles.error}>{builder.publishError}</Text> : null}
+              {live ? null : (
+                <Button label={published ? 'Publish changes' : 'Publish schedule'} loading={publish.isPending}
+                  disabled={builder.outOfDate || matches.length === 0} onPress={() => publish.mutate()} />
+              )}
+              {published && builder.dirty ? <Button label="Discard changes" variant="secondary" disabled={publish.isPending} onPress={builder.discard} /> : null}
+            </>
+          ) : null}
+          </View>
         ) : null}
         {builder.problem ? <Text accessibilityRole="alert" style={styles.error}>{builder.problem}</Text> : null}
         {builder.problem && outOfDays && isOwner && isUuid(tournamentId) ? (
@@ -121,30 +146,26 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
           </Text>
         ) : null}
         {matches.length === 0 ? (
-          <Text muted style={styles.empty}>
-            {teams.length < 2 ? 'Add at least 2 teams first.' : builder.mode === 'manual' ? 'No matches yet. Add the first one.' : 'No schedule yet. Pick the settings and draw it.'}
-          </Text>
+          teams.length < 2 || builder.mode === 'manual' ? (
+            <Text muted style={styles.empty}>{teams.length < 2 ? 'Add at least 2 teams first.' : 'No matches yet. Add the first one.'}</Text>
+          ) : null
         ) : (
           <>
-            {isOwner ? <Text variant="caption" muted>Tap a match to change it.</Text> : null}
-            {playingDays.map((date) => (
-              <ScheduleDay key={date} date={date} venue={setup.venue} matches={matches.filter((m) => m.date === date)} onEdit={isOwner || (isStaff && live && isUuid(tournamentId)) ? setEditing : undefined} />
-            ))}
+            {plan?.kind === 'groups' ? (
+              <>
+                <Button label="View full schedule" variant="secondary" onPress={viewFull} />
+                <Text variant="caption" muted accessibilityLiveRegion="polite">{nextRoundDays}</Text>
+              </>
+            ) : (
+              <>
+                {isOwner ? <Text variant="caption" muted>Tap a match to change it.</Text> : null}
+                {playingDays.map((date) => (
+                  <ScheduleDay key={date} date={date} venue={setup.venue} matches={matches.filter((m) => m.date === date)} onEdit={isOwner || (isStaff && live && isUuid(tournamentId)) ? setEditing : undefined} />
+                ))}
+              </>
+            )}
           </>
         )}
-        {isOwner && (matches.length > 0 || builder.dirty) ? (
-          <Card style={styles.publish}>
-            <Text variant="caption" muted accessibilityLiveRegion="polite">
-              {live ? 'Published. Moving or cancelling a match saves at once and tells both teams.' : 'Not published yet. Only the staff can see these changes.'}
-            </Text>
-            {builder.publishError ? <Text accessibilityRole="alert" style={styles.error}>{builder.publishError}</Text> : null}
-            {live ? null : (
-              <Button label={published ? 'Publish changes' : 'Publish schedule'} loading={publish.isPending}
-                disabled={builder.outOfDate || matches.length === 0} onPress={() => publish.mutate()} />
-            )}
-            {published && builder.dirty ? <Button label="Discard changes" variant="secondary" disabled={publish.isPending} onPress={builder.discard} /> : null}
-          </Card>
-        ) : null}
       </ScrollView>
       <EditMatchSheet
         match={editing}
@@ -168,7 +189,7 @@ export function ScheduleBuilder({ tournamentId, setup, days, teams, isOwner, isS
         busy={false}
         error={null}
         onConfirm={() => {
-          builder.draw();
+          drawAndView();
           setConfirmRedraw(false);
         }}
         onClose={() => setConfirmRedraw(false)}

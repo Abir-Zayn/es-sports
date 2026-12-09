@@ -71,7 +71,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   board: { gap: spacing.md },
   group: {
     // Roomy so a dragged team has a large area to land in.
-    gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg, minHeight: dp(160), borderRadius: radius.lg, borderWidth: 2, borderColor: 'transparent',
+    gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.xxl, minHeight: dp(160), borderRadius: radius.lg, borderWidth: 2, borderColor: 'transparent',
     backgroundColor: colors.surface,
   },
   groupOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },

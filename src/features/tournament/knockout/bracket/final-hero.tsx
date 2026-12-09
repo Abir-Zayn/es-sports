@@ -16,7 +16,7 @@ export function FinalHero({ final, champion, onOpen }: Props) {
   const styles = useThemedStyles(createStyles);
   const status = !final ? 'The winners of the semi-finals meet here'
     : final.state === 'live' ? 'Live now'
-      : final.state === 'result' || final.state === 'cancelled' ? (final.note ?? '')
+      : final.state === 'result' || final.state === 'cancelled' || final.state === 'forfeited' ? (final.note ?? '')
         : `${dayLabel(final.date)} · ${timeLabel(final.startMin)}`;
   const side = (s: BracketSide | undefined, align: 'left' | 'right') => (
     <View style={[styles.side, align === 'right' && styles.sideRight]}>

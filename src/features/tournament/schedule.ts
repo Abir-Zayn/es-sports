@@ -20,12 +20,14 @@ export const emptyScheduleText: Record<ScheduleFilter, string> = {
   live: 'No match is live right now.',
   upcoming: 'No upcoming matches.',
   result: 'No results yet. Finished matches appear here.',
+  forfeited: 'No match was forfeited.',
 };
 
 const GROUPS: { state: FixtureState; title: string }[] = [
   { state: 'live', title: 'Live now' },
   { state: 'upcoming', title: 'Upcoming' },
   { state: 'result', title: 'Results' },
+  { state: 'forfeited', title: 'Forfeited' },
 ];
 
 /** How a slice of this group is keyed and headed: upcoming and finished matches by month, live not at all. */
@@ -36,7 +38,7 @@ function sliceOf(state: FixtureState, fixture: Fixture, firstYear: string): Pick
   return { key: format(date, 'yyyy-MM'), heading: format(date, format(date, 'yyyy') === firstYear ? 'MMMM' : 'MMMM yyyy') };
 }
 
-/** Splits the schedule into Live now, Upcoming and Results, each cut into slices, in the order given. */
+/** Splits the schedule into Live now, Upcoming, Results and Forfeited, each cut into slices, in the order given. */
 export function buildSchedule(fixtures: Fixture[], filter: ScheduleFilter): ScheduleGroup[] {
   return GROUPS.filter(({ state }) => filter === 'all' || filter === state)
     .map(({ state, title }) => {

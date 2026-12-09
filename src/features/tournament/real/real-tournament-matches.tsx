@@ -8,6 +8,7 @@ import { spacing, useTheme } from '@/theme';
 import { localDateKey } from '../create/draft';
 import { StartMatchSheet } from '../fixture-match/start-match-sheet';
 import { canStartFixture } from '../fixture-match/start-fixture';
+import { isForfeited } from '../schedule-builder/match-state';
 import type { ScheduledMatch } from '../schedule-builder/types';
 import { tournamentErrorText } from '../data/tournament-errors';
 import { fetchTournamentTeams, tournamentKey, type TournamentRecord } from '../data/tournament-repository';
@@ -44,6 +45,7 @@ export function RealTournamentMatches({ tournament, canSchedule, canStart = fals
   }, [schedule.data, teams.data, rounds.data, tournament, filter]);
   const linkedIds = new Map((schedule.data?.matches ?? []).filter((m) => m.match && !m.cancelled).map((m) => [m.id, m.match!.id]));
   const cancelledIds = new Set((schedule.data?.matches ?? []).filter((m) => m.cancelled).map((m) => m.id));
+  const forfeitedIds = new Set((schedule.data?.matches ?? []).filter((m) => isForfeited(m)).map((m) => m.id));
   const manage = canSchedule ? (
     <Button label={schedule.data ? 'Change schedule' : 'Create schedule'} variant="secondary" onPress={onSchedule} />
   ) : null;
@@ -73,7 +75,7 @@ export function RealTournamentMatches({ tournament, canSchedule, canStart = fals
       <AppTabs tabs={scheduleTabs} selected={filter} onSelect={setFilter} />
       {groups.length > 0 ? (
         groups.map((group) => <ScheduleGroupSection key={group.state} group={group} showTitle={filter === 'all'} matchIdFor={(fixture) => linkedIds.get(fixture.id)}
-          badgeFor={(fixture) => (cancelledIds.has(fixture.id) ? 'Cancelled' : null)} />)
+          badgeFor={(fixture) => (cancelledIds.has(fixture.id) ? 'Cancelled' : forfeitedIds.has(fixture.id) ? 'Forfeited' : null)} />)
       ) : (
         <Text muted accessibilityLiveRegion="polite">{emptyScheduleText[filter]}</Text>
       )}

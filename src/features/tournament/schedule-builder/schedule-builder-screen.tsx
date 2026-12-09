@@ -29,7 +29,7 @@ function planOf(round: RoundView | undefined): RoundPlan | undefined {
 }
 
 /** A published tournament's setup, read from the server, or the draft's from the device. Null when there is none. */
-function useSetup(tournamentId: string, meId: string): { setup: ScheduleSetup | null; name: string; pending: boolean; failed: boolean; retry: () => void; groups?: { tournament: TournamentRecord; teams: EnteredTeam[]; round: RoundView } } {
+export function useSetup(tournamentId: string, meId: string): { setup: ScheduleSetup | null; name: string; pending: boolean; failed: boolean; retry: () => void; groups?: { tournament: TournamentRecord; teams: EnteredTeam[]; round: RoundView } } {
   const server = isUuid(tournamentId);
   const draft = useQuery({ queryKey: draftQueryKey(meId), queryFn: () => loadDraft(meId), enabled: Boolean(meId) && !server });
   const record = useQuery({ queryKey: tournamentKey(tournamentId), queryFn: () => fetchTournament(tournamentId), enabled: server });

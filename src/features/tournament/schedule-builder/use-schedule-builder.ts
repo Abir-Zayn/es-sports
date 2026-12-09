@@ -1,16 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { localDateKey } from '../create/draft';
 import { tournamentErrorText } from '../data/tournament-errors';
 import { groupMatchProblem } from './generate';
 import { drawSchedule } from './round-draw';
 import { cancelPublishedMatch, fetchSchedule, movePublishedMatch, publishSchedule, ScheduleError } from './schedule-repository';
-import { byKickoff, moveProblem } from './slots';
+import { byKickoff, groundsOf, moveProblem } from './slots';
 import type { Competition, RoundPlan, Schedule, ScheduledMatch, ScheduleMode, ScheduleTeam, SlotSettings, StageName } from './types';
 
 export const scheduleKey = (tournamentId: string) => ['tournament-schedule', tournamentId] as const;
-const DEFAULT_SETTINGS: SlotSettings = { perDay: 2, firstStartMin: 9 * 60 };
+/** The matches being edited and not yet published, shared so the full schedule page shows them too. */
+export const workingKey = (tournamentId: string) => ['tournament-schedule-working', tournamentId] as const;
+const DEFAULT_SETTINGS: SlotSettings = { perDay: 2, firstStartMin: 9 * 60, grounds: 1 };
 const stageRound: Record<StageName, number> = { League: 0, 'Round of 16': 1, 'Quarter-final': 2, 'Semi-final': 3, Final: 4 };
 
 type Input = {
@@ -23,6 +25,8 @@ type Input = {
   isOwner: boolean;
   /** Team ids per group. Undefined for a single league; null while the groups are still to be drawn. */
   plan?: RoundPlan;
+  /** False for a page opened from the builder (the full schedule): leaving it keeps the edits not yet published. */
+  ownsEdits?: boolean;
 };
 
 /** A match the owner adds by hand. */
@@ -36,12 +40,14 @@ const playsIn = (m: ScheduledMatch, teamId: string) => [m.home, m.away].some((s)
  * until the owner decides. Once published and unchanged, the owner moves or cancels single matches straight away
  * (the owner panel), and the teams playing are told.
  */
-export function useScheduleBuilder({ tournamentId, teams, competition, overs, days, isOwner, plan }: Input) {
+export function useScheduleBuilder({ tournamentId, teams, competition, overs, days, isOwner, plan, ownsEdits = true }: Input) {
   const queryClient = useQueryClient();
   const saved = useQuery({ queryKey: scheduleKey(tournamentId), queryFn: () => fetchSchedule(tournamentId) });
   const [editedMode, setEditedMode] = useState<ScheduleMode | null>(null);
   const [editedSettings, setEditedSettings] = useState<SlotSettings | null>(null);
-  const [editedMatches, setEditedMatches] = useState<ScheduledMatch[] | null>(null);
+  // Kept in the query cache, not in state, so the full schedule page edits the same copy as the builder under it.
+  const working = useQuery<ScheduledMatch[] | null>({ queryKey: workingKey(tournamentId), queryFn: () => null, enabled: false });
+  const editedMatches = working.data ?? null;
   const [problem, setProblem] = useState<string | null>(null);
 
   const mode = editedMode ?? saved.data?.mode ?? 'auto';
@@ -60,8 +66,9 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
       (mode === 'auto' && teams.some((t) => !playing.some((m) => playsIn(m, t.id)))));
 
   const store = (schedule: Schedule | null) => queryClient.setQueryData(scheduleKey(tournamentId), schedule);
+  useEffect(() => () => { if (ownsEdits) queryClient.removeQueries({ queryKey: workingKey(tournamentId) }); }, [queryClient, tournamentId, ownsEdits]);
   const clearEdits = () => {
-    setEditedMatches(null);
+    queryClient.setQueryData(workingKey(tournamentId), null);
     setEditedSettings(null);
     setEditedMode(null);
     setProblem(null);
@@ -76,7 +83,7 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
   });
 
   function edit(next: ScheduledMatch[]) {
-    setEditedMatches(next);
+    queryClient.setQueryData(workingKey(tournamentId), next);
     publish.reset();
   }
 
@@ -91,10 +98,13 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
   }
 
   /** Draws every match again from the teams and settings, replacing any hand-made changes. */
-  function draw() {
-    const drawn = drawSchedule(plan, teams, competition, matches, days, settings, overs, localDateKey(new Date()));
+  function draw(maxDays?: number): boolean {
+    const drawn = drawSchedule(plan, teams, competition, matches, days, settings, overs, localDateKey(new Date()), maxDays);
     setProblem(drawn.problem);
-    if (drawn.matches) edit(drawn.matches);
+    if (!drawn.matches) return false;
+    edit(drawn.matches);
+    if (drawn.perDay) setEditedSettings({ ...settings, perDay: drawn.perDay });
+    return true;
   }
 
   /** Adds one match by hand, or returns why it cannot go there. */
@@ -111,7 +121,7 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
       id: `new-${number}`, number, stage: match.stage, round: match.stage === 'League' ? plan?.round ?? 0 : stageRound[match.stage], date: match.date, startMin: match.startMin,
       home: { kind: 'team', team: match.home }, away: { kind: 'team', team: match.away },
     };
-    const refused = moveProblem([...playing, added], added.id, match.date, match.startMin, overs);
+    const refused = moveProblem([...playing, added], added.id, match.date, match.startMin, overs, groundsOf(settings));
     if (refused) return refused;
     edit([...matches, added]);
     return null;
@@ -124,7 +134,7 @@ export function useScheduleBuilder({ tournamentId, teams, competition, overs, da
 
   /** Moves one match, or returns why it cannot go there. A published, unchanged schedule saves at once. */
   async function move(id: string, date: string, startMin: number): Promise<string | null> {
-    const refused = moveProblem(playing, id, date, startMin, overs);
+    const refused = moveProblem(playing, id, date, startMin, overs, groundsOf(settings));
     if (refused) return refused;
     if (!live) {
       edit(matches.map((m) => (m.id === id ? { ...m, date, startMin } : m)));
