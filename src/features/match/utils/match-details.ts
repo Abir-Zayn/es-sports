@@ -91,7 +91,7 @@ export function matchInfoOf(
   return {
     tossNote: match.toss_winner_side
       ? { team: setup.teams[setup.tossWinner].team.name, decision: decisionClause(setup.decision, locale) } : null,
-    details, streams: [], squads: [squad('KK'), squad('CS')],
+    details, squads: [squad('KK'), squad('CS')],
   };
 }
 
@@ -113,6 +113,6 @@ export function stagedInfoOf(setup: MatchSetup, locale: Locale = getLocale()): M
       { label: translate(locale, 'match.info.format'), value: translate(locale, 'match.info.formatValue', { overs: setup.oversLimit, players: setup.playersPerSide }) },
       { label: translate(locale, 'match.info.status'), value: translate(locale, STATUS_KEYS.scheduled) },
     ],
-    streams: [], squads: [squad('KK'), squad('CS')],
+    squads: [squad('KK'), squad('CS')],
   };
 }

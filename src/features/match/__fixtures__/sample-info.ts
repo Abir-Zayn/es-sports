@@ -19,10 +19,6 @@ export const matchInfo: MatchInfoData = {
     { label: 'Umpires', value: 'Kamrul Islam, Shahid Ullah' },
     { label: 'Scorer', value: 'Arif Chowdhury' },
   ],
-  streams: [
-    { id: 'youtube', label: 'YouTube', tone: 'red' },
-    { id: 'facebook', label: 'Facebook', tone: 'blue' },
-  ],
   squads: [
     {
       team: kings,

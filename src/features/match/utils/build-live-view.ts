@@ -107,7 +107,7 @@ export function buildLiveView(
   const cards = matchCardsOf({ match, players, rows, setup, score, status, result, nameOf, locale });
   if (!score) {
     return {
-      source: 'stored', header,
+      source: 'stored', tournamentId: match.tournament_id, header,
       summary: status === 'forfeited' ? translate(locale, 'match.forfeited.noWinner') : toss ?? translate(locale, 'match.yetToStart'),
       currentRunRate: '0.00', requiredRunRate: null,
       sides: [side(setup, 'KK', null, false, locale), side(setup, 'CS', null, false, locale)],
@@ -126,7 +126,7 @@ export function buildLiveView(
   };
   const bowler = score.bowlers[score.bowlerId];
   return {
-    source: 'stored', header, sides: [a, b],
+    source: 'stored', tournamentId: match.tournament_id, header, sides: [a, b],
     summary: summaryOf(setup, score, status, toss, locale),
     currentRunRate: runRate(score.runs, score.balls),
     requiredRunRate: chasing ? (((score.target ?? 0) - score.runs) / ballsLeft * 6).toFixed(2) : null,
@@ -148,7 +148,7 @@ export function stagedLiveView(setup: MatchSetup, locale: Locale = getLocale()):
   const toss = tossLine(setup, true, locale);
   const batting = setup.teams[battingFirst(setup)].team.name;
   return {
-    source: 'staged', header: headerOf(setup, 'scheduled', toss, locale),
+    source: 'staged', tournamentId: null, header: headerOf(setup, 'scheduled', toss, locale),
     sides: [side(setup, 'KK', null, false, locale), side(setup, otherTeam('KK'), null, false, locale)],
     summary: translate(locale, 'match.batFirstSummary', { team: nickname(batting), overs: setup.oversLimit }),
     currentRunRate: '0.00', requiredRunRate: null, crease: null, recentOvers: [], wagonBatters: [], stream: null, topPlayers: [],
