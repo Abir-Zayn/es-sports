@@ -37,7 +37,7 @@ export function MatchInfoScreen() {
       {view.source === 'stored' && isUuid(matchId) && view.header.status !== 'forfeited' ? <TakeoverAction matchId={matchId} /> : null}
       <MatchDetailsList details={info.details} />
       {view.source === 'stored' && isUuid(matchId) ? <FriendlySync matchId={matchId} /> : null}
-      {info.streams.length > 0 ? <WatchLiveSection streams={info.streams} /> : null}
+      <WatchLiveSection tournamentId={view.tournamentId} title={view.header.title} />
       <SquadsSection squads={info.squads} />
     </MatchScreenFrame>
   );

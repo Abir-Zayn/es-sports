@@ -102,7 +102,6 @@ export type MatchInfoData = {
   /** Null before the toss. */
   tossNote: { team: string; decision: string } | null;
   details: { label: string; value: string }[];
-  streams: { id: string; label: string; tone: 'red' | 'blue' }[];
   squads: { team: TeamInfo; playingXi: SquadPlayer[]; bench: string[] }[];
 };
 

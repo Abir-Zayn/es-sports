@@ -8,6 +8,7 @@ import type { LiveMatchViewData } from '../utils/live-view';
 export function sampleLiveView(): LiveMatchViewData {
   return {
     source: 'stored',
+    tournamentId: null,
     header: { label: matchHeader.label, title: matchHeader.title, subtitle: matchHeader.subtitle, status: 'live', toss: null },
     sides: liveSnapshot.sides,
     summary: liveSnapshot.target,

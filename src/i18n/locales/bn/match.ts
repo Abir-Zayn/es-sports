@@ -186,8 +186,6 @@ export const bnMatch: Record<keyof typeof enMatch, string> = {
   'match.info.teamA11y': 'দল',
   'match.info.playingXi': 'মূল একাদশ',
   'match.info.bench': 'বেঞ্চ',
-  'match.info.watchLive': 'লাইভ দেখুন',
-  'match.info.watchOn': '{{platform}}-এ দেখুন',
   'match.role.batter': 'ব্যাটার',
   'match.role.bowler': 'বোলার',
   'match.role.allRounder': 'অলরাউন্ডার',

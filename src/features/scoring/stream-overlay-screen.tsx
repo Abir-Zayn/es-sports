@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
+import { Button, showSnackbar, Text } from '@/components/ui';
+import { OverlayLinkCard, streamErrorKey, useOverlayPublisher, useScorerOverlay } from '@/features/streaming';
 import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
@@ -12,6 +13,8 @@ import { useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 
 const graphics: OverlayGraphic[] = ['Lineup', 'Player card', 'Over summary', 'Points table'];
+/** How long a graphic stays on stream. */
+const GRAPHIC_MS = 10_000;
 
 const GRAPHIC_KEYS: Record<OverlayGraphic, 'scoring.overlay.graphic.Lineup' | 'scoring.overlay.graphic.Player card' | 'scoring.overlay.graphic.Over summary' | 'scoring.overlay.graphic.Points table'> = {
   Lineup: 'scoring.overlay.graphic.Lineup',
@@ -21,18 +24,34 @@ const GRAPHIC_KEYS: Record<OverlayGraphic, 'scoring.overlay.graphic.Lineup' | 's
 };
 
 export function StreamOverlayScreen() {
-  const { score, overlay, dispatch } = useScorer();
+  const { score, overlay, dispatch, savedId } = useScorer();
   const routes = useScorerRoutes();
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const { t } = useTranslation();
   const [preview, setPreview] = useState<{ graphic: OverlayGraphic; key: number } | null>(null);
+  // A tournament match with streaming set up drives the public overlay; a friendly stays a local preview.
+  const linked = useScorerOverlay(savedId).data ?? null;
+  const publish = useOverlayPublisher(savedId, linked, (error) => showSnackbar(t(streamErrorKey(error))));
+  const adopted = useRef(false);
+  useEffect(() => {
+    if (!linked || adopted.current) return;
+    adopted.current = true;
+    const { color, flashes, milestones } = linked.admin.overlayState;
+    dispatch({ type: 'overlay', value: { color, flashes, milestones } });
+  }, [linked, dispatch]);
   useEffect(() => {
     if (!preview) return;
-    const timer = setTimeout(() => setPreview(null), 10_000);
+    const timer = setTimeout(() => {
+      setPreview(null);
+      publish({ active_graphic: null, graphic_expires_at: null });
+    }, GRAPHIC_MS);
     return () => clearTimeout(timer);
-  }, [preview]);
-  const update = (value: Partial<typeof overlay>) => dispatch({ type: 'overlay', value: { ...overlay, ...value } });
+  }, [preview, publish]);
+  const update = (value: Partial<typeof overlay>) => {
+    dispatch({ type: 'overlay', value: { ...overlay, ...value } });
+    publish(value);
+  };
   if (!score) return <ScorerFrame><ScorerNotice>{t('scoring.overlay.needSession')}</ScorerNotice>
     <Button label={t('scoring.pad.setUpMatch')} onPress={() => routes.replace('setup')} /></ScorerFrame>;
   return <ScorerFrame>
@@ -40,12 +59,18 @@ export function StreamOverlayScreen() {
       trailing={<View style={s.badge}><Text style={s.badgeText}>{t('scoring.overlay.streamerBadge')}</Text></View>} />
     <OverlayPreview score={score} graphic={preview?.graphic ?? null} accent={overlay.color === 'blue' ? colors.primary : '#FFC83D'} />
     <ScorerSection title={t('scoring.overlay.linkSection')}>
-      <View style={s.linkRow}><View style={s.link}><Text muted style={s.caption}>{t('scoring.overlay.notConnected')}</Text></View><Button label={t('scoring.overlay.copy')} disabled /></View>
-      <ScorerNotice>{t('scoring.overlay.linkNotice')}</ScorerNotice>
+      {linked ? <OverlayLinkCard token={linked.admin.overlayToken} emptyText={t('scoring.overlay.notConnected')} /> : (
+        <View style={s.linkRow}><View style={s.link}><Text muted style={s.caption}>{t('scoring.overlay.notConnected')}</Text></View><Button label={t('scoring.overlay.copy')} disabled /></View>
+      )}
+      <ScorerNotice>{t(linked ? 'streaming.overlay.detail' : 'scoring.overlay.linkNotice')}</ScorerNotice>
     </ScorerSection>
     <ScorerSection title={t('scoring.overlay.showOnStream')}>
       <View style={s.graphics}>{graphics.map((graphic) => <Pressable key={graphic} accessibilityRole="button"
-        accessibilityState={{ selected: preview?.graphic === graphic }} onPress={() => setPreview({ graphic, key: Date.now() })}
+        accessibilityState={{ selected: preview?.graphic === graphic }} onPress={() => {
+          const now = Date.now();
+          setPreview({ graphic, key: now });
+          publish({ active_graphic: graphic, graphic_expires_at: new Date(now + GRAPHIC_MS).toISOString() });
+        }}
         style={({ pressed }) => [s.graphicButton, preview?.graphic === graphic && s.selected, pressed && s.pressed]}>
         <Text style={s.graphicLabel}>{t(GRAPHIC_KEYS[graphic])}</Text>
       </Pressable>)}</View>
@@ -63,7 +88,7 @@ export function StreamOverlayScreen() {
         <View style={[s.swatch, { backgroundColor: color === 'blue' ? colors.primary : '#FFC83D' }, overlay.color === color && s.swatchSelected]} />
       </Pressable>)}
     </View></View>
-    <ScorerNotice>{t('scoring.overlay.localNotice')}</ScorerNotice>
+    {linked ? null : <ScorerNotice>{t('scoring.overlay.localNotice')}</ScorerNotice>}
   </ScorerFrame>;
 }
 const styles = (c: Palette) => StyleSheet.create({

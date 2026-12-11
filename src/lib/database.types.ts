@@ -996,6 +996,64 @@ export type Database = {
         Update: { group_index?: number | null; round?: number; slot?: number | null; team_id?: string; tournament_id?: string }
         Relationships: []
       }
+      tournament_streams: {
+        Row: {
+          active_match_id: string | null
+          created_at: string
+          facebook_url: string | null
+          is_live: boolean
+          overlay_state: Json
+          tournament_id: string
+          updated_at: string
+          updated_by: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          active_match_id?: string | null
+          created_at?: string
+          facebook_url?: string | null
+          is_live?: boolean
+          overlay_state?: Json
+          tournament_id: string
+          updated_at?: string
+          updated_by?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          active_match_id?: string | null
+          created_at?: string
+          facebook_url?: string | null
+          is_live?: boolean
+          overlay_state?: Json
+          tournament_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_streams_active_match_id_fkey"
+            columns: ["active_match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_streams_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: true
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_streams_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_teams: {
         Row: {
           added_at: string
@@ -1417,6 +1475,48 @@ export type Database = {
         Returns: undefined
       }
       close_tournament: { Args: { p_tournament: string }; Returns: undefined }
+      get_public_overlay_snapshot: { Args: { p_token: string }; Returns: Json }
+      get_tournament_stream_admin: {
+        Args: { p_match?: string; p_tournament: string }
+        Returns: Json
+      }
+      rotate_tournament_overlay_token: {
+        Args: { p_tournament: string }
+        Returns: string
+      }
+      set_tournament_overlay_state: {
+        Args: {
+          p_active_match_id: string | null
+          p_overlay_state: Json
+          p_tournament: string
+        }
+        Returns: Json
+      }
+      upsert_tournament_stream: {
+        Args: {
+          p_facebook_url: string | null
+          p_is_live: boolean
+          p_tournament: string
+          p_youtube_url: string | null
+        }
+        Returns: {
+          active_match_id: string | null
+          created_at: string
+          facebook_url: string | null
+          is_live: boolean
+          overlay_state: Json
+          tournament_id: string
+          updated_at: string
+          updated_by: string | null
+          youtube_url: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tournament_streams"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       update_tournament: {
         Args: {
           p_cover_url: string | null

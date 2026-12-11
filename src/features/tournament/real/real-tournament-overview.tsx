@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
+import { LiveStreamBanner, ManageStreamingEntry, useTournamentStream } from '@/features/streaming';
 import { SyncPanel } from '@/features/team/sync/sync-panel';
 import { formatDate } from '@/i18n';
 import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
@@ -23,6 +24,7 @@ type Props = { tournament: TournamentRecord; staff: StaffRecord[]; canManage: bo
 export function RealTournamentOverview({ tournament: t, staff, canManage, isOwner, userId, onManage }: Props) {
   const styles = useThemedStyles(createStyles);
   const router = useRouter();
+  const stream = useTournamentStream(t.id);
   const teams = useQuery({ queryKey: [...tournamentKey(t.id), 'teams'], queryFn: () => fetchTournamentTeams(t.id) });
   const today = localDateKey(new Date());
   const status = overviewStatus(t, today);
@@ -36,6 +38,7 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
   return (
     <>
       <TournamentWinnerCard tournament={t} />
+      <LiveStreamBanner stream={stream.data} title={t.name} />
       <StatusCard status={status} dates={dateRange(t.startDate, t.endDate, (d, p) => formatDate(d, p))}
         venue={`${t.venue}, ${t.city}`} registration={registration} />
 
@@ -63,6 +66,7 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
         <View style={styles.tools}>
           <Text accessibilityRole="header" style={styles.toolsHeading}>{'Organiser tools'.toUpperCase()}</Text>
           {canManage ? <Button label="Manage teams and staff" onPress={onManage} /> : null}
+          {isOwner ? <ManageStreamingEntry tournamentId={t.id} stream={stream.data} /> : null}
           {isOwner ? (
             <Button label="Edit tournament" variant="secondary" onPress={() => router.push({ pathname: '/tournament/edit', params: { tournamentId: t.id } })} />
           ) : null}

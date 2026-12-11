@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useReducer, useState
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useAuth } from '@/features/auth';
+import { useOverlayBroadcast } from '@/features/streaming';
 import { t, useTranslation } from '@/i18n';
 import { useTheme } from '@/theme';
 
@@ -61,6 +62,8 @@ function ScorerSessionProvider({ routeId, loaded, onReload, children }: { routeI
   const [session, dispatch] = useReducer(scorerReducer, loaded.session);
   const sync = useMatchSync({ session, userId: loaded.userId, matchId: loaded.matchId, fixtureRef: loaded.fixtureRef, saved: loaded.saved });
   useCareerRollup(session, loaded.matchId);
+  // Tells the public overlay page (tournament streams only) to refetch once each batch of balls is saved.
+  useOverlayBroadcast(loaded.matchId, sync.pending);
   // Another device wrote first, or the server refused a change for good: block every scoring screen until the
   // person chooses.
   if (sync.stopped) return <ScorerError message={sync.stopped.message} stopped={sync.stopped} onRetry={onReload} />;
