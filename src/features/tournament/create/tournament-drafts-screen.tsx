@@ -54,7 +54,7 @@ export function TournamentDraftsScreen() {
           <CricketGroundHero height={heroHeight} />
           <View style={styles.header}>
             <Text style={styles.kicker}>Organizer desk</Text>
-            <Text variant="title" accessibilityRole="header" style={styles.title}>Your Tournament!</Text>
+            <Text variant="title" accessibilityRole="header" style={styles.title}>Your tournaments</Text>
           </View>
         </View>
 
@@ -97,7 +97,7 @@ export function TournamentDraftsScreen() {
               <ErrorSnackbar message={deletion.isError ? 'Could not delete your draft. Please try again.' : null} />
             </View>
           ) : null /* New tournaments start from the + button in the bottom bar. */}
-          <MyTournamentsSection userId={userId} />
+          <MyTournamentsSection userId={userId} heading={draft ? 'Published' : undefined} />
         </View>
       </ScrollView>
     </View>
