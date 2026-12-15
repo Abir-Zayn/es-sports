@@ -16,14 +16,14 @@ const NOW = Date.parse('2026-11-25T12:00:00Z');
 beforeEach(() => fake.reset());
 
 describe('a team playing a friendly', () => {
-  it('brings its members as the squad: staff left out, the unavailable benched, only the side size playing', () => {
+  it('brings its members as the squad: staff left out, the unavailable benched, the rest playing', () => {
     const member = (id: string, role: 'owner' | 'player' | 'staff', availability: 'available' | 'injured' = 'available') =>
       ({ profileId: id, name: id.toUpperCase(), avatarUrl: null, role, isCaptain: false, availability });
     let n = 0;
     const squad = squadFromTeam({ id: 't', name: 'Sylhet Empire', shortName: 'SE', tone: 'blue', logoUrl: 'https://x/l.png', area: null, district: null },
-      [member('hurt', 'player', 'injured'), member('a', 'owner'), member('coach', 'staff'), member('b', 'player'), member('c', 'player')], 2, () => `p${++n}`);
+      [member('hurt', 'player', 'injured'), member('a', 'owner'), member('coach', 'staff'), member('b', 'player'), member('c', 'player')], () => `p${++n}`);
     expect(squad).toMatchObject({ teamId: 't', name: 'Sylhet Empire', short: 'SE', imageUri: 'https://x/l.png' });
-    expect(squad.players.map((p) => [p.userId, p.playing])).toEqual([['a', true], ['b', true], ['c', false], ['hurt', false]]);
+    expect(squad.players.map((p) => [p.userId, p.playing])).toEqual([['a', true], ['b', true], ['c', true], ['hurt', false]]);
   });
 });
 

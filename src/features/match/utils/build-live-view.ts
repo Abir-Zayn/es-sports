@@ -9,7 +9,7 @@ import type { Batter, MatchSetup, ScoreState, TeamCode } from '@/features/scorin
 import { getLocale, translate, type Locale } from '@/i18n';
 
 import type { LiveSide, WagonBatter } from '../types';
-import { chaseLine, nickname, oversText, runRate, type LiveMatchViewData, type LiveStatus } from './live-view';
+import { chaseLine, countLabel, nickname, oversText, runRate, type LiveMatchViewData, type LiveStatus } from './live-view';
 import { matchCardsOf } from './match-cards';
 import { stagedInfoOf } from './match-details';
 import { oversOf, partnershipOf } from './over-rows';
@@ -36,7 +36,7 @@ export function headerOf(
       ? competition
       : translate(locale, 'match.header.match');
   return {
-    label: translate(locale, 'match.header.label', { label, overs: setup.oversLimit }).toUpperCase(),
+    label: `${label} · ${countLabel(setup.oversLimit, 'over', locale)}`.toUpperCase(),
     title,
     subtitle: setup.title,
     status,

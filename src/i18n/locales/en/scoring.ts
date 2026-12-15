@@ -175,6 +175,7 @@ export const enScoring = {
   'scoring.over.bowlerA11y': '{{name}}. {{status}}',
   'scoring.over.justBowled': 'Just bowled',
   'scoring.over.quotaDone': 'Quota done',
+  'scoring.over.noLimit': 'No limit',
   'scoring.over.oversLeftA11y': '{{count}} overs left',
   'scoring.over.overLeftOne': '{{count}} over left',
   'scoring.over.oversLeftShort': '{{count}} left',

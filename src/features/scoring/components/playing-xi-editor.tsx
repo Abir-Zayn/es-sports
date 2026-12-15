@@ -11,11 +11,10 @@ import type { MatchSetup, TeamCode } from '../types';
 import { ScorerSheet } from './scorer-sheet';
 import { ScorerChoice, ScorerNotice, ScorerRoleLabel } from './scorer-ui';
 
-export function PlayingXiEditor({ setup, onChange }: { setup: MatchSetup; onChange: (setup: MatchSetup) => void }) {
+export function PlayingXiEditor({ setup, size, onChange }: { setup: MatchSetup; size: number; onChange: (setup: MatchSetup) => void }) {
   const { colors } = useTheme();
   const s = useThemedStyles(styles);
   const { t } = useTranslation();
-  const size = setup.playersPerSide;
   const [editing, setEditing] = useState<TeamCode | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const open = (team: TeamCode) => { setSelected(setup.playingXi[team]); setEditing(team); };

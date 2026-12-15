@@ -12,8 +12,8 @@ export type MatchSetup = {
   /** Header line, e.g. "Friendly · Kings vs Strikers". */
   title: string;
   teams: Record<TeamCode, ScorerTeam>;
-  /** How many players each side fields; the playing XI of each team has exactly this many. */
-  playersPerSide: number;
+  /** How many players each side fields. Null for a friendly: each side fields its own playing XI, whatever its size. */
+  playersPerSide: number | null;
   /** True when the toss and the playing sides were settled before scoring (a friendly), so setup only asks for openers. */
   preset: boolean;
   /** Accounts besides the creator allowed to score this match (stored in `match_scorers`). */
@@ -26,6 +26,8 @@ export type MatchSetup = {
   bowlerId: string;
   recordShots: boolean;
   oversLimit: number;
+  /** The most overs one player may bowl, when the creator of a friendly set a limit. */
+  oversPerBowler?: number | null;
 };
 export type Batter = ScorerPlayer & { runs: number; balls: number; fours: number; sixes: number; out: boolean };
 export type Bowler = ScorerPlayer & { balls: number; runs: number; wickets: number; maidens: number };
@@ -76,6 +78,8 @@ export type ScoreState = {
   wickets: number;
   balls: number;
   oversLimit: number;
+  /** The most overs one player may bowl, or null for no limit. */
+  oversPerBowler: number | null;
   target: number | null;
   freeHit: boolean;
   awaitingBowler: boolean;

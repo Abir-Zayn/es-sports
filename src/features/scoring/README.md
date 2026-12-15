@@ -15,7 +15,7 @@ Open **Match → Info → Scorer panel · preview**. Setup starts a new first in
 
 Screen files compose smaller components and stay below 200 lines. Routes only export screens, and the scorer layout owns the session provider. No new native dependencies were added.
 
-`engine/` contains pure scoring functions. The session reducer keeps immutable undo snapshots, delivery IDs, shot directions, and audit references. It prevents duplicate events, protects completed overs/innings, and enforces the T20 bowler quota. Tests cover extras, strike changes, wickets, free hits, chase completion, idempotency, and undo.
+`engine/` contains pure scoring functions. The session reducer keeps immutable undo snapshots, delivery IDs, shot directions, and audit references. It prevents duplicate events, protects completed overs/innings, and enforces the bowler limit (a fifth of the overs, or what a friendly's creator set, if anything). Tests cover extras, strike changes, wickets, free hits, chase completion, idempotency, and undo.
 
 ## Saving matches
 
@@ -30,7 +30,7 @@ How it fits together (all under `data/`):
 - When the chase ends, `match-result.ts` works out the winner, margin and summary and writes them with both team totals. Undoing that last ball puts the match back to live and clears the result. Level scores are a tie; super overs are not scored.
 - "Try the reference match" is a local demo and is never saved.
 
-Friendly matches (`/match/friendly/setup`) save the teams, toss, and optional assigned scorer before scoring starts. The creator or the assigned scorer can reopen eligible scheduled and live matches from the setup screen. Once the exclusive-scorer migration is applied, a friendly with an assigned scorer is writable only by that scorer; without an assignment, its creator scores. The engine works for 2 to 16 a side (all out at side size - 1).
+Friendly matches (`/match/friendly/setup`) save the teams, toss, and optional assigned scorer before scoring starts. The creator or the assigned scorer can reopen eligible scheduled and live matches from the setup screen. Once the exclusive-scorer migration is applied, a friendly with an assigned scorer is writable only by that scorer; without an assignment, its creator scores. The engine works for 2 to 16 a side (all out at side size - 1), and the two sides of a friendly may differ in size.
 
 Not done yet: spectator screens reading live data, opening a match with no connection (unsent changes are kept on the phone, but the scorer needs the server to open a match), and a tournaments table. Hosted overlay links, automatic stream animations and advanced scoring cases also remain. The overlay Copy button is disabled until a real hosted link exists.
 

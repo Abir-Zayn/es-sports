@@ -9,7 +9,7 @@ import { dp, radius, shadows, sizes, spacing, typography, useThemedStyles, type 
 import { OverBalls } from './components/over-balls';
 import { chaseLabel } from './components/score-summary';
 import { ScorerFrame, ScorerNotice, ScorerSection } from './components/scorer-ui';
-import { bowlerQuota, chooseBowler, oversLabel } from './engine/score-delivery';
+import { bowlerQuota, chooseBowler, eligibleBowlers, oversLabel } from './engine/score-delivery';
 import { localEventId, useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 
@@ -18,7 +18,7 @@ export function EndOfOverScreen() {
   const routes = useScorerRoutes();
   const s = useThemedStyles(styles);
   const { t, locale } = useTranslation();
-  const eligible = score ? Object.values(score.bowlers).filter((b) => b.id !== score.lastOver?.bowlerId && b.balls < bowlerQuota(score)) : [];
+  const eligible = score ? eligibleBowlers(score) : [];
   const suggested = eligible.find((b) => b.balls > 0 && b.role.includes('rounder')) ?? eligible[0];
   const [bowlerId, setBowlerId] = useState(suggested?.id ?? '');
   const [showAll, setShowAll] = useState(false);
@@ -61,11 +61,11 @@ export function EndOfOverScreen() {
       <View style={s.list}>{bowlers.map((bowler) => {
         const previous = bowler.id === last.bowlerId;
         const quotaDone = bowler.balls >= bowlerQuota(score);
-        const disabled = previous || quotaDone;
+        const disabled = !eligible.some((b) => b.id === bowler.id);
         const selected = bowlerId === bowler.id;
         const left = Math.ceil((bowlerQuota(score) - bowler.balls) / 6);
-        const statusA11y = previous ? t('scoring.over.justBowled') : quotaDone ? t('scoring.over.quotaDone') : t('scoring.over.oversLeftA11y', { count: left });
-        const statusShort = previous ? t('scoring.over.justBowled') : quotaDone ? t('scoring.over.quotaDone') : left === 1 ? t('scoring.over.overLeftOne', { count: left }) : t('scoring.over.oversLeftShort', { count: left });
+        const statusA11y = previous ? t('scoring.over.justBowled') : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : t('scoring.over.oversLeftA11y', { count: left });
+        const statusShort = previous ? t('scoring.over.justBowled') : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : left === 1 ? t('scoring.over.overLeftOne', { count: left }) : t('scoring.over.oversLeftShort', { count: left });
         return <Pressable key={bowler.id} accessibilityRole="radio" accessibilityState={{ checked: selected, disabled }}
           accessibilityLabel={t('scoring.over.bowlerA11y', { name: bowler.name, status: statusA11y })}
           disabled={disabled} onPress={() => setBowlerId(bowler.id)}

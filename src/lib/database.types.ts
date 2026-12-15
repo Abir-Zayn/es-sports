@@ -386,6 +386,7 @@ export type Database = {
           fixture_ref: string | null
           id: string
           overs_limit: number
+          overs_per_bowler: number | null
           record_shots: boolean
           result_margin: number | null
           result_summary: string | null
@@ -424,6 +425,7 @@ export type Database = {
           fixture_ref?: string | null
           id?: string
           overs_limit?: number
+          overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
           result_summary?: string | null
@@ -462,6 +464,7 @@ export type Database = {
           fixture_ref?: string | null
           id?: string
           overs_limit?: number
+          overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
           result_summary?: string | null

@@ -58,6 +58,9 @@ const decisionClause = (decision: MatchSetup['decision'], locale: Locale) =>
     decision: translate(locale, decision === 'bat' ? 'match.toss.decisionBat' : 'match.toss.decisionBowl'),
   });
 
+const formatText = ({ oversLimit: overs, playersPerSide: players }: MatchSetup, locale: Locale) => players === null
+  ? translate(locale, 'match.info.formatOvers', { overs }) : translate(locale, 'match.info.formatValue', { overs, players });
+
 /** The Info tab of a saved match: the toss, format and timing, and both squads with the bench. */
 export function matchInfoOf(
   match: MatchRow,
@@ -72,7 +75,7 @@ export function matchInfoOf(
   const details = [
     ...(competition && competition !== setup.title ? [{ label: translate(locale, 'match.info.competition'), value: competition }] : []),
     { label: translate(locale, 'match.info.match'), value: setup.preset ? translate(locale, 'match.info.friendlyMatch') : vsTitle },
-    { label: translate(locale, 'match.info.format'), value: translate(locale, 'match.info.formatValue', { overs: setup.oversLimit, players: setup.playersPerSide }) },
+    { label: translate(locale, 'match.info.format'), value: formatText(setup, locale) },
     { label: translate(locale, 'match.info.status'), value: translate(locale, STATUS_KEYS[status]) },
     ...(result ? [{ label: translate(locale, 'match.info.result'), value: result }] : []),
     ...[[translate(locale, 'match.info.started'), when(match.started_at, locale)], [translate(locale, 'match.info.finished'), when(match.completed_at, locale)]]
@@ -110,7 +113,7 @@ export function stagedInfoOf(setup: MatchSetup, locale: Locale = getLocale()): M
     tossNote: { team: setup.teams[setup.tossWinner].team.name, decision: decisionClause(setup.decision, locale) },
     details: [
       { label: translate(locale, 'match.info.match'), value: translate(locale, 'match.info.friendlyMatch') },
-      { label: translate(locale, 'match.info.format'), value: translate(locale, 'match.info.formatValue', { overs: setup.oversLimit, players: setup.playersPerSide }) },
+      { label: translate(locale, 'match.info.format'), value: formatText(setup, locale) },
       { label: translate(locale, 'match.info.status'), value: translate(locale, STATUS_KEYS.scheduled) },
     ],
     streams: [], squads: [squad('KK'), squad('CS')],

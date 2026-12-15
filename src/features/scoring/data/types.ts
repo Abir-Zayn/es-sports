@@ -27,6 +27,8 @@ export type MatchRow = {
   team_b_tone: AvatarTone;
   team_b_image_url?: string | null;
   overs_limit: number;
+  /** The most overs one player may bowl in a friendly; null or missing for no limit set. */
+  overs_per_bowler?: number | null;
   status: MatchStatus;
   toss_winner_side: Side | null;
   toss_decision: 'bat' | 'bowl' | null;

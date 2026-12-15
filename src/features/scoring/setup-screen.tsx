@@ -49,8 +49,8 @@ export function ScorerSetupScreen() {
 
   const decision = t(setup.decision === 'bat' ? 'match.toss.decisionBat' : 'match.toss.decisionBowl');
   const askToss = !chase && !setup.preset;
-  const askXi = askToss && !tournament;
-  const openersStep = 1 + Number(askToss) + Number(askXi);
+  const xiSize = askToss && !tournament ? setup.playersPerSide : null;
+  const openersStep = 1 + Number(askToss) + Number(xiSize !== null);
   const summary = t('scoring.setup.summary', {
     striker: playerName(normalized, normalized.strikerId), nonStriker: playerName(normalized, normalized.nonStrikerId),
     bowler: playerName(normalized, normalized.bowlerId),
@@ -68,9 +68,9 @@ export function ScorerSetupScreen() {
       <StepHeader step={1} title={t('scoring.setup.tossStep')} detail={t('scoring.setup.tossDetail')} />
       <TossPicker setup={setup} batting={batting} onChange={configure} />
     </> : null}
-    {askXi ? <>
-      <StepHeader step={2} title={t('scoring.xi.title')} detail={t('scoring.xi.detail', { size: setup.playersPerSide })} />
-      <PlayingXiEditor setup={normalized} onChange={configure} />
+    {xiSize !== null ? <>
+      <StepHeader step={2} title={t('scoring.xi.title')} detail={t('scoring.xi.detail', { size: xiSize })} />
+      <PlayingXiEditor size={xiSize} setup={normalized} onChange={configure} />
     </> : null}
     <StepHeader step={openersStep} title={t('scoring.openers.section')}
       detail={t('scoring.openers.detail', { batting: teams[batting].team.name, bowling: teams[otherTeam(batting)].team.name })} />

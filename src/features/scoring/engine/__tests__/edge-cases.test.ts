@@ -55,6 +55,17 @@ describe('scoring boundaries', () => {
     expect(() => chooseBowler(score, 'CS-7')).toThrow();
   });
 
+  it('follows the limit a friendly set, or none, and waives it when nobody else can bowl', () => {
+    const friendly = { ...initialSetup, playersPerSide: null, preset: true };
+    const bowled = (oversPerBowler: number | null, balls: (id: string) => number) => {
+      const score = createInnings({ ...friendly, oversPerBowler });
+      return { ...score, awaitingBowler: true, bowlers: Object.fromEntries(Object.entries(score.bowlers).map(([id, b]) => [id, { ...b, balls: balls(id) }])) };
+    };
+    expect(chooseBowler(bowled(null, () => 60), 'CS-7').bowlerId).toBe('CS-7');
+    expect(() => chooseBowler(bowled(1, (id) => (id === 'CS-7' ? 6 : 0)), 'CS-7')).toThrow();
+    expect(chooseBowler(bowled(1, () => 6), 'CS-7').bowlerId).toBe('CS-7');
+  });
+
   it('records a shot direction for bat runs on a no ball', () => {
     let state = scorerReducer(newSession(initialSetup), { type: 'start', id: 'start' });
     state = scorerReducer(state, { type: 'delivery', id: 'nb', input: { kind: 'no-ball', runs: 4 } });

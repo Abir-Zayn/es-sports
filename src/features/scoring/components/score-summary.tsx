@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { InitialsAvatar, Text } from '@/components/ui';
+import { countLabel } from '@/features/match/utils/live-view';
 import { getLocale, translate, useTranslation, type Locale } from '@/i18n';
 import { radius, shadows, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -9,7 +10,7 @@ import type { ScoreState } from '../types';
 
 export function chaseLabel(score: ScoreState, locale: Locale = getLocale()) {
   if (score.target === null) {
-    return `${score.oversLimit} ${translate(locale, 'friendly.hero.overs').toLowerCase()} · ${translate(locale, 'scoring.pad.innings1')}`;
+    return `${countLabel(score.oversLimit, 'over', locale)} · ${translate(locale, 'scoring.pad.innings1')}`;
   }
   return translate(locale, 'scoring.summary.needFrom', {
     need: Math.max(0, score.target - score.runs),

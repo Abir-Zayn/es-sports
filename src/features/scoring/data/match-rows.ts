@@ -23,7 +23,7 @@ export function buildMatchRows(
     ...(a.avatarUri ? { team_a_image_url: a.avatarUri } : {}),
     team_b_name: b.name, team_b_short: b.short, team_b_tone: b.tone,
     ...(b.avatarUri ? { team_b_image_url: b.avatarUri } : {}),
-    overs_limit: setup.oversLimit, status: 'live', toss_winner_side: sideOf[setup.tossWinner],
+    overs_limit: setup.oversLimit, ...(setup.oversPerBowler ? { overs_per_bowler: setup.oversPerBowler } : {}), status: 'live', toss_winner_side: sideOf[setup.tossWinner],
     toss_decision: setup.decision, record_shots: setup.recordShots, started_at: startedAt.toISOString(),
   };
   const players = teamCodes.flatMap((code) => setup.teams[code].players.map((player, index): PlayerRow => ({
@@ -60,12 +60,14 @@ export function setupFromRows(match: MatchRow, players: PlayerRow[]): MatchSetup
     .sort((x, y) => x.sort_order - y.sort_order)
     .map((player) => player.key);
   const playingXi: Record<TeamCode, string[]> = { KK: xi(sideOf.KK), CS: xi(sideOf.CS) };
+  const preset = (match.fixture_ref ?? '').startsWith(FRIENDLY_REF_PREFIX);
   return {
     title: match.title ?? `${match.team_a_name} vs ${match.team_b_name}`,
     teams: { KK: teamFromRows(match, players, sideOf.KK), CS: teamFromRows(match, players, sideOf.CS) },
-    playersPerSide: playingXi.KK.length, preset: (match.fixture_ref ?? '').startsWith(FRIENDLY_REF_PREFIX),
+    playersPerSide: preset ? null : playingXi.KK.length, preset,
     tossWinner: teamOf(match.toss_winner_side ?? 'a'), decision: match.toss_decision ?? 'bat',
     playingXi, strikerId: playingXi.KK[0] ?? '', nonStrikerId: playingXi.KK[1] ?? '',
     bowlerId: playingXi.CS.at(-1) ?? '', recordShots: match.record_shots, oversLimit: match.overs_limit,
+    oversPerBowler: match.overs_per_bowler ?? null,
   };
 }

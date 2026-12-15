@@ -1,6 +1,6 @@
 import type { FriendlyMatchSetup } from '../types';
 import {
-  addPlayer, fitPlaying, friendlyProblems, newFriendly, removePlayer, renameTeam, shortName, togglePlaying, withPlayersPerSide,
+  addPlayer, friendlyProblems, newFriendly, removePlayer, renameTeam, shortName, togglePlaying, withOvers,
 } from '../utils/friendly-rules';
 
 const ME = 'me';
@@ -11,18 +11,18 @@ const squadOf = (setup: FriendlyMatchSetup, side: 'teamA' | 'teamB', count: numb
   Array.from({ length: count }, (_, i) => `${prefix} ${i + 1}`).reduce((s, name) => add(s, side, name), setup);
 
 function ready(): FriendlyMatchSetup {
-  let setup = withPlayersPerSide(newFriendly('friendly-x', ME, new Date('2026-10-29T10:00:00Z')), 4);
+  let setup = newFriendly('friendly-x', ME, new Date('2026-10-29T10:00:00Z'));
   setup = renameTeam(renameTeam(setup, 'teamA', 'Karnaphuli Kings'), 'teamB', 'Chattogram Strikers');
   setup = squadOf(setup, 'teamA', 4, 'King');
   return squadOf(setup, 'teamB', 4, 'Striker');
 }
 
 describe('friendly setup rules', () => {
-  it('starts as a six-over, six-a-side draft scored by the creator', () => {
-    expect(newFriendly('friendly-x', ME, new Date())).toMatchObject({ overs: 6, playersPerSide: 6, assignedScorerId: ME, status: 'draft', toss: null });
+  it('starts as a six-over draft with no limit per bowler, scored by the creator', () => {
+    expect(newFriendly('friendly-x', ME, new Date())).toMatchObject({ overs: 6, oversPerBowler: null, assignedScorerId: ME, status: 'draft', toss: null });
   });
 
-  it('is ready once both teams are named and full', () => {
+  it('is ready once both teams are named and have two players', () => {
     expect(friendlyProblems(ready(), ME)).toEqual({});
   });
 
@@ -32,28 +32,30 @@ describe('friendly setup rules', () => {
       teamA: 'Give the team a name of 2 to 30 characters.', teamB: 'Give the team a name of 2 to 30 characters.',
     });
     const named = renameTeam(renameTeam(draft, 'teamA', 'Kings'), 'teamB', 'kings');
-    expect(friendlyProblems(named, ME)).toMatchObject({ teamA: 'Pick 6 players to play (1 so far).' });
+    expect(friendlyProblems(named, ME)).toMatchObject({ teamA: 'Pick at least 2 players to play (1 so far).' });
     expect(friendlyProblems(squadOf(named, 'teamB', 6, 'K'), ME).teamB).toBe('The two teams need different names.');
   });
 
-  it('refuses a format the bowlers cannot cover', () => {
-    expect(friendlyProblems({ ...ready(), overs: 20 }, ME).format).toMatch(/With 4 a side, each bowler gets 4 overs: not enough for 20 overs/);
-    expect(friendlyProblems({ ...ready(), overs: 12 }, ME).format).toBeUndefined();
+  it('refuses a limit per bowler that cannot cover the overs, and needs none when it is off', () => {
+    expect(friendlyProblems({ ...ready(), overs: 20, oversPerBowler: 4 }, ME).format)
+      .toBe('4 players bowling up to 4 overs each cannot cover 20 overs. Raise the limit, turn it off or add players.');
+    expect(friendlyProblems({ ...ready(), overs: 20, oversPerBowler: 5 }, ME).format).toBeUndefined();
+    expect(friendlyProblems({ ...ready(), overs: 20 }, ME)).toEqual({});
   });
 
-  it('benches players beyond the side size and fills the side from the bench', () => {
-    let setup = squadOf(withPlayersPerSide(newFriendly('f', ME, new Date()), 4), 'teamA', 6, 'P');
-    expect(setup.teamA.players.map((p) => p.playing)).toEqual([true, true, true, true, false, false]);
-    setup = removePlayer(setup, 'teamA', setup.teamA.players[0].id);
-    expect(setup.teamA.players.filter((p) => p.playing)).toHaveLength(4);
-    expect(() => togglePlaying(setup, 'teamA', setup.teamA.players[4].id)).toThrow('4 are already playing. Bench someone first.');
-    expect(togglePlaying(setup, 'teamA', setup.teamA.players[0].id).teamA.players[0].playing).toBe(false);
+  it('keeps the limit within a shorter match, and off when it is off', () => {
+    expect(withOvers({ ...ready(), oversPerBowler: 3 }, 1)).toMatchObject({ overs: 1, oversPerBowler: 1 });
+    expect(withOvers(ready(), 1)).toMatchObject({ overs: 1, oversPerBowler: null });
   });
 
-  it('keeps chosen players when the side shrinks or grows', () => {
-    const players = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, name: id, role: 'Batter', userId: null, phone: null, playing: i !== 1 }));
-    expect(fitPlaying(players, 2).map((p) => p.playing)).toEqual([true, false, true, false]);
-    expect(fitPlaying(players, 4).every((p) => p.playing)).toBe(true);
+  it('plays everyone added, lets sides differ in size, and never fields more than sixteen', () => {
+    let setup = add(ready(), 'teamA', 'Fifth King');
+    expect(setup.teamA.players.every((p) => p.playing)).toBe(true);
+    expect(friendlyProblems(setup, ME)).toEqual({});
+    setup = togglePlaying(setup, 'teamA', setup.teamA.players[0].id);
+    expect(setup.teamA.players[0].playing).toBe(false);
+    const big = Array.from({ length: 17 }, (_, i) => ({ id: `x${i}`, name: `X ${i}`, role: 'Batter', userId: null, phone: null, playing: i < 16 }));
+    expect(() => togglePlaying({ ...setup, teamA: { ...setup.teamA, players: big } }, 'teamA', 'x16')).toThrow('16 are already playing. Bench someone first.');
   });
 
   it('keeps one person to one side, by account or phone', () => {

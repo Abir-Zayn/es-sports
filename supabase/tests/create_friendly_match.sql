@@ -1,4 +1,4 @@
--- Verification for public.create_friendly_match (migrations 20261031120000 and 20261031130000).
+-- Verification for public.create_friendly_match (latest definition: 20261216130000).
 --
 -- Run as an administrator (SQL editor, or psql as postgres) after the migration is applied. Everything runs
 -- inside one transaction that is rolled back; the last block proves nothing was left behind. Any failed
@@ -166,6 +166,26 @@ begin
     or (select count(*) from public.match_scorers where match_id = h) <> 1 then
     raise exception 'FAIL h: the legacy partial match was not completed';
   end if;
+end $$;
+
+-- k) A one-over match keeps its limit per bowler; without one it is null (a); a limit above the overs is refused.
+do $$
+declare
+  k uuid := 'f3b00000-0000-4000-8000-000000000009';
+  bad uuid := 'f3b00000-0000-4000-8000-00000000000a';
+  p jsonb := current_setting('t.match')::jsonb || '{"overs_limit":1,"overs_per_bowler":1}'::jsonb;
+  rejected boolean := false;
+begin
+  perform public.create_friendly_match(p || jsonb_build_object('id', k), current_setting('t.players')::jsonb);
+  if (select overs_per_bowler from public.matches where id = k) is distinct from 1
+    or (select overs_per_bowler from public.matches where id = 'f3b00000-0000-4000-8000-000000000001') is not null then
+    raise exception 'FAIL k: the limit per bowler was not stored as sent';
+  end if;
+  begin
+    perform public.create_friendly_match(p || jsonb_build_object('id', bad, 'overs_per_bowler', 2), current_setting('t.players')::jsonb);
+  exception when check_violation then rejected := true;
+  end;
+  if not rejected then raise exception 'FAIL k: a limit above the match overs was accepted'; end if;
 end $$;
 
 -- i) With a scorer assigned, the creator cannot insert ball events, while the scorer can.

@@ -45,7 +45,7 @@ const MATCH = '66666666-6666-4666-8666-666666666666';
 const ACCOUNT = 'acct-kings-1';
 const squad = (prefix: string) => [1, 2, 3, 4].map((n) => ({ id: `${prefix}${n}`, name: `${prefix === 'a' ? 'King' : 'Striker'} ${n}`, role: 'Batter' }));
 const setup: MatchSetup = {
-  title: 'Friendly · Kings vs Strikers', playersPerSide: 4, preset: true, tossWinner: 'KK', decision: 'bat',
+  title: 'Friendly · Kings vs Strikers', playersPerSide: null, preset: true, tossWinner: 'KK', decision: 'bat',
   teams: {
     KK: { team: { name: 'Kings', short: 'KI', tone: 'yellow' }, players: squad('a').map((p, i) => (i === 0 ? { ...p, profileId: ACCOUNT } : p)) },
     CS: { team: { name: 'Strikers', short: 'ST', tone: 'blue' }, players: squad('b') },

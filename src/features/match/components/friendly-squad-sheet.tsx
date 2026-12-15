@@ -15,7 +15,6 @@ type Props = {
   visible: boolean;
   title: string;
   squad: FriendlyTeamSquad;
-  playersPerSide: number;
   /** Why the last lineup change was refused. */
   error?: string;
   onClose: () => void;
@@ -24,27 +23,26 @@ type Props = {
 };
 
 /** One side's squad in a sheet, so the card stays short: who is in it, who plays, and removing someone. */
-export function FriendlySquadSheet({ visible, title, squad, playersPerSide, error, onClose, onTogglePlaying, onRemove }: Props) {
+export function FriendlySquadSheet({ visible, title, squad, error, onClose, onTogglePlaying, onRemove }: Props) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const { t, locale } = useTranslation();
-  const hasReserves = squad.players.length > playersPerSide;
   return <Sheet visible={visible} title={title} onClose={onClose}>
-    {hasReserves ? <Text muted style={s.detail}>{t('friendly.squad.lineupPrompt')}</Text> : null}
+    {squad.players.length > 0 ? <Text muted style={s.detail}>{t('friendly.squad.lineupPrompt')}</Text> : null}
     {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
     {squad.players.length === 0 ? <View style={s.empty}>
       <Text muted style={s.emptyText}>{t('friendly.squad.empty')}</Text>
     </View> : <ScrollView style={s.list} contentContainerStyle={s.listContent}>
       {squad.players.map((p, index) => <View key={p.id} style={[s.player, index > 0 ? s.divided : null]}>
         <InitialsAvatar label={initialsOf(p.name)} imageUri={p.avatarUrl} size={sizes.avatar} tone={p.userId ? 'blue' : 'neutral'} />
-        <View style={[s.who, hasReserves && !p.playing ? s.bench : null]}>
+        <View style={[s.who, !p.playing ? s.bench : null]}>
           <Text style={s.name} numberOfLines={1}>{p.name}</Text>
           <Text muted style={s.detail}>{roleLabel(p.role, locale)} · {p.userId ? t('friendly.squad.appUser') : t('friendly.squad.guest')}</Text>
         </View>
-        {hasReserves ? <Pressable accessibilityRole="switch" accessibilityState={{ checked: p.playing }} accessibilityLabel={t('friendly.squad.playingA11y', { name: p.name })}
+        <Pressable accessibilityRole="switch" accessibilityState={{ checked: p.playing }} accessibilityLabel={t('friendly.squad.playingA11y', { name: p.name })}
           onPress={() => onTogglePlaying(p)} style={s.selection}>
           <View style={[s.box, p.playing && s.boxOn]}>{p.playing ? <Check size={dp(14)} color={colors.primaryText} strokeWidth={3} /> : null}</View>
-        </Pressable> : null}
+        </Pressable>
         <AppIconTile icon={X} size={dp(36)} iconSize={sizes.iconSmall} borderRadius={radius.pill} accessibilityLabel={t('friendly.squad.removeA11y', { name: p.name })} onPress={() => onRemove(p)} />
       </View>)}
     </ScrollView>}

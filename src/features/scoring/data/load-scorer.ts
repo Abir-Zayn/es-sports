@@ -1,5 +1,6 @@
 import { t } from '@/i18n';
 
+import { MIN_SIDE } from '../engine/create-innings';
 import { newSession, type ScorerSession } from '../session-reducer';
 import { computeResult } from './match-result';
 import { canScoreMatch, fetchEvents, fetchPlayers, findMatch, isUuid } from './match-repository';
@@ -49,7 +50,7 @@ export async function loadScorer(routeId: string, userId: string): Promise<Loade
   if (match.status === 'scheduled' && (match.fixture_ref ?? '').startsWith(FRIENDLY_REF_PREFIX)) {
     const a = players.filter((player) => player.side === 'a' && player.in_playing_xi).length;
     const b = players.filter((player) => player.side === 'b' && player.in_playing_xi).length;
-    if (a < 4 || a !== b) throw new Error(t('scoring.errors.setupIncomplete'));
+    if (a < MIN_SIDE || b < MIN_SIDE) throw new Error(t('scoring.errors.setupIncomplete'));
   }
   outbox.rebase(events.map((event) => event.id), match.score_head ?? null);
   const session = replayEvents({ ...newSession(), setup: setupFromRows(match, players) }, events);
