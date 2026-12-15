@@ -1,20 +1,36 @@
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import { useState } from 'react';
+import { Children, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppIconTile, Button, SlideUpModal, Text } from '@/components/ui';
 import { dp, radius, sizes, spacing, useThemedStyles, type Palette } from '@/theme';
 
-import { formatDate, localDateKey } from './draft';
+import { formatDate, isDateKey, localDateKey } from './draft';
+import { RowIcon, type Icon } from './settings-card';
 
-export function DatePicker({ label = 'Start date', value, onChange, error, minimumDate }: {
-  label?: string; value: string; onChange: (value: string) => void; error?: string; minimumDate?: string;
+/** Two dates side by side, split by a hairline: where a period starts and where it ends. */
+export function DatePair({ children }: { children: [ReactNode, ReactNode] }) {
+  const styles = useThemedStyles(createStyles);
+  const [from, to] = Children.toArray(children);
+  return <View style={styles.pair}>
+    <View style={styles.half}>{from}</View>
+    <View style={styles.split} />
+    <View style={styles.half}>{to}</View>
+  </View>;
+}
+
+export function DatePicker({ label = 'Start date', icon = CalendarDays, value, onChange, error, minimumDate, emptyLabel }: {
+  label?: string; icon?: Icon; value: string; onChange: (value: string) => void; error?: string; minimumDate?: string;
+  /** What having no date means, e.g. "Now". Makes the date optional: a chosen one can be cleared. */
+  emptyLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() => new Date());
   const styles = useThemedStyles(createStyles);
+  const shown = isDateKey(value) ? formatDate(value) : emptyLabel ?? 'Choose a date';
   const today = localDateKey(new Date());
   const minimum = minimumDate && formatDate(minimumDate) !== 'Choose a date' && minimumDate > today ? minimumDate : today;
   const first = new Date(month.getFullYear(), month.getMonth(), 1);
@@ -25,12 +41,14 @@ export function DatePicker({ label = 'Start date', value, onChange, error, minim
     setMonth(new Date(`${value && formatDate(value) !== 'Choose a date' && value >= minimum ? value : minimum}T12:00:00`));
     setOpen(true);
   }
-  return <View style={styles.wrap}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${formatDate(value)}`} onPress={showCalendar}
-      style={({ pressed }) => [styles.field, Boolean(error) && styles.invalid, pressed && styles.pressed]}>
-      <View style={styles.marker} />
-      <Text muted style={styles.label}>{label}</Text>
-      <Text style={styles.value} muted={!value}>{value ? formatDate(value) : 'Select date'}</Text>
+  return <View>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${shown}`} onPress={showCalendar}
+      style={({ pressed }) => [styles.field, pressed && styles.pressed]}>
+      <RowIcon icon={icon} />
+      <View style={styles.half}>
+        <Text variant="caption" muted>{label}</Text>
+        <Text muted={!isDateKey(value)}>{shown}</Text>
+      </View>
     </Pressable>
     {error ? <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">{error}</Text> : null}
     <SlideUpModal visible={open} onClose={() => setOpen(false)}>
@@ -57,23 +75,25 @@ export function DatePicker({ label = 'Start date', value, onChange, error, minim
               })}
             </View>
           </ScrollView>
-          <View style={styles.cancel}><Button label="Cancel" variant="secondary" onPress={() => setOpen(false)} /></View>
+          <View style={styles.actions}>
+            {emptyLabel && value ? <View style={styles.half}><Button label="Clear date" variant="ghost" onPress={() => { onChange(''); setOpen(false); }} /></View> : null}
+            <View style={styles.half}><Button label="Cancel" variant="secondary" onPress={() => setOpen(false)} /></View>
+          </View>
         </SafeAreaView>
       </View>
     </SlideUpModal>
   </View>;
 }
 const createStyles = (colors: Palette) => StyleSheet.create({
-  wrap: { gap: spacing.xs }, label: { flex: 1, lineHeight: dp(22), includeFontPadding: false, textAlignVertical: 'center' },
-  field: { minHeight: dp(64), paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
-  marker: { width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.outline },
-  value: { flexShrink: 1, lineHeight: dp(22), textAlign: 'right', textAlignVertical: 'center', includeFontPadding: false },
-  invalid: { borderColor: colors.danger }, error: { color: colors.dangerSoftText, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  pair: { flexDirection: 'row' }, half: { flex: 1, minWidth: 0 },
+  split: { width: StyleSheet.hairlineWidth, marginVertical: spacing.md, backgroundColor: colors.border },
+  field: { minHeight: dp(68), paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  error: { color: colors.dangerSoftText, paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   overlay: { flex: 1, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingTop: spacing.xl },
   month: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md },
   calendarScroll: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.md },
   grid: { width: dp(336), flexDirection: 'row', flexWrap: 'wrap' }, day: { width: dp(48), height: dp(48), alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   selected: { backgroundColor: colors.primary }, selectedText: { color: colors.primaryText },
-  disabled: { opacity: 0.3 }, pressed: { transform: [{ scale: 0.95 }] }, cancel: { padding: spacing.lg },
+  disabled: { opacity: 0.3 }, pressed: { transform: [{ scale: 0.95 }] }, actions: { flexDirection: 'row', gap: spacing.sm, padding: spacing.lg },
 });

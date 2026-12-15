@@ -1,13 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import Trash from 'lucide-react-native/icons/trash';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { AppBadge, AppIconTile, Button, Card, InitialsAvatar, Text } from '@/components/ui';
+import { Button, Card, Text } from '@/components/ui';
 import { formatDate } from '@/i18n';
-import { initialsOf } from '@/lib/initials';
-import { dp, sizes, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { fetchMyTournaments, myTournamentsKey, RESTORE_DAYS, type MyTournament } from '../data/tournament-repository';
 import { tournamentErrorText } from '../data/tournament-errors';
@@ -15,6 +13,7 @@ import { statusColors } from '../real/overview/overview-cards';
 import { dateRange, overviewStatus } from '../real/overview/overview-status';
 import { ConfirmSheet } from '../roster/components/confirm-sheet';
 import { localDateKey, oversLabel } from './draft';
+import { OrganizerCard } from './organizer-card';
 import { useTournamentTrash } from './use-tournament-trash';
 
 /** Tournaments this account runs, from the server. `heading` sets them apart when something else is listed above. */
@@ -70,7 +69,6 @@ type RowProps = {
   onDelete: () => void;
 };
 
-/** Name first, then where and when; the footer says how it stands today. The delete button floats over the card, so the whole card opens it. */
 function TournamentRow({ tournament, onPress, onDelete }: RowProps) {
   const { colors } = useTheme();
   const isOwner = tournament.myRole === 'owner';
@@ -81,61 +79,20 @@ function TournamentRow({ tournament, onPress, onDelete }: RowProps) {
   // Most people only run their own tournaments, so the role is named only when it is the exception.
   const format = [oversLabel(tournament.overs), `${tournament.teamsPlanned} teams`, isOwner ? '' : 'Moderator'].filter(Boolean).join(' · ');
   return (
-    <Card padding="none">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Open ${tournament.name}`}
-        accessibilityHint={`${statusLabel}. ${placeAndDate}. ${format}.`}
-        onPress={onPress}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      >
-        <View style={styles.top}>
-          <InitialsAvatar
-            label={initialsOf(tournament.name)}
-            imageUri={tournament.profileUrl ?? tournament.coverUrl}
-            shape="square"
-            size={dp(52)}
-          />
-          <View style={styles.info}>
-            <Text variant="headlineMd" numberOfLines={2}>{tournament.name}</Text>
-            <Text variant="caption" muted>{placeAndDate}</Text>
-          </View>
-        </View>
-        <View style={[styles.footer, { borderTopColor: colors.border }, isOwner && styles.besideDelete]}>
-          {/* The badge pins itself to the top of a row; the wrapper lets the row centre it. */}
-          <View><AppBadge label={statusLabel} backgroundColor={bg} color={ink} /></View>
-          <Text variant="caption" muted style={styles.format}>{format}</Text>
-        </View>
-      </Pressable>
-      {isOwner ? (
-        <View style={styles.delete}>
-          <AppIconTile
-            icon={Trash}
-            size={DELETE_SIZE}
-            iconSize={sizes.iconSmall}
-            backgroundColor="transparent"
-            iconColor={colors.textMuted}
-            accessibilityLabel={`Delete ${tournament.name}`}
-            onPress={onDelete}
-          />
-        </View>
-      ) : null}
-    </Card>
+    <OrganizerCard
+      name={tournament.name}
+      imageUri={tournament.profileUrl ?? tournament.coverUrl}
+      detail={placeAndDate}
+      badge={{ label: statusLabel, bg, ink }}
+      format={format}
+      openLabel={`Open ${tournament.name}`}
+      onPress={onPress}
+      onDelete={isOwner ? onDelete : undefined}
+    />
   );
 }
-
-const DELETE_SIZE = Math.max(48, sizes.iconButton);
 
 const styles = StyleSheet.create({
   stack: { gap: spacing.md },
   details: { gap: spacing.xs },
-  row: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.lg },
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  info: { flex: 1, minWidth: 0, gap: dp(2) },
-  footer: { minHeight: DELETE_SIZE, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  besideDelete: { paddingEnd: DELETE_SIZE - spacing.sm },
-  format: { flex: 1 },
-  // Lines the icon, not its touch area, up with the card's padding.
-  delete: { position: 'absolute', end: spacing.lg - (DELETE_SIZE - sizes.iconSmall) / 2, bottom: 0 },
-  pressed: { transform: [{ scale: 0.95 }] },
 });

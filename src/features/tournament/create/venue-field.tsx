@@ -30,8 +30,8 @@ export function VenueField({ city, venue, saved, onPick, onAdd }: Props) {
   const [open, setOpen] = useState(false);
   const pick = (location: SavedLocation) => { onPick(location); setOpen(false); };
   return <>
-    <FieldRow label="Ground or venue" icon={LandPlot} value={venue} placeholder="Select or add" onPress={() => setOpen(true)} />
-    <Sheet visible={open} title="Ground or venue" onClose={() => setOpen(false)} fill>
+    <FieldRow label="Ground" icon={LandPlot} value={venue} placeholder="Select or add" onPress={() => setOpen(true)} />
+    <Sheet visible={open} title="Ground" onClose={() => setOpen(false)} fill>
       {/* Mounted only while open, so every opening starts a fresh search. */}
       {open ? <VenueSearch city={city} saved={saved} onPick={pick} onAdd={(location) => { onAdd(location); pick(location); }} /> : null}
     </Sheet>
@@ -69,8 +69,8 @@ function VenueSearch({ city, saved, onPick, onAdd }: Omit<Props, 'venue'>) {
       {name.length < 2 || listed ? null : city ? <Pressable accessibilityRole="button" accessibilityLabel={`Add ${name} in ${city}`}
         onPress={() => onAdd({ city, venue: name })} style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
         <Plus size={dp(20)} color={colors.link} />
-        <View style={styles.copy}><Text>{`Add “${name}”`}</Text><Text variant="caption" muted>{`New ground in ${city}. Other organizers can pick it too.`}</Text></View>
-      </Pressable> : <Text muted>To add a new ground, close this and select the district first.</Text>}
+        <View style={styles.copy}><Text>{`Add “${name}”`}</Text><Text variant="caption" muted>{`Shared with other organizers in ${city}`}</Text></View>
+      </Pressable> : <Text muted>Select a district first to add a new ground.</Text>}
       {mine.length > 0 ? <><Text variant="caption" muted accessibilityRole="header" style={styles.spaced}>Your grounds</Text>{mine.map(row)}</> : null}
       {others.length > 0 ? <><Text variant="caption" muted accessibilityRole="header" style={styles.spaced}>{city ? `Grounds in ${city}` : 'All grounds'}</Text>{others.map(row)}</> : null}
       {shared.isPending ? <ActivityIndicator color={colors.link} accessibilityLabel="Loading grounds" style={styles.spaced} />

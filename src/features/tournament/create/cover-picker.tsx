@@ -1,11 +1,15 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import Trophy from 'lucide-react-native/icons/trophy';
+import Camera from 'lucide-react-native/icons/camera';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { Text } from '@/components/ui';
 import { dp, radius, sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
+
+import { CricketGroundHero } from './cricket-ground-hero';
+
+const COVER_HEIGHT = dp(160);
 
 type PhotoProps = { uri: string; onChange: (uri: string) => void; onBusyChange: (busy: boolean) => void; onError: (message: string) => void };
 
@@ -70,28 +74,28 @@ function TournamentPhotoPicker({ uri, onChange, onBusyChange, onError, kind }: P
     }
   }
 
-  return <View style={profile ? styles.profileWrap : styles.wrap}>
+  return <View style={profile && styles.profileWrap}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${uri ? 'Change' : 'Add'} tournament ${kind}`}
       accessibilityState={{ busy, disabled: busy }} disabled={busy} onPress={handlePress}
       style={({ pressed }) => [profile ? styles.profile : styles.cover, pressed && styles.pressed]}>
       {uri && uri !== failedUri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={`Tournament ${kind}`}
-        onError={() => { setFailedUri(uri); onError(`This ${kind} is unavailable. Tap to choose another photo.`); }} /> : profile ? <Trophy size={sizes.tabIcon} color={colors.link} strokeWidth={1.5} /> : (
-        <Svg viewBox="0 0 360 200" width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Circle cx="65" cy="210" r="190" stroke={colors.primaryDeep} strokeWidth="1" fill="none" opacity="0.4" />
-          <Circle cx="65" cy="210" r="135" stroke={colors.primaryDeep} strokeWidth="1" fill="none" opacity="0.4" />
-          <Circle cx="330" cy="-25" r="125" fill={colors.primaryDeep} opacity="0.12" />
-          <Rect x="155" y="53" width="48" height="94" rx="3" stroke={colors.link} strokeWidth="1.5" fill="none" opacity="0.5" transform="rotate(22 180 100)" />
-          <Path d="M146 65L190 83M119 132L163 150" stroke={colors.link} strokeWidth="1.5" opacity="0.4" />
-        </Svg>
-      )}
+        onError={() => { setFailedUri(uri); onError(`This ${kind} is unavailable. Tap to choose another photo.`); }} /> : profile ? <Camera size={sizes.icon} color={colors.textMuted} strokeWidth={1.6} /> : <>
+        <CricketGroundHero height={COVER_HEIGHT} />
+        <View style={styles.addCover}>
+          <Camera size={sizes.iconSmall} color={colors.text} />
+          <Text variant="labelSm">Add cover</Text>
+        </View>
+      </>}
       {busy ? <ActivityIndicator size="small" color={colors.link} style={styles.loading} /> : null}
     </Pressable>
   </View>;
 }
 const createStyles = (colors: Palette) => StyleSheet.create({
-  wrap: { gap: spacing.sm }, cover: { width: '100%', aspectRatio: 1.88, backgroundColor: colors.primarySoft, borderRadius: radius.lg, overflow: 'hidden', justifyContent: 'flex-end' },
-  profileWrap: { position: 'absolute', right: spacing.lg, bottom: 0, width: dp(88), height: dp(88), padding: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.background },
-  profile: { flex: 1, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceRaised, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  cover: { width: '100%', height: COVER_HEIGHT, backgroundColor: colors.surfaceRaised, borderRadius: radius.lg, overflow: 'hidden' },
+  addCover: { position: 'absolute', top: spacing.md, right: spacing.md, minHeight: dp(32), paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center',
+    gap: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.surface },
+  profileWrap: { position: 'absolute', left: spacing.lg, bottom: 0, width: dp(80), height: dp(80), padding: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.background },
+  profile: { flex: 1, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   loading: { position: 'absolute', alignSelf: 'center', top: '50%' },
   pressed: { transform: [{ scale: 0.95 }] },
 });

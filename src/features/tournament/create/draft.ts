@@ -9,11 +9,8 @@ export const competitionFormats = [
   { value: 'league', label: 'Round robin', detail: 'Every team plays every other team.' },
   { value: 'knockout', label: 'Single elimination', detail: 'A team is eliminated after one loss.' },
 ] as const;
-/** Overs per side: any whole number in this range. 10, 20 and 50 are the T10, T20 and one-day formats. */
+/** Overs per side: any whole number in this range. */
 export const OVERS = { min: 4, max: 50, default: 20 } as const;
-/** Quick picks: common local formats, plus T10, T20 and one-day. Anything else in range is set with the stepper. */
-export const oversPresets = [6, 8, 10, 12, 15, 20, 50] as const;
-export const oversFormatName = (overs: number): string | undefined => ({ 10: 'T10', 20: 'T20', 50: 'ODI' } as Record<number, string>)[overs];
 export const oversLabel = (overs: number): string => `${overs} overs`;
 /** Drafts saved before custom overs held one of three formats. */
 const legacyOvers: Record<string, number> = { T10: 10, T20: 20, ODI: 50 };
@@ -29,16 +26,9 @@ export const TEAMS = { min: 6, max: 48, default: 8 } as const;
 export const GROUPS = { min: 1, max: 8, perGroupMin: 2 } as const;
 
 /** Any team count in TEAMS with at least 2 teams per group (uneven groups are allowed). */
-export function teamRange(groups: number): { min: number; max: number; step: number } {
+export function teamRange(groups: number): { min: number; max: number } {
   const count = Math.max(1, groups);
-  return { min: Math.max(TEAMS.min, GROUPS.perGroupMin * count), max: TEAMS.max, step: 1 };
-}
-/** Quick picks for the team count: common sizes for one group, else 2 to 8 teams in each group. */
-export function teamPresets(groups: number): number[] {
-  const { min, max } = teamRange(groups);
-  const count = Math.max(1, groups);
-  const picks = count === 1 ? [6, 8, 10, 12, 16, 20, 24, 32, 48] : [2, 3, 4, 5, 6, 8].map((k) => k * count);
-  return picks.filter((n) => n >= min && n <= max);
+  return { min: Math.max(TEAMS.min, GROUPS.perGroupMin * count), max: TEAMS.max };
 }
 /** Clamps `teams` into the allowed range for `groups`. */
 export function fitTeams(teams: number, groups: number): number {
@@ -74,7 +64,7 @@ export const draftSchema = z.preprocess(upgradeDraft, z.object({
   maxSquad: z.number().int().min(SQUAD_LIMITS.sideMin).max(SQUAD_LIMITS.squadMax).default(defaultSquadRules.maxSquad),
   /** Off: squads are exactly one side. On: maxSquad is the side plus the bench. */
   hasBench: z.boolean().default(false),
-  /** Both optional: empty means open from now, and until the tournament starts. */
+  /** Both optional: empty means open from now, and until the rosters are locked. */
   registrationOpens: z.string().max(10).default(''),
   registrationDeadline: z.string().max(10).default(''),
 }));
@@ -115,7 +105,6 @@ export function validateDraft(draft: TournamentDraft, today = localDateKey(new D
   }
   const squad = squadRulesProblem(draft);
   if (squad) errors.maxSquad = squad;
-  else if (draft.hasBench && draft.maxSquad <= draft.playersPerSide) errors.maxSquad = 'Choose how many bench players, or turn the bench off.';
   return { ...errors, ...registrationErrors(draft) };
 }
 
