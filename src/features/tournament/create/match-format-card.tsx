@@ -1,4 +1,6 @@
 import Armchair from 'lucide-react-native/icons/armchair';
+import DoorClosed from 'lucide-react-native/icons/door-closed';
+import DoorOpen from 'lucide-react-native/icons/door-open';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import Shield from 'lucide-react-native/icons/shield';
 import Shirt from 'lucide-react-native/icons/shirt';
@@ -9,6 +11,7 @@ import { BallIcon } from '@/components/navigation/ball-icon';
 import { SegmentedControl, Text } from '@/components/ui';
 import { dp, spacing, useThemedStyles, type Palette } from '@/theme';
 
+import { DatePair, DatePicker } from './date-picker';
 import { fitTeams, GROUPS, OVERS, teamRange, type DraftErrors, type TournamentDraft } from './draft';
 import { NumberStepperRow } from './number-stepper-row';
 import { CardDivider, RowIcon, SettingsCard } from './settings-card';
@@ -57,6 +60,18 @@ export function MatchFormatCard({ draft, errors, onChange }: Props) {
     <NumberStepperRow label="Substitutes" icon={Armchair} unit="substitutes" value={subs} min={0} max={SQUAD_LIMITS.squadMax - side}
       onChange={(value) => setSquad(side, value)} />
     {problem ? <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">{problem}</Text> : null}
+  </SettingsCard>;
+}
+
+/** When team owners may add players. Both dates are optional. */
+export function RegistrationCard({ draft, errors, onChange }: Props) {
+  return <SettingsCard>
+    <DatePair>
+      <DatePicker label="Registration opens" icon={DoorOpen} emptyLabel="Now" value={draft.registrationOpens}
+        onChange={(value) => onChange('registrationOpens', value)} error={errors.registrationOpens} />
+      <DatePicker label="Registration closes" icon={DoorClosed} emptyLabel="No deadline" value={draft.registrationDeadline} minimumDate={draft.registrationOpens}
+        onChange={(value) => onChange('registrationDeadline', value)} error={errors.registrationDeadline} />
+    </DatePair>
   </SettingsCard>;
 }
 

@@ -1,6 +1,5 @@
 export const enMatchFriendly = {
   'friendly.title': 'Friendly Match Setup',
-  'friendly.stepA11y': 'Step {{step}} of {{total}}',
   'friendly.sectionFormat': 'Format',
   'friendly.sectionScorer': 'Scorer',
   'friendly.teamA': 'Team A',

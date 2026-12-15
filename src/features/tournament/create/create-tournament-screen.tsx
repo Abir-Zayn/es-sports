@@ -1,25 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
-import X from 'lucide-react-native/icons/x';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, ErrorSnackbar, showSnackbar, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, showSnackbar, StepHeader, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
-import { radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { emptyDraft, validateDraft, type DraftErrors, type TournamentDraft } from './draft';
 import { clearDraft, draftQueryKey, loadDraft, saveDraft } from './draft-storage';
 import { tournamentErrorText } from '../data/tournament-errors';
 import { addVenue, venuesKey } from '../data/venues-repository';
+import { LeaveSetupDialog } from './leave-setup-dialog';
+import { MatchFormatCard, RegistrationCard } from './match-format-card';
 import { loadSavedLocations, rememberLocation, savedLocationsKey, type SavedLocation } from './saved-location';
 import { TournamentFields } from './tournament-fields';
 import { usePublishTournament } from './use-publish-tournament';
 import { useDraftAutosave } from './use-draft-autosave';
 
-/** Fields in the first card; a problem in any other one is below it. */
-const TOP_FIELDS = new Set<keyof TournamentDraft>(['name', 'startDate', 'endDate', 'city', 'venue']);
+/** The fields of step 1 that must be right before step 2. */
+const DETAILS = ['name', 'startDate', 'endDate', 'city', 'venue'] as const;
+const hasDetailsError = (errors: DraftErrors) => DETAILS.some((field) => errors[field]);
 
 export function CreateTournamentScreen() {
   const { session } = useAuth();
@@ -47,6 +49,7 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
   const [opening] = useState({ draft: initial, stored: hadDraft });
   const [edited, setEdited] = useState(false);
   const [errors, setErrors] = useState<DraftErrors>({});
+  const [step, setStep] = useState<1 | 2>(1);
   const [leaving, setLeaving] = useState(false);
   const [pickingCover, setPickingCover] = useState(false);
   const savedLocations = useQuery({ queryKey: savedLocationsKey(userId), queryFn: () => loadSavedLocations(userId), enabled: Boolean(userId) });
@@ -70,7 +73,8 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
   }
   function goBack() {
     if (saving.current || pickingCover) return;
-    if (edited) setLeaving(true);
+    if (step === 2) setStep(1);
+    else if (edited) setLeaving(true);
     else leave();
   }
   useEffect(() => {
@@ -91,6 +95,14 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
   /** Saves the ground for every organizer. Never blocks the form. */
   function shareVenue({ city, venue }: SavedLocation, onError?: () => void) {
     void addVenue({ city: city.trim(), venue: venue.trim() }).then(() => queryClient.invalidateQueries({ queryKey: venuesKey }), onError ?? (() => undefined));
+  }
+  function next() {
+    Keyboard.dismiss();
+    const { name, startDate, endDate, city, venue } = validateDraft(draft);
+    const problems = { name, startDate, endDate, city, venue };
+    setErrors(problems);
+    if (hasDetailsError(problems)) scroll.current?.scrollTo({ y: 0, animated: true });
+    else setStep(2);
   }
   /** A draft may be incomplete: only publishing needs every field. */
   async function save() {
@@ -117,15 +129,14 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
     } catch { autosave.resume(); }
     finally { saving.current = false; }
   }
-  /** Publishes the draft, then opens the tournament, or its Teams screen when `next` is `teams`. */
-  async function publish(next: 'tournament' | 'teams' = 'tournament') {
+  /** Publishes the draft, then opens the tournament, or its Teams screen when `then` is `teams`. */
+  async function publish(then: 'tournament' | 'teams' = 'tournament') {
     if (saving.current || pickingCover) return;
     Keyboard.dismiss();
     const nextErrors = validateDraft(draft);
     setErrors(nextErrors);
-    const problems = Object.keys(nextErrors) as (keyof TournamentDraft)[];
-    if (problems.length > 0) {
-      if (TOP_FIELDS.has(problems[0])) scroll.current?.scrollTo({ y: 0, animated: true });
+    if (Object.keys(nextErrors).length > 0) {
+      if (hasDetailsError(nextErrors)) setStep(1); // E.g. the start date has passed since step 1.
       else scroll.current?.scrollToEnd({ animated: true });
       return;
     }
@@ -138,61 +149,45 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
       if (!mounted.current) return;
       router.replace({ pathname: '/tournament/[id]', params: { id } });
       // Teams live on the server, so owner search and invites reach real players. Back returns to the tournament.
-      if (next === 'teams') router.push({ pathname: '/tournament/add-teams', params: { tournamentId: id } });
+      if (then === 'teams') router.push({ pathname: '/tournament/add-teams', params: { tournamentId: id } });
     } catch { autosave.resume(); }
     finally { saving.current = false; }
   }
   return <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <Stack.Screen options={{ gestureEnabled: false }} />
-    <View style={styles.header}>
-      <AppIconTile icon={X} size={sizes.iconButton} borderRadius={radius.pill} accessibilityLabel="Close tournament setup" onPress={goBack} />
-      <Text style={styles.headerTitle} accessibilityRole="header">New tournament</Text>
-      {/* As wide as the close button, so the title is centred. */}
-      <View style={styles.headerSpace} />
-    </View>
-    <ScrollView ref={scroll} style={styles.flex} contentContainerStyle={styles.content}
+    <StepHeader title="New tournament" step={step} total={2} onBack={goBack} backLabel={step === 1 ? 'Close tournament setup' : 'Back to details'} />
+    {/* Keyed by step, so each step opens at its top. */}
+    <ScrollView key={step} ref={scroll} style={styles.flex} contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
-      <View pointerEvents={mutation.isPending ? 'none' : 'auto'}>
-        <TournamentFields draft={draft} errors={errors} onChange={change} onBusyChange={setPickingCover}
+      <View style={styles.fields} pointerEvents={mutation.isPending ? 'none' : 'auto'}>
+        {step === 1 ? <TournamentFields draft={draft} errors={errors} onChange={change} onBusyChange={setPickingCover}
           savedLocations={savedLocations.data ?? []}
           onAddVenue={(location) => {
             keepLocation(location);
             shareVenue(location, () => showSnackbar('Ground added here, but not shared with other organizers yet. Publishing will try again.'));
-          }} />
+          }} /> : <>
+          <MatchFormatCard draft={draft} errors={errors} onChange={change} />
+          <RegistrationCard draft={draft} errors={errors} onChange={change} />
+        </>}
       </View>
       <ErrorSnackbar message={mutation.isError ? 'Could not save your draft. Your entries are still here. Please try again.' : null} />
       <ErrorSnackbar message={autosave.failed ? 'Automatic saving failed. Your entries are still here; try saving again.' : null} />
       <ErrorSnackbar message={publisher.isError ? tournamentErrorText(publisher.error) : null} />
-      <Button label="Publish and add teams" variant="ghost" disabled={busy} onPress={() => { void publish('teams'); }} />
+      {step === 2 ? <Button label="Publish and add teams" variant="ghost" disabled={busy} onPress={() => { void publish('teams'); }} /> : null}
     </ScrollView>
     <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
       <View style={styles.flex}><Button label="Save draft" variant="secondary" loading={mutation.isPending} disabled={busy} onPress={() => { void save(); }} /></View>
-      <View style={styles.flex}><Button label="Publish" loading={publisher.isPending} disabled={busy} onPress={() => { void publish(); }} /></View>
+      <View style={styles.flex}>{step === 1 ? <Button label="Next" disabled={busy} onPress={next} />
+        : <Button label="Publish" loading={publisher.isPending} disabled={busy} onPress={() => { void publish(); }} />}</View>
     </View>
-    <Modal visible={leaving} transparent animationType="fade" onRequestClose={() => setLeaving(false)}>
-      <View style={styles.modal}>
-        <View style={styles.exit} accessibilityViewIsModal>
-          <Text variant="heading">Keep this tournament?</Text>
-          <ErrorSnackbar message={mutation.isError ? 'Could not save. Please try again.' : null} />
-          <ErrorSnackbar message={discarding.isError ? 'Could not discard your changes. Please try again.' : null} />
-          <Button label="Save draft and leave" loading={mutation.isPending} disabled={discarding.isPending} onPress={() => { void save(); }} />
-          <Button label="Keep editing" variant="secondary" disabled={mutation.isPending || discarding.isPending} onPress={() => setLeaving(false)} />
-          <Button label="Discard" variant="ghost" loading={discarding.isPending} disabled={mutation.isPending}
-            accessibilityHint={opening.stored ? 'Leaves without saving these changes' : 'Leaves without saving a draft'} onPress={() => { void discard(); }} />
-        </View>
-      </View>
-    </Modal>
+    <LeaveSetupDialog visible={leaving} saving={mutation.isPending} saveFailed={mutation.isError} discarding={discarding.isPending} discardFailed={discarding.isError}
+      hadDraft={opening.stored} onSave={() => { void save(); }} onKeepEditing={() => setLeaving(false)} onDiscard={() => { void discard(); }} />
   </KeyboardAvoidingView>;
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background }, flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: sizes.gutter, paddingTop: spacing.sm,
-    paddingBottom: spacing.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  headerTitle: { flex: 1, ...typography.headlineLg, textAlign: 'center' },
-  headerSpace: { width: sizes.iconButton },
+  fields: { gap: spacing.lg },
   content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.lg, maxWidth: 600, width: '100%', alignSelf: 'center' },
   footer: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingTop: spacing.md, maxWidth: 600, width: '100%', alignSelf: 'center' },
-  modal: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: spacing.xl },
-  exit: { padding: sizes.cardPadding, backgroundColor: colors.surface, borderRadius: radius.lg, ...shadows.card, gap: spacing.md, maxWidth: 480, width: '100%', alignSelf: 'center' },
 });

@@ -1,5 +1,6 @@
 export const enCommon = {
   'common.back': 'Back',
+  'common.stepA11y': 'Step {{step}} of {{total}}',
   'common.goBack': 'Go back',
   'common.close': 'Close',
   'common.cancel': 'Cancel',

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Text } from '@/components/ui';
+import { Button, StepHeader, Text } from '@/components/ui';
 import { createFriendlyMatch, FriendlySetupExpiredError } from '@/features/scoring/data/friendly-create';
 import { buildMatchRows, FRIENDLY_REF_PREFIX } from '@/features/scoring/data/match-rows';
 import { localEventId } from '@/features/scoring/local-id';
@@ -15,7 +15,6 @@ import { useLastShown } from '@/lib/use-last-shown';
 import { dp, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { FriendlyFormatCard, ScorerAssignmentRow } from '../components/friendly-setup-form';
-import { FriendlySetupHeader } from '../components/friendly-setup-header';
 import { FriendlyMatchupHero } from '../components/friendly-matchup-hero';
 import { ExistingTeamSheet } from '../components/existing-team-sheet';
 import { FriendlySheets, type FriendlySheet } from '../components/friendly-sheets';
@@ -136,7 +135,7 @@ export function FriendlySetupScreen() {
   }
 
   return <View style={[s.screen, { paddingTop: insets.top }]}>
-    <FriendlySetupHeader step={tossing ? 2 : 1} onBack={close} />
+    <StepHeader title={t('friendly.title')} step={tossing ? 2 : 1} total={2} onBack={close} />
     <ScrollView contentContainerStyle={[s.content, { paddingBottom: insets.bottom + dp(120) }]} keyboardShouldPersistTaps="handled">
       <SavedFriendlies userId={me.id} />
       <FriendlyMatchupHero teamA={setup.teamA} teamB={setup.teamB}
