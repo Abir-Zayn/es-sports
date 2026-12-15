@@ -6,14 +6,15 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, showSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { emptyDraft, validateDraft, type DraftErrors, type TournamentDraft } from './draft';
 import { clearDraft, draftQueryKey, loadDraft, saveDraft } from './draft-storage';
 import { tournamentErrorText } from '../data/tournament-errors';
-import { loadSavedLocation, rememberLocation, savedLocationKey } from './saved-location';
+import { addVenue, venuesKey } from '../data/venues-repository';
+import { loadSavedLocations, rememberLocation, savedLocationsKey, type SavedLocation } from './saved-location';
 import { TournamentFields } from './tournament-fields';
 import { usePublishTournament } from './use-publish-tournament';
 import { useDraftAutosave } from './use-draft-autosave';
@@ -48,7 +49,7 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
   const [leaving, setLeaving] = useState(false);
   const [pickingCover, setPickingCover] = useState(false);
   const [locationDismissed, setLocationDismissed] = useState(false);
-  const savedLocation = useQuery({ queryKey: savedLocationKey(userId), queryFn: () => loadSavedLocation(userId), enabled: Boolean(userId) });
+  const savedLocations = useQuery({ queryKey: savedLocationsKey(userId), queryFn: () => loadSavedLocations(userId), enabled: Boolean(userId) });
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const saving = useRef(false);
   const mounted = useRef(true);
@@ -83,9 +84,13 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
     mutation.reset();
     publisher.reset();
   }
-  /** Kept for the next tournament's "use your last location?" prompt. Never blocks or fails the save. */
-  function keepLocation(value: TournamentDraft) {
-    void rememberLocation(userId, value).then(() => queryClient.invalidateQueries({ queryKey: savedLocationKey(userId) }));
+  /** Kept on this device for the next tournament. Never blocks or fails the save. */
+  function keepLocation(value: SavedLocation) {
+    void rememberLocation(userId, value).then(() => queryClient.invalidateQueries({ queryKey: savedLocationsKey(userId) }));
+  }
+  /** Saves the ground for every organizer. Never blocks the form. */
+  function shareVenue({ city, venue }: SavedLocation, onError?: () => void) {
+    void addVenue({ city: city.trim(), venue: venue.trim() }).then(() => queryClient.invalidateQueries({ queryKey: venuesKey }), onError ?? (() => undefined));
   }
   async function save(validate = true) {
     if (saving.current || pickingCover) return;
@@ -127,6 +132,7 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
       await autosave.stop();
       const id = await publisher.mutateAsync(draft);
       keepLocation(draft);
+      shareVenue(draft); // Again, in case it was offline when the ground was added.
       if (!mounted.current) return;
       router.replace({ pathname: '/tournament/[id]', params: { id } });
       // Teams live on the server, so owner search and invites reach real players. Back returns to the tournament.
@@ -149,7 +155,11 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
       <View pointerEvents={mutation.isPending ? 'none' : 'auto'}>
         <TournamentFields draft={draft} errors={errors} onChange={change} onBusyChange={setPickingCover}
           onAddTeams={() => { void publish('teams'); }}
-          savedLocation={locationDismissed ? null : savedLocation.data} onDismissSavedLocation={() => setLocationDismissed(true)} />
+          savedLocations={savedLocations.data ?? []} locationDismissed={locationDismissed} onDismissSavedLocation={() => setLocationDismissed(true)}
+          onAddVenue={(location) => {
+            keepLocation(location);
+            shareVenue(location, () => showSnackbar('Ground added here, but not shared with other organizers yet. Publishing will try again.'));
+          }} />
       </View>
       <ErrorSnackbar message={Object.values(errors).some(Boolean) ? 'Check the highlighted fields to save your tournament.' : null} />
       <ErrorSnackbar message={mutation.isError ? 'Could not save your draft. Your entries are still here. Please try again.' : null} />

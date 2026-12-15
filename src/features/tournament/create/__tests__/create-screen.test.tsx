@@ -9,7 +9,8 @@ import { ThemeProvider } from '@/theme';
 import { fetchMyTournaments, type MyTournament } from '../../data/tournament-repository';
 import { emptyDraft, formatDate, localDateKey } from '../draft';
 import { clearDraft, loadDraft, saveDraft } from '../draft-storage';
-import { loadSavedLocation, rememberLocation } from '../saved-location';
+import { addVenue, fetchVenues } from '../../data/venues-repository';
+import { loadSavedLocations, rememberLocation } from '../saved-location';
 import { TournamentDraftsScreen } from '../tournament-drafts-screen';
 import { currentSnackbar } from '@/components/ui/snackbar';
 
@@ -27,9 +28,8 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('@/features/auth/components/auth-provider', () => ({ useAuth: () => ({ session: { user: { id: 'organizer' } } }) }));
 jest.mock('../draft-storage', () => ({ loadDraft: jest.fn(), saveDraft: jest.fn(), clearDraft: jest.fn(), draftQueryKey: (id: string) => ['tournament-draft', id] }));
-jest.mock('../saved-location', () => ({
-  loadSavedLocation: jest.fn(), rememberLocation: jest.fn(), savedLocationKey: (id: string) => ['tournament-saved-location', id],
-}));
+jest.mock('../saved-location', () => ({ ...jest.requireActual('../saved-location'), loadSavedLocations: jest.fn(), rememberLocation: jest.fn() }));
+jest.mock('../../data/venues-repository', () => ({ venuesKey: ['venues'], fetchVenues: jest.fn(), addVenue: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaView: ({ children }: { children: ReactNode }) => children,
@@ -39,8 +39,10 @@ const save = jest.mocked(saveDraft);
 const clear = jest.mocked(clearDraft);
 const pick = jest.mocked(ImagePicker.launchImageLibraryAsync);
 const fetchMine = jest.mocked(fetchMyTournaments);
-const loadLocation = jest.mocked(loadSavedLocation);
+const loadLocation = jest.mocked(loadSavedLocations);
 const remember = jest.mocked(rememberLocation);
+const findVenues = jest.mocked(fetchVenues);
+const shareVenue = jest.mocked(addVenue);
 const today = localDateKey(new Date());
 const valid = { ...emptyDraft, name: 'Port City Cup', city: 'Chittagong', venue: 'Main Ground', startDate: today, endDate: today };
 async function show(children: ReactNode = <CreateTournamentScreen />) {
@@ -53,7 +55,8 @@ describe('create tournament form', () => {
   beforeEach(() => {
     jest.clearAllMocks(); load.mockResolvedValue(null); save.mockImplementation(async (_id, draft) => draft);
     fetchMine.mockResolvedValue([]);
-    loadLocation.mockResolvedValue(null); remember.mockResolvedValue();
+    loadLocation.mockResolvedValue([]); remember.mockResolvedValue();
+    findVenues.mockResolvedValue([]); shareVenue.mockResolvedValue();
     pick.mockResolvedValue({ canceled: true, assets: null });
   });
   it('shows all requested fields together, with Add teams checking the setup first', async () => {
@@ -82,7 +85,11 @@ describe('create tournament form', () => {
     await fireEvent.changeText(screen.getByLabelText('Tournament name'), valid.name);
     await fireEvent.press(screen.getByRole('button', { name: /^District,/ }));
     await fireEvent.press(screen.getByRole('radio', { name: valid.city }));
-    await fireEvent.changeText(screen.getByLabelText('Ground or venue'), valid.venue);
+    await fireEvent.press(screen.getByRole('button', { name: 'Ground or venue, ' }));
+    await fireEvent.changeText(screen.getByLabelText('Search or add a ground'), ` ${valid.venue} `);
+    await fireEvent.press(screen.getByRole('button', { name: `Add ${valid.venue} in ${valid.city}` }));
+    expect(shareVenue).toHaveBeenCalledWith({ city: valid.city, venue: valid.venue });
+    expect(remember).toHaveBeenCalledWith('organizer', { city: valid.city, venue: valid.venue });
     for (const label of ['Start date', 'End date']) {
       await fireEvent.press(screen.getByRole('button', { name: `${label}, Choose a date` }));
       await fireEvent.press(screen.getByRole('button', { name: formatDate(today) }));
@@ -97,20 +104,51 @@ describe('create tournament form', () => {
     expect(remember).toHaveBeenCalledWith('organizer', expect.objectContaining({ city: valid.city, venue: valid.venue }));
   });
   it('offers the last saved location while the location is empty, and fills it on yes', async () => {
-    loadLocation.mockResolvedValue({ city: 'Sylhet', venue: 'Stadium Ground' });
+    loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
     await show();
     expect(await screen.findByText('Sylhet · Stadium Ground')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Yes, fill it in' }));
     expect(screen.getByRole('button', { name: 'District, Sylhet' })).toBeTruthy();
-    expect(screen.getByLabelText('Ground or venue').props.value).toBe('Stadium Ground');
+    expect(screen.getByRole('button', { name: 'Ground or venue, Stadium Ground' })).toBeTruthy();
     expect(screen.queryByText('Use your last location?')).toBeNull();
   });
   it('hides the saved location on no and leaves the location empty', async () => {
-    loadLocation.mockResolvedValue({ city: 'Sylhet', venue: 'Stadium Ground' });
+    loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: 'No' }));
     expect(screen.queryByText('Use your last location?')).toBeNull();
-    expect(screen.getByLabelText('Ground or venue').props.value).toBe('');
+    expect(screen.getByRole('button', { name: 'Ground or venue, ' })).toBeTruthy();
+  });
+  it('picks a ground another organizer added, listing the user’s own once, and clears it when the district changes', async () => {
+    loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
+    findVenues.mockResolvedValue([{ city: 'Sylhet', venue: 'stadium ground' }, { city: 'Dhaka', venue: 'Abahani Field' }]);
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ground or venue, ' }));
+    expect(await screen.findByRole('button', { name: 'Abahani Field, Dhaka' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^stadium ground, Sylhet$/i })).toHaveLength(1);
+    // Without a district a new ground has nowhere to go.
+    await fireEvent.changeText(screen.getByLabelText('Search or add a ground'), 'New Field');
+    expect(screen.queryByRole('button', { name: /^Add New Field/ })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Search or add a ground'), 'abahani');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Abahani Field, Dhaka' }));
+    expect(screen.getByRole('button', { name: 'District, Dhaka' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ground or venue, Abahani Field' })).toBeTruthy();
+    expect(shareVenue).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'District, Dhaka' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Khulna' }));
+    expect(screen.getByRole('button', { name: 'Ground or venue, ' })).toBeTruthy();
+  });
+  it('offline: lists the user’s own grounds and keeps a new one on the form', async () => {
+    load.mockResolvedValue({ ...emptyDraft, city: 'Sylhet' });
+    loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
+    findVenues.mockRejectedValue(new Error('offline')); shareVenue.mockRejectedValue(new Error('offline'));
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ground or venue, ' }));
+    expect(await screen.findByRole('button', { name: 'Stadium Ground, Sylhet' })).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Search or add a ground'), 'Tea Garden');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Tea Garden in Sylhet' }));
+    await waitFor(() => expect(currentSnackbar()).toMatch(/Publishing will try again/));
+    expect(screen.getByRole('button', { name: 'Ground or venue, Tea Garden' })).toBeTruthy();
   });
   it('selects a cover and includes it in the saved draft', async () => {
     load.mockResolvedValue(valid);

@@ -20,7 +20,22 @@ export function CardDivider() {
   return <View style={styles.divider} />;
 }
 
-export function SelectionField<T extends string | number>({ label, icon: Icon, value, options, placeholder = '', onChange }: {
+/** A tappable row in a SettingsCard: icon, label, then the current value or a muted placeholder. */
+export function FieldRow({ label, icon: Icon, value, placeholder = '', onPress }: {
+  label: string; icon: Icon; value: string; placeholder?: string; onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} accessibilityHint="Opens choices"
+    onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Icon size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
+    <Text style={styles.label}>{label}</Text>
+    <Text muted style={styles.value}>{value || placeholder}</Text>
+    <ChevronDown size={sizes.iconSmall} color={colors.textMuted} />
+  </Pressable>;
+}
+
+export function SelectionField<T extends string | number>({ label, icon, value, options, placeholder, onChange }: {
   label: string; icon: Icon; value: T;
   options: readonly { value: T; label: string; detail?: string }[]; onChange: (value: T) => void;
   /** Shown muted when no option matches value, e.g. "Select district". */
@@ -31,13 +46,7 @@ export function SelectionField<T extends string | number>({ label, icon: Icon, v
   const styles = useThemedStyles(createStyles);
   const selected = options.find((option) => option.value === value)?.label ?? '';
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${selected}`} accessibilityHint="Opens choices"
-      onPress={() => setOpen(true)} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Icon size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
-      <Text style={styles.label}>{label}</Text>
-      <Text muted style={styles.value}>{selected || placeholder}</Text>
-      <ChevronDown size={sizes.iconSmall} color={colors.textMuted} />
-    </Pressable>
+    <FieldRow label={label} icon={icon} value={selected} placeholder={placeholder} onPress={() => setOpen(true)} />
     <Modal visible={open} transparent animationType="none" onRequestClose={() => setOpen(false)}>
       <View style={styles.overlay}>
         <SafeAreaView edges={['bottom']} style={styles.sheet} accessibilityViewIsModal>

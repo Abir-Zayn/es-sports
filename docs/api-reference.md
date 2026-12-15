@@ -56,6 +56,7 @@ Show the mapped text with the snackbar: `<ErrorSnackbar message={…} />` or `sh
 | ET023 | The team can't join (still a draft, or the message says why) |
 | ET024 | Team sync not allowed yet (close the tournament first, or you didn't set up the friendly) |
 | ET025 | The sync request expired or was already answered |
+| EV001 | The account added 30 new grounds in a day. The create screen shows one message for any failed ground save |
 
 ## Functions (RPC)
 
@@ -70,6 +71,7 @@ Show the mapped text with the snackbar: `<ErrorSnackbar message={…} />` or `sh
 | `delete_tournament` | `p_tournament` | void | |
 | `restore_tournament` | `p_tournament` | void | ET013 |
 | `close_tournament` | `p_tournament` | void | |
+| `add_venue` | `p_district, p_name` | void | EV001 |
 | `tournament_player_stats` | `p_tournament, p_since timestamptz` | table (batting and bowling figures per player) | |
 
 ### Teams in a tournament
@@ -190,7 +192,7 @@ Scoring writes are protected against two devices writing at once. Pass the ball 
 
 All reads are filtered by RLS. The app never writes these tables directly; writes go through the functions above.
 
-`matches`, `profiles`, `profile_private`, `tournaments`, `teams`, `team_members`, `match_scorers`, `match_players`, `invitations`, `ball_events`, `tournament_teams`, `tournament_staff`, `tournament_fixtures`, `tournament_standings`, `tournament_squads`, `tournament_rounds`, `tournament_round_teams`, `team_syncs`, `scorer_handover`, `push_tokens`, `player_match_figures`, `app_release_notes`.
+`matches`, `profiles`, `profile_private`, `tournaments`, `teams`, `team_members`, `match_scorers`, `match_players`, `invitations`, `ball_events`, `tournament_teams`, `tournament_staff`, `tournament_fixtures`, `tournament_standings`, `tournament_squads`, `tournament_rounds`, `tournament_round_teams`, `team_syncs`, `scorer_handover`, `push_tokens`, `player_match_figures`, `app_release_notes`, `venues` (only `id`, `district` and `name`).
 
 Storage bucket: `avatars` (profile, team and tournament photos).
 
