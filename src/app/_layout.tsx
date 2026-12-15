@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { AnimatedSplash } from '@/components/splash/animated-splash';
 import { SnackbarHost } from '@/components/ui';
@@ -18,6 +19,7 @@ import { AutoOpenWhatsNew } from '@/features/whats-new';
 import { I18nProvider, useLocaleHydrated, useTranslation } from '@/i18n';
 import { watchAppFocus } from '@/lib/app-focus';
 import { watchBackgroundUpdates } from '@/lib/background-updates';
+import { pageAnimation } from '@/lib/page-animation';
 import { queryClient } from '@/lib/query-client';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -34,6 +36,9 @@ function AppShell() {
   const localeHydrated = useLocaleHydrated();
   const appReady = !isLoading && localeHydrated && (!session || !account.isPending);
   const { colors, scheme } = useTheme();
+  const reduceMotion = useReducedMotion();
+  // Making something new rises from the bottom, where the create button is.
+  const rise = { animation: reduceMotion ? 'none' : 'slide_from_bottom' } as const;
   const [splashDone, setSplashDone] = useState(false);
   useOutboxRecovery(activeUserId);
   useTeamMembershipUpdates(activeUserId);
@@ -64,7 +69,9 @@ function AppShell() {
   return (
     <ProfileProvider enabled={active}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack screenOptions={({ route }) => ({
+        headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: pageAnimation(route.params, reduceMotion),
+      })}>
           <Stack.Screen name="index" />
           <Stack.Screen name="terms" />
           <Stack.Screen name="privacy" />
@@ -79,7 +86,7 @@ function AppShell() {
             <Stack.Screen name="account-recovery" />
           </Stack.Protected>
           <Stack.Protected guard={active}>
-            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(tabs)" options={{ animation: reduceMotion ? 'none' : 'fade' }} />
             <Stack.Screen name="search" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="manage-account" />
@@ -87,20 +94,21 @@ function AppShell() {
             <Stack.Screen name="player/[id]" />
             <Stack.Screen name="scorer/[id]" />
             <Stack.Screen name="handover/[id]" />
-            <Stack.Screen name="match/friendly/setup" />
+            <Stack.Screen name="match/friendly/setup" options={rise} />
             <Stack.Screen name="match/[id]/index" />
             <Stack.Screen name="match/[id]/info" />
             <Stack.Screen name="match/[id]/overs" />
             <Stack.Screen name="match/[id]/scorecard" />
             <Stack.Screen name="match/[id]/wagon" />
-            <Stack.Screen name="team/[id]/index" options={{ animation: 'none' }} />
-            <Stack.Screen name="team/[id]/matches" options={{ animation: 'none' }} />
-            <Stack.Screen name="team/[id]/members" options={{ animation: 'none' }} />
-            <Stack.Screen name="team/[id]/squad" options={{ animation: 'none' }} />
+            <Stack.Screen name="team/[id]/index" />
+            <Stack.Screen name="team/[id]/matches" />
+            <Stack.Screen name="team/[id]/members" />
+            <Stack.Screen name="team/[id]/squad" />
             <Stack.Screen name="team/[id]/manage" />
             <Stack.Screen name="team/manage" />
+            <Stack.Screen name="team/create" options={rise} />
             <Stack.Screen name="teams" />
-            <Stack.Screen name="tournament/create" />
+            <Stack.Screen name="tournament/create" options={rise} />
             <Stack.Screen name="tournament/add-teams" />
             <Stack.Screen name="tournament/edit" />
             <Stack.Screen name="tournament/squad" />

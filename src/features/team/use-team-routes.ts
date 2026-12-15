@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
 
+import { SWITCHED } from '@/lib/page-animation';
+
 import type { TeamTabId } from './types';
 
 export const teamTabs: { id: TeamTabId; label: string }[] = [
@@ -16,13 +18,13 @@ export function useTeamRoutes(id: string) {
   function openTab(tab: TeamTabId) {
     switch (tab) {
       case 'overview':
-        return router.replace({ pathname: '/team/[id]', params: { id } });
+        return router.replace({ pathname: '/team/[id]', params: { id, ...SWITCHED } });
       case 'squad':
-        return router.replace({ pathname: '/team/[id]/squad', params: { id } });
+        return router.replace({ pathname: '/team/[id]/squad', params: { id, ...SWITCHED } });
       case 'members':
-        return router.replace({ pathname: '/team/[id]/members', params: { id } });
+        return router.replace({ pathname: '/team/[id]/members', params: { id, ...SWITCHED } });
       case 'matches':
-        return router.replace({ pathname: '/team/[id]/matches', params: { id } });
+        return router.replace({ pathname: '/team/[id]/matches', params: { id, ...SWITCHED } });
     }
   }
 

@@ -2,10 +2,10 @@ import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import X from 'lucide-react-native/icons/x';
 import { useState, type ComponentType, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIconTile, Text } from '@/components/ui';
+import { AppIconTile, SlideUpModal, Text } from '@/components/ui';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -47,7 +47,7 @@ export function SelectionField<T extends string | number>({ label, icon, value, 
   const selected = options.find((option) => option.value === value)?.label ?? '';
   return <>
     <FieldRow label={label} icon={icon} value={selected} placeholder={placeholder} onPress={() => setOpen(true)} />
-    <Modal visible={open} transparent animationType="none" onRequestClose={() => setOpen(false)}>
+    <SlideUpModal visible={open} onClose={() => setOpen(false)}>
       <View style={styles.overlay}>
         <SafeAreaView edges={['bottom']} style={styles.sheet} accessibilityViewIsModal>
           <View style={styles.sheetHeader}><Text variant="heading" accessibilityRole="header">{label}</Text>
@@ -63,7 +63,7 @@ export function SelectionField<T extends string | number>({ label, icon, value, 
           </ScrollView>
         </SafeAreaView>
       </View>
-    </Modal>
+    </SlideUpModal>
   </>;
 }
 
@@ -72,7 +72,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   row: { minHeight: dp(68), paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
   label: { flexGrow: 1 }, value: { flexShrink: 1, textAlign: 'right', maxWidth: '53%', ...typography.bodyMd },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: dp(48), marginRight: spacing.lg },
-  pressed: { transform: [{ scale: 0.95 }] }, overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
+  pressed: { transform: [{ scale: 0.95 }] }, overlay: { flex: 1, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg, maxHeight: '80%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: spacing.lg },
   option: { minHeight: dp(64), padding: sizes.cardPaddingTight, marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md,

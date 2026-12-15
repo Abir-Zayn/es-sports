@@ -1,10 +1,10 @@
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { AppIconTile, Button, SlideUpModal, Text } from '@/components/ui';
 import { dp, radius, sizes, spacing, useThemedStyles, type Palette } from '@/theme';
 
 import { formatDate, localDateKey } from './draft';
@@ -33,7 +33,7 @@ export function DatePicker({ label = 'Start date', value, onChange, error, minim
       <Text style={styles.value} muted={!value}>{value ? formatDate(value) : 'Select date'}</Text>
     </Pressable>
     {error ? <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-    <Modal visible={open} transparent animationType="none" onRequestClose={() => setOpen(false)}>
+    <SlideUpModal visible={open} onClose={() => setOpen(false)}>
       <View style={styles.overlay}>
         <SafeAreaView edges={['bottom']} style={styles.sheet} accessibilityViewIsModal>
           <View style={styles.month}>
@@ -60,7 +60,7 @@ export function DatePicker({ label = 'Start date', value, onChange, error, minim
           <View style={styles.cancel}><Button label="Cancel" variant="secondary" onPress={() => setOpen(false)} /></View>
         </SafeAreaView>
       </View>
-    </Modal>
+    </SlideUpModal>
   </View>;
 }
 const createStyles = (colors: Palette) => StyleSheet.create({
@@ -69,7 +69,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   marker: { width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.outline },
   value: { flexShrink: 1, lineHeight: dp(22), textAlign: 'right', textAlignVertical: 'center', includeFontPadding: false },
   invalid: { borderColor: colors.danger }, error: { color: colors.dangerSoftText, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
+  overlay: { flex: 1, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingTop: spacing.xl },
   month: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.md },
   calendarScroll: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.md },

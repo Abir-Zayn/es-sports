@@ -1,13 +1,18 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { ScorerProvider } from '@/features/scoring/scorer-provider';
+import { pageAnimation } from '@/lib/page-animation';
 import { useTheme } from '@/theme';
 
 export default function ScorerLayout() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   return <ScorerProvider key={id} matchId={id ?? 'm12'}>
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack screenOptions={({ route }) => ({
+      headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: pageAnimation(route.params, reduceMotion),
+    })}>
       <Stack.Screen name="shot" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
     </Stack>
   </ScorerProvider>;

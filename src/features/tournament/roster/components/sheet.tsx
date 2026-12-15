@@ -1,9 +1,9 @@
 import X from 'lucide-react-native/icons/x';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIconTile, SnackbarHost, Text } from '@/components/ui';
+import { AppIconTile, SlideUpModal, Text } from '@/components/ui';
 import { dp, radius, sizes, spacing, useThemedStyles, type Palette } from '@/theme';
 
 /** Room left above a full sheet, so the screen behind stays visible and the sheet reads as a sheet. */
@@ -28,7 +28,7 @@ type Props = {
 export function Sheet({ visible, title, onClose, fill = false, children }: Props) {
   const styles = useThemedStyles(createStyles);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <SlideUpModal visible={visible} onClose={onClose}>
       {/* A Modal is its own window on Android, so the screen's keyboard handling does not reach it. */}
       <KeyboardAvoidingView style={styles.overlay} behavior="padding">
         <SafeAreaView edges={['bottom']} style={[styles.sheet, fill && styles.fill]} accessibilityViewIsModal>
@@ -41,14 +41,13 @@ export function Sheet({ visible, title, onClose, fill = false, children }: Props
           {children}
         </SafeAreaView>
       </KeyboardAvoidingView>
-      <SnackbarHost />
-    </Modal>
+    </SlideUpModal>
   );
 }
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
+    overlay: { flex: 1, justifyContent: 'flex-end' },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: radius.xl,

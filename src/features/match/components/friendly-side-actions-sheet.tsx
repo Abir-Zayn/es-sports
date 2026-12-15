@@ -6,11 +6,12 @@ import UserPlus from 'lucide-react-native/icons/user-plus';
 import UserSearch from 'lucide-react-native/icons/user-search';
 import Users from 'lucide-react-native/icons/users';
 import type { ComponentType } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { Sheet } from '@/features/tournament/roster';
 import { useTranslation } from '@/i18n';
+import { useLastShown } from '@/lib/use-last-shown';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import type { FriendlyMatchSetup, FriendlySide } from '../types';
@@ -35,9 +36,11 @@ type Props = {
 type Action = { key: string; icon: ComponentType<{ size?: number; color?: string }>; title: string; detail: string; disabled?: boolean; run: () => void };
 
 /** Everything one side can do, from the matchup card's "more" button. A choice closes this sheet, then opens its own. */
-export function FriendlySideActionsSheet({ side, setup, onClose, onSearchTeams, onUnlink, onFind, onQuickAdd, onSquad, addMe }: Props) {
+export function FriendlySideActionsSheet({ side: open, setup, onClose, onSearchTeams, onUnlink, onFind, onQuickAdd, onSquad, addMe }: Props) {
   const { t } = useTranslation();
-  if (!side) return null;
+  const side = useLastShown(open);
+  // On iOS the next sheet can only open once this one is gone.
+  if (!side || (!open && Platform.OS === 'ios')) return null;
   const squad = setup[side];
   const full = squad.players.length >= SQUAD_MAX;
   const fullText = t('friendly.actions.squadFull');
@@ -52,7 +55,7 @@ export function FriendlySideActionsSheet({ side, setup, onClose, onSearchTeams, 
     ...(onAddMe && !full ? [{ key: 'me', icon: UserCheck, title: t('friendly.actions.addMe'), detail: t('friendly.actions.addMeDetail'), run: onAddMe }] : []),
   ];
   return (
-    <Sheet visible title={t('friendly.actions.title', { label: teamLabel(setup, side) })} onClose={onClose}>
+    <Sheet visible={open !== null} title={t('friendly.actions.title', { label: teamLabel(setup, side) })} onClose={onClose}>
       <View style={{ gap: spacing.sm }}>
         {actions.map((action) => <ActionRow key={action.key} action={action} onDone={onClose} />)}
       </View>
@@ -64,7 +67,6 @@ function ActionRow({ action, onDone }: { action: Action; onDone: () => void }) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const Icon = action.icon;
-  // Closing unmounts this sheet at once, so only one sheet is ever open.
   const choose = () => { onDone(); action.run(); };
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${action.title}. ${action.detail}`} accessibilityState={{ disabled: Boolean(action.disabled) }}

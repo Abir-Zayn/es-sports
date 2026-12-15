@@ -167,7 +167,7 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
       <ErrorSnackbar message={publisher.isError ? tournamentErrorText(publisher.error) : null} />
       <Button label="Publish tournament" loading={publisher.isPending} disabled={busy} onPress={() => { void publish(); }} />
     </ScrollView>
-    <Modal visible={leaving} transparent animationType="none" onRequestClose={() => setLeaving(false)}>
+    <Modal visible={leaving} transparent animationType="fade" onRequestClose={() => setLeaving(false)}>
       <View style={styles.modal}>
         <View style={styles.exit} accessibilityViewIsModal>
           <Text variant="heading">Keep your tournament?</Text><Text muted>Save your draft to pick up where you left off.</Text>

@@ -11,6 +11,7 @@ import { errorCode, teamErrorText } from '@/features/team/data/team-errors';
 import { useMe } from '@/features/tournament/roster';
 import { t as tGlobal, useTranslation } from '@/i18n';
 import { appLink, shareText } from '@/lib/share';
+import { useLastShown } from '@/lib/use-last-shown';
 import { dp, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { FriendlyFormatCard, ScorerAssignmentRow } from '../components/friendly-setup-form';
@@ -57,6 +58,7 @@ export function FriendlySetupScreen() {
   const [teamFor, setTeamFor] = useState<FriendlySide | null>(null);
   const [actionsFor, setActionsFor] = useState<FriendlySide | null>(null);
   const [squadFor, setSquadFor] = useState<FriendlySide | null>(null);
+  const squadShown = useLastShown(squadFor);
   const problems = friendlyProblems(setup, me.id);
   const shown = attempted ? problems : {};
   const inSquad = (userId: string) => sides.some((side) => setup[side].players.some((p) => p.userId === userId));
@@ -159,10 +161,10 @@ export function FriendlySetupScreen() {
       onPickScorer={(id) => { setSetup({ ...setup, assignedScorerId: id === me.id ? '' : id }); setSheet(null); }} />
     <FriendlySideActionsSheet side={actionsFor} setup={setup} onClose={() => setActionsFor(null)} onSearchTeams={setTeamFor} onUnlink={unlink}
       onFind={(side) => open({ kind: 'find', side })} onQuickAdd={(side) => open({ kind: 'guest', side })} addMe={addMe} onSquad={setSquadFor} />
-    {squadFor ? <FriendlySquadSheet visible title={t('friendly.team.squadTitle', { title: teamLabel(setup, squadFor) })} squad={setup[squadFor]}
-      error={sideError(squadFor)} onClose={() => setSquadFor(null)}
-      onTogglePlaying={(p) => { try { setSetup(togglePlaying(setup, squadFor, p.id)); setNotice(null); } catch (error) { setNotice({ side: squadFor, message: errorText(error) }); } }}
-      onRemove={(p) => setSetup(removePlayer(setup, squadFor, p.id))} /> : null}
+    {squadShown ? <FriendlySquadSheet visible={squadFor !== null} title={t('friendly.team.squadTitle', { title: teamLabel(setup, squadShown) })} squad={setup[squadShown]}
+      error={sideError(squadShown)} onClose={() => setSquadFor(null)}
+      onTogglePlaying={(p) => { try { setSetup(togglePlaying(setup, squadShown, p.id)); setNotice(null); } catch (error) { setNotice({ side: squadShown, message: errorText(error) }); } }}
+      onRemove={(p) => setSetup(removePlayer(setup, squadShown, p.id))} /> : null}
     <ExistingTeamSheet visible={teamFor !== null} meId={me.id} otherTeamId={teamFor ? setup[teamFor === 'teamA' ? 'teamB' : 'teamA'].teamId : undefined}
       onClose={() => setTeamFor(null)}
       onPick={(team, members) => { if (teamFor) setSetup((c) => withTeam(c, teamFor, squadFromTeam(team, members, localEventId))); setTeamFor(null); }} />

@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
 
+import { SWITCHED } from '@/lib/page-animation';
+
 import type { MatchTabId } from '../types';
 
 export const matchTabs: { id: MatchTabId; label: string }[] = [
@@ -20,15 +22,15 @@ export function useMatchRoutes(id: string) {
   function openTab(tab: MatchTabId) {
     switch (tab) {
       case 'live':
-        return router.replace({ pathname: '/match/[id]', params: { id } });
+        return router.replace({ pathname: '/match/[id]', params: { id, ...SWITCHED } });
       case 'scorecard':
-        return router.replace({ pathname: '/match/[id]/scorecard', params: { id } });
+        return router.replace({ pathname: '/match/[id]/scorecard', params: { id, ...SWITCHED } });
       case 'overs':
-        return router.replace({ pathname: '/match/[id]/overs', params: { id } });
+        return router.replace({ pathname: '/match/[id]/overs', params: { id, ...SWITCHED } });
       case 'wagon':
-        return router.replace({ pathname: '/match/[id]/wagon', params: { id } });
+        return router.replace({ pathname: '/match/[id]/wagon', params: { id, ...SWITCHED } });
       case 'info':
-        return router.replace({ pathname: '/match/[id]/info', params: { id } });
+        return router.replace({ pathname: '/match/[id]/info', params: { id, ...SWITCHED } });
     }
   }
 
