@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import CircleDot from 'lucide-react-native/icons/circle-dot';
+import Hourglass from 'lucide-react-native/icons/hourglass';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Repeat from 'lucide-react-native/icons/repeat';
@@ -52,6 +53,7 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
       <OverviewSection title="Rules">
         <SettingsGroup>
           <SettingsRow icon={Timer} label="Match length" value={oversLabel(t.overs)} />
+          {t.minOversPerBowler ? <SettingsRow icon={Hourglass} label="Overs per bowler" value={`At least ${t.minOversPerBowler}`} /> : null}
           <SettingsRow icon={CircleDot} label="Ball" value={t.ball} />
           {t.groupsPlanned > 1
             ? <SettingsRow icon={LayoutGrid} label="Groups" value={String(t.groupsPlanned)} />

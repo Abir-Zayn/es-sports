@@ -386,6 +386,7 @@ export type Database = {
           fixture_ref: string | null
           id: string
           overs_limit: number
+          min_overs_per_bowler: number | null
           overs_per_bowler: number | null
           record_shots: boolean
           result_margin: number | null
@@ -425,6 +426,7 @@ export type Database = {
           fixture_ref?: string | null
           id?: string
           overs_limit?: number
+          min_overs_per_bowler?: number | null
           overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
@@ -464,6 +466,7 @@ export type Database = {
           fixture_ref?: string | null
           id?: string
           overs_limit?: number
+          min_overs_per_bowler?: number | null
           overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
@@ -1120,6 +1123,7 @@ export type Database = {
           id: string
           match_format: string
           max_squad: number
+          min_overs_per_bowler: number | null
           min_squad: number
           name: string
           owner_id: string | null
@@ -1152,6 +1156,7 @@ export type Database = {
           id: string
           match_format: string
           max_squad: number
+          min_overs_per_bowler: number | null
           min_squad: number
           name: string
           owner_id?: string | null
@@ -1184,6 +1189,7 @@ export type Database = {
           id?: string
           match_format?: string
           max_squad?: number
+          min_overs_per_bowler?: number | null
           min_squad?: number
           name?: string
           owner_id?: string | null

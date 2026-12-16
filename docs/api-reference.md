@@ -221,4 +221,5 @@ Storage bucket: `avatars` (profile, team and tournament photos).
 ## Known gaps
 
 - `send_team_owner_invite` is called by `src/features/invitations/invitations-repository.ts` but no migration defines it and the live database doesn't have it, so that call fails. The live `accept_invitation` says "This kind of invitation is no longer used", which suggests the app call should be removed.
+- `create_tournament` also takes `min_overs_per_bowler` (1 to half the overs, or null for no minimum). A trigger on `matches` copies it to each tournament match when the match is created.
 - `ET008` (raised by `send_tournament_moderator_invite`) and `ET012` (raised by `start_tournament_fixture`) appear in live function code but in no migration file, so the live database is ahead of the repo for those functions. The app maps ET012 to "The scorer must be the tournament owner or a moderator who has the scoring duty."; ET008 has no mapping.

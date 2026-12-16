@@ -11,12 +11,11 @@ import { loadDraft } from '../draft-storage';
 import { currentSnackbar } from '@/components/ui/snackbar';
 
 const mockReplace = jest.fn();
-const mockPush = jest.fn();
 const mockPublish = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('../../data/venues-repository', () => ({ venuesKey: ['venues'], fetchVenues: jest.fn(), addVenue: jest.fn() }));
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
+  useRouter: () => ({ push: jest.fn(), replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
   useLocalSearchParams: () => ({}), useFocusEffect: jest.fn(), Stack: { Screen: () => null },
 }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
@@ -63,17 +62,6 @@ describe('publishing from the create screen', () => {
     await waitFor(() => expect(mockPublish).toHaveBeenCalledWith(valid));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournament/[id]', params: { id: 'f5c00000-0000-4000-8000-000000000001' } }));
     expect(addVenue).toHaveBeenCalledWith({ city: valid.city, venue: valid.venue });
-  });
-
-  it('publishes before Add teams, so the Teams screen works on the real tournament', async () => {
-    jest.mocked(loadDraft).mockResolvedValue(valid);
-    mockPublish.mockResolvedValue('f5c00000-0000-4000-8000-000000000001');
-    await show();
-    await openFormat();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Publish and add teams' }));
-    await waitFor(() => expect(mockPublish).toHaveBeenCalledWith(valid));
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith({ pathname: '/tournament/add-teams', params: { tournamentId: 'f5c00000-0000-4000-8000-000000000001' } }));
-    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournament/[id]', params: { id: 'f5c00000-0000-4000-8000-000000000001' } });
   });
 
   it('keeps the form and says why when the server refuses', async () => {

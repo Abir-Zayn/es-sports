@@ -83,17 +83,18 @@ describe('create tournament form', () => {
     await show();
     await openFormat();
     // Each number is one row: no quick-pick chips repeating it.
-    for (const label of ['Overs, 20 overs', 'Teams, 8 teams', 'Groups, 1 groups', 'Players a side, 11 players', 'Substitutes, 0 substitutes']) {
+    for (const label of ['Overs a side, 20 overs', 'Teams, 8 teams', 'Groups, 1 groups', 'Players a side, 11 players', 'Substitutes, 0 substitutes']) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
-    for (const name of ['Registration opens, Now', 'Registration closes, No deadline']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    expect(screen.queryAllByRole('radio')).toHaveLength(2); // Only the two balls.
+    expect(screen.queryByText('Publish and add teams')).toBeNull();
+    for (const name of ['Opens, Now', 'Closes, No deadline']) expect(screen.getByRole('button', { name })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'More overs' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Back to details' }));
     expect(screen.getByDisplayValue(valid.name)).toBeTruthy();
     expect(screen.queryByText('Keep this tournament?')).toBeNull();
     await openFormat();
-    expect(screen.getByLabelText('Overs, 21 overs')).toBeTruthy();
+    expect(screen.getByLabelText('Overs a side, 21 overs')).toBeTruthy();
   });
   it('saves a filled form with typed and stepped numbers', async () => {
     await show();
@@ -110,11 +111,11 @@ describe('create tournament form', () => {
       await fireEvent.press(screen.getByRole('button', { name: formatDate(today) }));
     }
     await openFormat();
-    await fireEvent.changeText(screen.getByLabelText('Overs, 20 overs'), '12');
+    await fireEvent.changeText(screen.getByLabelText('Overs a side, 20 overs'), '12');
     await fireEvent.press(screen.getByRole('button', { name: 'More overs' }));
     await fireEvent.changeText(screen.getByLabelText('Teams, 8 teams'), '20');
     await fireEvent.press(screen.getByRole('button', { name: 'Fewer teams' }));
-    await fireEvent.press(screen.getByRole('tab', { name: 'Leather' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Leather ball' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, overs: 13, teams: 19, ball: 'Leather' }));
     expect(mockReplace).toHaveBeenCalledWith('/tournaments');
@@ -125,19 +126,40 @@ describe('create tournament form', () => {
     load.mockResolvedValue(valid);
     await show();
     await openFormat();
-    const overs = () => screen.getByLabelText(/^Overs,/);
+    const overs = () => screen.getByLabelText(/^Overs a side,/);
     await fireEvent(overs(), 'focus');
     expect(screen.getByText('4 to 50')).toBeTruthy();
     await fireEvent.changeText(overs(), '99');
-    expect(screen.getByLabelText('Overs, 50 overs')).toBeTruthy();
+    expect(screen.getByLabelText('Overs a side, 50 overs')).toBeTruthy();
     await fireEvent.changeText(overs(), '2');
     await fireEvent(overs(), 'blur');
-    expect(screen.getByLabelText('Overs, 4 overs').props.value).toBe('4');
+    expect(screen.getByLabelText('Overs a side, 4 overs').props.value).toBe('4');
     expect(screen.queryByText('4 to 50')).toBeNull();
     await fireEvent(overs(), 'focus');
     await fireEvent.changeText(overs(), '');
     await fireEvent(overs(), 'blur');
-    expect(screen.getByLabelText('Overs, 4 overs').props.value).toBe('4');
+    expect(screen.getByLabelText('Overs a side, 4 overs').props.value).toBe('4');
+  });
+  it('keeps the minimum overs per bowler optional, and never above half the overs', async () => {
+    load.mockResolvedValue(valid);
+    await show();
+    await openFormat();
+    expect(screen.queryByLabelText(/^At least,/)).toBeNull();
+    await fireEvent(screen.getByRole('switch', { name: 'Minimum overs per bowler' }), 'valueChange', true);
+    expect(screen.getByLabelText('At least, 5 overs per bowler')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'More overs per bowler' }));
+    await fireEvent.changeText(screen.getByLabelText(/^Overs a side,/), '8');
+    expect(screen.getByLabelText('At least, 4 overs per bowler')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, overs: 8, minOversPerBowler: 4 }));
+  });
+  it('turns the minimum off again', async () => {
+    load.mockResolvedValue({ ...valid, minOversPerBowler: 5 });
+    await show();
+    await openFormat();
+    await fireEvent(screen.getByRole('switch', { name: 'Minimum overs per bowler' }), 'valueChange', false);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', valid));
   });
   it('adds substitutes on top of the side and moves the team count with the groups', async () => {
     load.mockResolvedValue(valid);
@@ -158,9 +180,9 @@ describe('create tournament form', () => {
     expect(screen.queryByRole('button', { name: 'Clear date' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
     await openFormat();
-    await fireEvent.press(screen.getByRole('button', { name: `Registration closes, ${formatDate(today)}` }));
+    await fireEvent.press(screen.getByRole('button', { name: `Closes, ${formatDate(today)}` }));
     await fireEvent.press(screen.getByRole('button', { name: 'Clear date' }));
-    expect(screen.getByRole('button', { name: 'Registration closes, No deadline' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Closes, No deadline' })).toBeTruthy();
   });
   it('offers the last used location while the location is empty, and fills it in one tap', async () => {
     loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);

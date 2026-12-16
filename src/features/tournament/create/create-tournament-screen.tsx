@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ErrorSnackbar, showSnackbar, StepHeader, Text } from '@/components/ui';
@@ -13,7 +14,7 @@ import { clearDraft, draftQueryKey, loadDraft, saveDraft } from './draft-storage
 import { tournamentErrorText } from '../data/tournament-errors';
 import { addVenue, venuesKey } from '../data/venues-repository';
 import { LeaveSetupDialog } from './leave-setup-dialog';
-import { MatchFormatCard, RegistrationCard } from './match-format-card';
+import { MatchRulesSection, RegistrationSection, TeamsSections } from './match-format-card';
 import { loadSavedLocations, rememberLocation, savedLocationsKey, type SavedLocation } from './saved-location';
 import { TournamentFields } from './tournament-fields';
 import { usePublishTournament } from './use-publish-tournament';
@@ -129,8 +130,8 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
     } catch { autosave.resume(); }
     finally { saving.current = false; }
   }
-  /** Publishes the draft, then opens the tournament, or its Teams screen when `then` is `teams`. */
-  async function publish(then: 'tournament' | 'teams' = 'tournament') {
+  /** Publishes the draft, then opens the tournament. */
+  async function publish() {
     if (saving.current || pickingCover) return;
     Keyboard.dismiss();
     const nextErrors = validateDraft(draft);
@@ -148,8 +149,6 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
       shareVenue(draft); // Again, in case it was offline when the ground was added.
       if (!mounted.current) return;
       router.replace({ pathname: '/tournament/[id]', params: { id } });
-      // Teams live on the server, so owner search and invites reach real players. Back returns to the tournament.
-      if (then === 'teams') router.push({ pathname: '/tournament/add-teams', params: { tournamentId: id } });
     } catch { autosave.resume(); }
     finally { saving.current = false; }
   }
@@ -165,15 +164,15 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
           onAddVenue={(location) => {
             keepLocation(location);
             shareVenue(location, () => showSnackbar('Ground added here, but not shared with other organizers yet. Publishing will try again.'));
-          }} /> : <>
-          <MatchFormatCard draft={draft} errors={errors} onChange={change} />
-          <RegistrationCard draft={draft} errors={errors} onChange={change} />
-        </>}
+          }} /> : <Animated.View entering={FadeInRight.duration(220)} style={styles.sections}>
+          <MatchRulesSection draft={draft} errors={errors} onChange={change} />
+          <TeamsSections draft={draft} errors={errors} onChange={change} />
+          <RegistrationSection draft={draft} errors={errors} onChange={change} />
+        </Animated.View>}
       </View>
       <ErrorSnackbar message={mutation.isError ? 'Could not save your draft. Your entries are still here. Please try again.' : null} />
       <ErrorSnackbar message={autosave.failed ? 'Automatic saving failed. Your entries are still here; try saving again.' : null} />
       <ErrorSnackbar message={publisher.isError ? tournamentErrorText(publisher.error) : null} />
-      {step === 2 ? <Button label="Publish and add teams" variant="ghost" disabled={busy} onPress={() => { void publish('teams'); }} /> : null}
     </ScrollView>
     <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
       <View style={styles.flex}><Button label="Save draft" variant="secondary" loading={mutation.isPending} disabled={busy} onPress={() => { void save(); }} /></View>
@@ -187,7 +186,7 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background }, flex: { flex: 1 },
-  fields: { gap: spacing.lg },
+  fields: { gap: spacing.lg }, sections: { gap: spacing.xl },
   content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.lg, maxWidth: 600, width: '100%', alignSelf: 'center' },
   footer: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingTop: spacing.md, maxWidth: 600, width: '100%', alignSelf: 'center' },
 });

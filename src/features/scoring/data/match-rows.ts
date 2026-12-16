@@ -68,6 +68,6 @@ export function setupFromRows(match: MatchRow, players: PlayerRow[]): MatchSetup
     tossWinner: teamOf(match.toss_winner_side ?? 'a'), decision: match.toss_decision ?? 'bat',
     playingXi, strikerId: playingXi.KK[0] ?? '', nonStrikerId: playingXi.KK[1] ?? '',
     bowlerId: playingXi.CS.at(-1) ?? '', recordShots: match.record_shots, oversLimit: match.overs_limit,
-    oversPerBowler: match.overs_per_bowler ?? null,
+    oversPerBowler: match.overs_per_bowler ?? null, minOversPerBowler: match.min_overs_per_bowler ?? null,
   };
 }
