@@ -1,17 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
 
+import { SectionPager } from '../components/section-pager';
 import { TournamentCompactHeader } from '../components/tournament-compact-header';
 import { TournamentSectionTabs } from '../components/tournament-section-tabs';
 import { oversLabel } from '../create/draft';
 import { tournamentErrorText } from '../data/tournament-errors';
 import { fetchTournament, fetchTournamentStaff, tournamentKey } from '../data/tournament-repository';
-import type { TournamentSectionId } from '../sections';
+import { tournamentSections, type TournamentSectionId } from '../sections';
 import { RealKnockout } from '../knockout/real-knockout';
 import { useTournamentRoutes } from '../use-tournament-routes';
 import { RealTournamentMatches } from './real-tournament-matches';
@@ -20,12 +22,23 @@ import { RealTournamentStats } from './real-tournament-stats';
 import { RealTournamentTable } from './real-tournament-table';
 import { RealTournamentTeams } from './real-tournament-teams';
 
-type Props = { id: string; section: TournamentSectionId };
+type Props = {
+  id: string;
+  /** The section to open on; tabs and swipes then switch in place, so the header stays still. */
+  section: TournamentSectionId;
+};
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((word) => word[0]).join('').slice(0, 3).toUpperCase() || 'T';
 
 /** A published tournament, read from the server. The knockout tree is not built yet. */
-export function RealTournamentScreen({ id, section }: Props) {
+export function RealTournamentScreen({ id, section: first }: Props) {
+  const [section, setSection] = useState(first);
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
+  const openSection = (next: TournamentSectionId) => {
+    if (next === section) return;
+    page.current?.scrollTo({ y: 0, animated: false });
+    setSection(next);
+  };
   const { colors } = useTheme();
   const router = useRouter();
   const styles = useThemedStyles(createStyles);
@@ -57,17 +70,20 @@ export function RealTournamentScreen({ id, section }: Props) {
   else body = <RealKnockout tournament={record} isOwner={role === 'owner'} />;
   const format = record ? `${oversLabel(record.overs)}${record.closedAt ? ' · Completed' : ''}` : '';
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView ref={page} style={styles.screen} contentContainerStyle={styles.content}>
       <TournamentCompactHeader short={initials(record?.name ?? '')} name={record?.name ?? 'Tournament'} tone="blue" format={format} onBack={goBack} />
-      <TournamentSectionTabs tournamentId={id} selected={section} />
-      <View style={styles.body}>{body}</View>
+      <TournamentSectionTabs selected={section} onSelect={openSection} />
+      <SectionPager index={tournamentSections.findIndex((s) => s.id === section)} count={tournamentSections.length}
+        onChange={(next) => openSection(tournamentSections[next].id)} style={styles.body}>
+        {body}
+      </SectionPager>
     </ScrollView>
   );
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingBottom: spacing.xxl + spacing.xl },
+  content: { flexGrow: 1, paddingBottom: spacing.xxl + spacing.xl },
   body: { paddingHorizontal: sizes.gutter, paddingTop: spacing.xl, gap: sizes.sectionGap },
   gap: { gap: spacing.md },
 });

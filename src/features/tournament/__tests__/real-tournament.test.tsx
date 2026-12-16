@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { ThemeProvider } from '@/theme';
 
@@ -32,7 +34,7 @@ const tournament = {
 
 async function show(children: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
-  await render(<ThemeProvider><QueryClientProvider client={client}>{children}</QueryClientProvider></ThemeProvider>);
+  await render(<GestureHandlerRootView><ThemeProvider><QueryClientProvider client={client}>{children}</QueryClientProvider></ThemeProvider></GestureHandlerRootView>);
 }
 
 beforeEach(() => {
@@ -74,7 +76,7 @@ describe('a real tournament', () => {
     expect(await screen.findByText('1 of 4 joined')).toBeTruthy();
     expect(screen.getByText('Olivia Orga')).toBeTruthy();
     expect(screen.getByText('Moderator Mo')).toBeTruthy();
-    expect(screen.getByText('6 a side · squads of 8 to 10')).toBeTruthy();
+    expect(screen.getByLabelText('Players a side, 6 · squad 8 to 10')).toBeTruthy();
   });
 
   it('shows neither the cover nor the profile photo inside the tournament; those belong on the Home card', async () => {
@@ -86,18 +88,18 @@ describe('a real tournament', () => {
     expect(tree).not.toContain('logo.jpg');
   });
 
-  it('lays the overview out as status, format, teams, organisers and the organiser tools', async () => {
+  it('lays the overview out as status, teams, format, organisers and the organiser tools', async () => {
     const soon = new Date(); soon.setDate(soon.getDate() + 3);
     const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     fake.results.tournaments = { data: { ...tournament, start_date: key(soon), end_date: key(soon) }, error: null };
     await show(<RealTournamentScreen id={T} section="overview" />);
     expect(await screen.findByLabelText('Upcoming. Starts in 3 days')).toBeTruthy();
-    expect(screen.getByLabelText('Overs: 20 overs')).toBeTruthy();
-    expect(screen.getByLabelText('Format: Round robin')).toBeTruthy();
+    expect(screen.getByLabelText('Match length, 20 overs')).toBeTruthy();
+    expect(screen.getByLabelText('Format, Round robin')).toBeTruthy();
     expect(screen.getByLabelText('Olivia Orga, Organiser')).toBeTruthy();
     expect(screen.getByLabelText('Moderator Mo, Moderator')).toBeTruthy();
     expect(await screen.findByRole('progressbar')).toBeTruthy();
-    expect(screen.getByText('ORGANISER TOOLS')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Organiser tools' })).toBeTruthy();
   });
 
   it('lets staff open team and staff management with the real id', async () => {
@@ -157,5 +159,30 @@ describe('a real tournament', () => {
     expect(screen.getByText('20 overs · Completed')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Close tournament' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Manage teams and staff' })).toBeNull();
+  });
+
+  it('switches section in place when a tab is pressed, without opening another screen', async () => {
+    await show(<RealTournamentScreen id={T} section="overview" />);
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Groups' }));
+    expect(await screen.findByText('1 of 4 teams')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Groups' }).props.accessibilityState.selected).toBe(true);
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a long swipe left opens the next section', 'table', -120, 'Knockout'],
+    ['a long swipe right opens the one before', 'table', 120, 'Matches'],
+    ['a short swipe stays', 'table', -30, 'Table'],
+    ['a swipe right on the first section stays', 'overview', 120, 'Overview'],
+    ['a swipe left on the last section stays', 'teams', -120, 'Groups'],
+  ] as const)('%s', async (_, from, translationX, lands) => {
+    await show(<RealTournamentScreen id={T} section={from} />);
+    await screen.findByText('Port City Cup');
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('section-swipe'), [
+        { state: State.BEGAN, translationX: 0 }, { state: State.ACTIVE, translationX }, { state: State.END, translationX },
+      ]);
+    });
+    expect(screen.getByRole('tab', { name: lands }).props.accessibilityState.selected).toBe(true);
   });
 });
