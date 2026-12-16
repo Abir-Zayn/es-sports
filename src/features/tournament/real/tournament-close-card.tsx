@@ -4,7 +4,7 @@ import Trophy from 'lucide-react-native/icons/trophy';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppIconTile, Card, SettingsGroup, SettingsRow, Text } from '@/components/ui';
+import { AppIconTile, Card, SettingsRow, Text } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
 
 import { tournamentErrorText } from '../data/tournament-errors';
@@ -31,7 +31,7 @@ export function TournamentWinnerCard({ tournament: t }: { tournament: Tournament
   );
 }
 
-/** The owner's Close row for a running tournament, behind a confirmation. */
+/** The owner's Close row for a running tournament, the last in the tools' `SettingsGroup`, behind a confirmation. */
 export function CloseTournamentRow({ tournament: t, userId }: { tournament: TournamentRecord; userId: string }) {
   const client = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -46,9 +46,7 @@ export function CloseTournamentRow({ tournament: t, userId }: { tournament: Tour
   if (t.closedAt) return null;
   return (
     <>
-      <SettingsGroup>
-        <SettingsRow icon={Flag} label="Close tournament" destructive onPress={() => { close.reset(); setAsking(true); }} />
-      </SettingsGroup>
+      <SettingsRow icon={Flag} label="Close tournament" destructive onPress={() => { close.reset(); setAsking(true); }} />
       <ConfirmSheet
         visible={asking}
         title="Close tournament?"

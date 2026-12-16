@@ -77,9 +77,8 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
             {isOwner ? (
               <SettingsRow icon={Pencil} label="Edit tournament" onPress={() => router.push({ pathname: '/tournament/edit', params: { tournamentId: t.id } })} />
             ) : null}
+            {isOwner ? <CloseTournamentRow tournament={t} userId={userId} /> : null}
           </SettingsGroup>
-          {/* Closing is final, so it sits apart from the everyday tools. */}
-          {isOwner ? <CloseTournamentRow tournament={t} userId={userId} /> : null}
         </OverviewSection>
       ) : null}
       {/* Once closed, the owner sends the results to each team's record. */}
