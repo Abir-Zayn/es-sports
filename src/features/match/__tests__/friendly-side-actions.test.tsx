@@ -46,35 +46,31 @@ async function show() {
 }
 
 describe('matchup card side buttons', () => {
-  it('renames a side in place when its name is tapped', async () => {
+  it('renames a side from its name field', async () => {
     await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'Edit Team A name' }));
-    const [field] = screen.getAllByLabelText('Team A name');
-    await fireEvent.changeText(field, 'Halishahar Strikers');
-    await fireEvent(field, 'submitEditing');
-    expect(screen.getByRole('button', { name: 'Edit Team A name' })).toBeTruthy();
-    expect(screen.getAllByText('Halishahar Strikers').length).toBeGreaterThan(0);
+    await fireEvent.changeText(screen.getByLabelText('Enter Team A name'), 'Halishahar Strikers');
+    expect(screen.getByDisplayValue('Halishahar Strikers')).toBeTruthy();
   });
 
   it('searches your teams from the more sheet and plays the side as the one picked', async () => {
     await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'More options for Team B' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Team B: (Add players|Manage squad)$/ }));
     await fireEvent.press(screen.getByRole('button', { name: /^Search Teams\./ }));
     await fireEvent.changeText(await screen.findByPlaceholderText('Search your teams'), 'karna');
     expect(screen.queryByRole('button', { name: 'Use Agrabad Tigers' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Use Karnaphuli Kings' }));
-    expect(await screen.findByText('Karnaphuli Kings')).toBeTruthy();
+    expect(await screen.findByDisplayValue('Karnaphuli Kings')).toBeTruthy();
     expect(screen.getAllByTestId('image-https://example.com/kings.png', { includeHiddenElements: true }).length).toBeGreaterThan(0);
     expect(screen.getByText('2 in squad')).toBeTruthy();
   });
 
   it('offers to unlink a side that plays as a team', async () => {
     await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'More options for Team A' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Team A: (Add players|Manage squad)$/ }));
     await fireEvent.press(screen.getByRole('button', { name: /^Search Teams\./ }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Use Karnaphuli Kings' }));
     await screen.findByText('2 in squad');
-    await fireEvent.press(screen.getByRole('button', { name: 'More options for Team A' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Team A: (Add players|Manage squad)$/ }));
     expect(screen.getByRole('button', { name: /^Unlink Karnaphuli Kings\./ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Search Teams\./ })).toBeNull();
   });

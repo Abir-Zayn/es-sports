@@ -1,12 +1,12 @@
+import { MIN_SIDE } from '@/features/scoring/engine/create-innings';
 import { t } from '@/i18n';
 import { normalisePhone, phoneProblem } from '@/lib/phone';
 
 import type { FriendlyMatchSetup, FriendlyPlayer, FriendlySide, FriendlyTeamSquad } from '../types';
+import { countLabel } from './live-view';
 
-export const OVERS_OPTIONS = [4, 6, 8, 10, 12, 15, 20] as const;
-export const SIDE_MIN = 4;
-export const SIDE_MAX = 16;
-/** Most players a friendly squad may carry, bench included. */
+export const OVERS_OPTIONS = [1, 2, 3, 4, 6, 8, 10, 12, 15, 20] as const;
+/** Most players a friendly side may field, and most that can be added to its squad. */
 export const SQUAD_MAX = 16;
 export const sides: readonly FriendlySide[] = ['teamA', 'teamB'];
 export const otherSide = (side: FriendlySide): FriendlySide => (side === 'teamA' ? 'teamB' : 'teamA');
@@ -23,37 +23,14 @@ const team = (tone: FriendlyTeamSquad['tone']): FriendlyTeamSquad => ({ name: ''
 
 export function newFriendly(id: string, scorerId: string, now: Date): FriendlyMatchSetup {
   return {
-    id, matchType: 'friendly', overs: 6, playersPerSide: 6, teamA: team('blue'), teamB: team('yellow'),
+    id, matchType: 'friendly', overs: 6, oversPerBowler: null, teamA: team('blue'), teamB: team('yellow'),
     assignedScorerId: scorerId, toss: null, status: 'draft', createdAt: now.toISOString(),
   };
 }
 
-/**
- * Keeps the players already picked to play, in squad order, up to `size`; when that leaves the side short, the
- * first reserves are promoted. So changing the side size never silently drops a chosen player ahead of a reserve.
- */
-export function fitPlaying(players: FriendlyPlayer[], size: number): FriendlyPlayer[] {
-  let picked = 0;
-  const kept = players.map((p) => {
-    const playing = p.playing && picked < size;
-    if (playing) picked += 1;
-    return { ...p, playing };
-  });
-  return kept.map((p) => {
-    if (p.playing || picked >= size) return p;
-    picked += 1;
-    return { ...p, playing: true };
-  });
-}
-
-export function withPlayersPerSide(setup: FriendlyMatchSetup, size: number): FriendlyMatchSetup {
-  const n = Math.min(SIDE_MAX, Math.max(SIDE_MIN, Math.round(size)));
-  return {
-    ...setup, playersPerSide: n,
-    teamA: { ...setup.teamA, players: fitPlaying(setup.teamA.players, n) },
-    teamB: { ...setup.teamB, players: fitPlaying(setup.teamB.players, n) },
-  };
-}
+/** Changes the length of the match; a limit per bowler never exceeds it. */
+export const withOvers = (setup: FriendlyMatchSetup, overs: number): FriendlyMatchSetup =>
+  ({ ...setup, overs, oversPerBowler: setup.oversPerBowler && Math.min(setup.oversPerBowler, overs) });
 
 const everyone = (setup: FriendlyMatchSetup) => [...setup.teamA.players, ...setup.teamB.players];
 const playingCount = (squad: FriendlyTeamSquad) => squad.players.filter((p) => p.playing).length;
@@ -66,7 +43,7 @@ export function joinProblem(setup: FriendlyMatchSetup, side: FriendlySide, who: 
   return null;
 }
 
-/** Adds a player to a squad: playing while the side has room, otherwise on the bench. Throws a message to show. */
+/** Adds a player to a squad, playing until someone benches them. Throws a message to show. */
 export function addPlayer(setup: FriendlyMatchSetup, side: FriendlySide, input: { id: string; name: string; role: string; userId?: string | null; phone?: string; avatarUrl?: string | null }): FriendlyMatchSetup {
   const name = input.name.trim().replace(/\s+/g, ' ');
   if (name.length < 2 || name.length > 40) throw new Error(t('friendly.rules.playerNameLength'));
@@ -77,13 +54,13 @@ export function addPlayer(setup: FriendlyMatchSetup, side: FriendlySide, input: 
   const problem = joinProblem(setup, side, { userId, phone });
   if (problem) throw new Error(problem);
   const squad = setup[side];
-  const player: FriendlyPlayer = { id: input.id, name, role: input.role, userId, phone, avatarUrl: input.avatarUrl ?? null, playing: playingCount(squad) < setup.playersPerSide };
+  const player: FriendlyPlayer = { id: input.id, name, role: input.role, userId, phone, avatarUrl: input.avatarUrl ?? null, playing: true };
   return { ...setup, [side]: { ...squad, players: [...squad.players, player] } };
 }
 
 export function removePlayer(setup: FriendlyMatchSetup, side: FriendlySide, playerId: string): FriendlyMatchSetup {
   const squad = setup[side];
-  const players = fitPlaying(squad.players.filter((p) => p.id !== playerId), setup.playersPerSide);
+  const players = squad.players.filter((p) => p.id !== playerId);
   const removed = squad.players.find((p) => p.id === playerId);
   // A scorer who leaves the match hands scoring back to the creator.
   const assignedScorerId = removed?.userId && removed.userId === setup.assignedScorerId ? '' : setup.assignedScorerId;
@@ -95,8 +72,8 @@ export function togglePlaying(setup: FriendlyMatchSetup, side: FriendlySide, pla
   const squad = setup[side];
   const player = squad.players.find((p) => p.id === playerId);
   if (!player) return setup;
-  if (!player.playing && playingCount(squad) >= setup.playersPerSide) {
-    throw new Error(t('friendly.rules.lineupFull', { count: setup.playersPerSide }));
+  if (!player.playing && playingCount(squad) >= SQUAD_MAX) {
+    throw new Error(t('friendly.rules.lineupFull', { count: SQUAD_MAX }));
   }
   return { ...setup, [side]: { ...squad, players: squad.players.map((p) => (p.id === playerId ? { ...p, playing: !p.playing } : p)) } };
 }
@@ -105,9 +82,6 @@ export function renameTeam(setup: FriendlyMatchSetup, side: FriendlySide, name: 
   // A renamed side is no longer that existing team, so the link goes.
   return { ...setup, [side]: { ...setup[side], teamId: undefined, name, short: shortName(name, side === 'teamA' ? 'A' : 'B') } };
 }
-
-/** Overs each bowler may bowl: a fifth of the innings, rounded up, as the scorer enforces. */
-export const oversPerBowler = (overs: number) => Math.ceil(overs / 5);
 
 export type FriendlyProblems = Partial<Record<'teamA' | 'teamB' | 'format' | 'scorer', string>>;
 
@@ -119,15 +93,15 @@ export function friendlyProblems(setup: FriendlyMatchSetup, creatorId: string): 
     const name = squad.name.trim();
     const playing = playingCount(squad);
     if (name.length < 2 || name.length > 30) problems[side] = t('friendly.rules.teamNameLength');
-    else if (playing !== setup.playersPerSide) problems[side] = t('friendly.rules.pickPlayers', { required: setup.playersPerSide, playing });
+    else if (playing < MIN_SIDE) problems[side] = t('friendly.rules.pickPlayers', { required: MIN_SIDE, playing });
   }
   if (!problems.teamB && setup.teamA.name.trim().toLowerCase() === setup.teamB.name.trim().toLowerCase()) {
     problems.teamB = t('friendly.rules.differentNames');
   }
-  const quota = oversPerBowler(setup.overs);
-  if (setup.playersPerSide * quota < setup.overs) {
-    const quotaText = quota === 1 ? t('friendly.form.overOne', { count: quota }) : t('friendly.form.overMany', { count: quota });
-    problems.format = t('friendly.rules.bowlerQuotaTooLow', { players: setup.playersPerSide, quotaText, overs: setup.overs });
+  const bowlers = Math.min(playingCount(setup.teamA), playingCount(setup.teamB));
+  const limit = setup.oversPerBowler;
+  if (limit !== null && bowlers >= MIN_SIDE && bowlers * limit < setup.overs) {
+    problems.format = t('friendly.rules.bowlerLimitTooLow', { players: bowlers, limitText: countLabel(limit, 'over'), overs: countLabel(setup.overs, 'over') });
   }
   const scorer = setup.assignedScorerId;
   if (scorer && scorer !== creatorId && !everyone(setup).some((p) => p.userId === scorer)) {

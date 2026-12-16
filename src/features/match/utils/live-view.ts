@@ -57,9 +57,10 @@ export function nickname(name: string): string {
 export const oversText = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`;
 export const runRate = (runs: number, balls: number) => (balls > 0 ? ((runs / balls) * 6).toFixed(2) : '0.00');
 
-export function countLabel(count: number, unit: 'run' | 'ball', locale: Locale = getLocale()): string {
+export function countLabel(count: number, unit: 'run' | 'ball' | 'over', locale: Locale = getLocale()): string {
   const key = unit === 'run'
     ? (count === 1 ? 'match.runOne' : 'match.runMany')
+    : unit === 'over' ? (count === 1 ? 'friendly.form.overOne' : 'friendly.form.overMany')
     : (count === 1 ? 'match.ballOne' : 'match.ballMany');
   return translate(locale, key, { count });
 }

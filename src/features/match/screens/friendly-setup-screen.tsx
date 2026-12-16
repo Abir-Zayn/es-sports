@@ -1,10 +1,9 @@
 import { useRouter } from 'expo-router';
-import X from 'lucide-react-native/icons/x';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { createFriendlyMatch, FriendlySetupExpiredError } from '@/features/scoring/data/friendly-create';
 import { buildMatchRows, FRIENDLY_REF_PREFIX } from '@/features/scoring/data/match-rows';
 import { localEventId } from '@/features/scoring/local-id';
@@ -12,9 +11,11 @@ import { errorCode, teamErrorText } from '@/features/team/data/team-errors';
 import { useMe } from '@/features/tournament/roster';
 import { t as tGlobal, useTranslation } from '@/i18n';
 import { appLink, shareText } from '@/lib/share';
-import { dp, radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import { useLastShown } from '@/lib/use-last-shown';
+import { dp, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { FriendlyFormatCard, ScorerAssignmentRow } from '../components/friendly-setup-form';
+import { FriendlySetupHeader } from '../components/friendly-setup-header';
 import { FriendlyMatchupHero } from '../components/friendly-matchup-hero';
 import { ExistingTeamSheet } from '../components/existing-team-sheet';
 import { FriendlySheets, type FriendlySheet } from '../components/friendly-sheets';
@@ -23,7 +24,7 @@ import { FriendlySquadSheet } from '../components/friendly-squad-sheet';
 import { SavedFriendlies } from '../components/saved-friendlies';
 import { TossCoinModal } from '../components/toss-coin-modal';
 import {
-  addPlayer, friendlyProblems, newFriendly, removePlayer, renameTeam, sides, togglePlaying, withPlayersPerSide,
+  addPlayer, friendlyProblems, newFriendly, removePlayer, renameTeam, sides, togglePlaying, withOvers,
 } from '../utils/friendly-rules';
 import { teamLabel } from '../utils/toss';
 import { sweepOrphanTeamImagesDaily } from '../server/team-image-sweep';
@@ -57,6 +58,7 @@ export function FriendlySetupScreen() {
   const [teamFor, setTeamFor] = useState<FriendlySide | null>(null);
   const [actionsFor, setActionsFor] = useState<FriendlySide | null>(null);
   const [squadFor, setSquadFor] = useState<FriendlySide | null>(null);
+  const squadShown = useLastShown(squadFor);
   const problems = friendlyProblems(setup, me.id);
   const shown = attempted ? problems : {};
   const inSquad = (userId: string) => sides.some((side) => setup[side].players.some((p) => p.userId === userId));
@@ -134,26 +136,16 @@ export function FriendlySetupScreen() {
   }
 
   return <View style={[s.screen, { paddingTop: insets.top }]}>
-    <View style={s.header}>
-      {/* Same width as the close button, so the titles stay centred on the screen. */}
-      <View style={s.spacer} />
-      <View style={s.titles}>
-        <Text accessibilityRole="header" style={s.title}>{t('friendly.title')}</Text>
-        <Text muted style={s.step}>{t('friendly.step')}</Text>
-      </View>
-      <AppIconTile icon={X} size={sizes.iconButton} borderRadius={radius.pill} accessibilityLabel={t('friendly.closeA11y')} onPress={close} />
-    </View>
-    <View style={s.progress}><View style={[s.bar, s.barOn]} /><View style={s.bar} /></View>
+    <FriendlySetupHeader step={tossing ? 2 : 1} onBack={close} />
     <ScrollView contentContainerStyle={[s.content, { paddingBottom: insets.bottom + dp(120) }]} keyboardShouldPersistTaps="handled">
       <SavedFriendlies userId={me.id} />
-      <FriendlyMatchupHero teamA={setup.teamA} teamB={setup.teamB} nameA={teamLabel(setup, 'teamA')} nameB={teamLabel(setup, 'teamB')}
-        overs={setup.overs} playersPerSide={setup.playersPerSide}
+      <FriendlyMatchupHero teamA={setup.teamA} teamB={setup.teamB}
         onImage={(side, imageUri, imageMimeType) => setSetup((current) => ({ ...current, [side]: { ...current[side], imageUri, imageMimeType } }))}
         onRename={(side, name) => setSetup(renameTeam(setup, side, name))} onMore={setActionsFor}
         errors={Object.fromEntries(sides.filter((side) => side !== squadFor).map((side) => [side, sideError(side)]))} />
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionFormat')}</Text>
-      <FriendlyFormatCard overs={setup.overs} playersPerSide={setup.playersPerSide} error={shown.format}
-        onOvers={(overs) => setSetup({ ...setup, overs })} onPlayersPerSide={(n) => setSetup(withPlayersPerSide(setup, n))} />
+      <FriendlyFormatCard overs={setup.overs} oversPerBowler={setup.oversPerBowler} error={shown.format}
+        onOvers={(overs) => setSetup(withOvers(setup, overs))} onOversPerBowler={(oversPerBowler) => setSetup({ ...setup, oversPerBowler })} />
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionScorer')}</Text>
       <ScorerAssignmentRow name={scorer ? scorer.name : t('friendly.you')} avatarUrl={scorer ? scorer.avatarUrl : me.avatarUrl} error={shown.scorer}
         detail={scorer ? t('friendly.scorerAssignedDetail') : t('friendly.scorerSelfDetail')}
@@ -169,13 +161,13 @@ export function FriendlySetupScreen() {
       onPickScorer={(id) => { setSetup({ ...setup, assignedScorerId: id === me.id ? '' : id }); setSheet(null); }} />
     <FriendlySideActionsSheet side={actionsFor} setup={setup} onClose={() => setActionsFor(null)} onSearchTeams={setTeamFor} onUnlink={unlink}
       onFind={(side) => open({ kind: 'find', side })} onQuickAdd={(side) => open({ kind: 'guest', side })} addMe={addMe} onSquad={setSquadFor} />
-    {squadFor ? <FriendlySquadSheet visible title={t('friendly.team.squadTitle', { title: teamLabel(setup, squadFor) })} squad={setup[squadFor]}
-      playersPerSide={setup.playersPerSide} error={sideError(squadFor)} onClose={() => setSquadFor(null)}
-      onTogglePlaying={(p) => { try { setSetup(togglePlaying(setup, squadFor, p.id)); setNotice(null); } catch (error) { setNotice({ side: squadFor, message: errorText(error) }); } }}
-      onRemove={(p) => setSetup(removePlayer(setup, squadFor, p.id))} /> : null}
+    {squadShown ? <FriendlySquadSheet visible={squadFor !== null} title={t('friendly.team.squadTitle', { title: teamLabel(setup, squadShown) })} squad={setup[squadShown]}
+      error={sideError(squadShown)} onClose={() => setSquadFor(null)}
+      onTogglePlaying={(p) => { try { setSetup(togglePlaying(setup, squadShown, p.id)); setNotice(null); } catch (error) { setNotice({ side: squadShown, message: errorText(error) }); } }}
+      onRemove={(p) => setSetup(removePlayer(setup, squadShown, p.id))} /> : null}
     <ExistingTeamSheet visible={teamFor !== null} meId={me.id} otherTeamId={teamFor ? setup[teamFor === 'teamA' ? 'teamB' : 'teamA'].teamId : undefined}
       onClose={() => setTeamFor(null)}
-      onPick={(team, members) => { if (teamFor) setSetup((c) => withTeam(c, teamFor, squadFromTeam(team, members, c.playersPerSide, localEventId))); setTeamFor(null); }} />
+      onPick={(team, members) => { if (teamFor) setSetup((c) => withTeam(c, teamFor, squadFromTeam(team, members, localEventId))); setTeamFor(null); }} />
     <TossCoinModal visible={tossing} names={{ teamA: teamLabel(setup, 'teamA'), teamB: teamLabel(setup, 'teamB') }}
       saving={saving} error={saveError} onClose={closeToss}
       onStart={(toss) => void start(toss)} />
@@ -184,14 +176,6 @@ export function FriendlySetupScreen() {
 
 const styles = (c: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.background },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingTop: spacing.md, paddingBottom: spacing.lg },
-  spacer: { width: sizes.iconButton },
-  titles: { flex: 1, gap: dp(2) },
-  title: { ...typography.headlineLg, textAlign: 'center' },
-  step: { ...typography.bodySm, textAlign: 'center' },
-  progress: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: sizes.gutter },
-  bar: { flex: 1, height: dp(6), borderRadius: radius.pill, backgroundColor: c.border },
-  barOn: { backgroundColor: c.primary },
   content: { padding: sizes.gutter, gap: sizes.sectionGap },
   section: { ...typography.labelUppercase, marginTop: spacing.sm, marginBottom: -spacing.md },
   error: { ...typography.bodySm, color: c.danger },

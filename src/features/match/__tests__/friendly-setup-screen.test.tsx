@@ -70,7 +70,7 @@ describe('friendly match setup', () => {
     expect(screen.queryByText('Flip coin')).toBeNull();
   });
 
-  it('builds two squads, benches the extra player, and keeps the side at its size', async () => {
+  it('builds two squads where everyone plays until benched', async () => {
     await show();
     await fillForm();
     expect(screen.getAllByText('4 in squad')).toHaveLength(2);
@@ -80,22 +80,17 @@ describe('friendly match setup', () => {
     expect(screen.getByText('Organiser Me')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Close karnaphuli kings squad' }));
     expect(screen.queryByText('Organiser Me')).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'More options for Team B' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Team B: (Add players|Manage squad)$/ }));
     expect(screen.queryByRole('button', { name: /^Include me\./ })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: /^View Squad\./ }));
-    expect(screen.queryByText('Playing')).toBeNull();
-    expect(screen.queryByRole('switch', { name: 'Liton Roy playing' })).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Liton Roy playing', checked: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Close chattogram strikers squad' }));
     await quickAdd('Team B', 'Reserve Player');
     expect(screen.getByText('5 in squad')).toBeTruthy();
     await sideAction('Team B', 'View Squad');
     expect(screen.getByText('Select the players in the lineup.')).toBeTruthy();
-    expect(screen.getByRole('switch', { name: 'Reserve Player playing', checked: false })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Reserve Player playing' }));
-    expect(screen.getByText('4 are already playing. Bench someone first.')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('switch', { name: 'Liton Roy playing' }));
-    await fireEvent.press(screen.getByRole('switch', { name: 'Reserve Player playing' }));
     expect(screen.getByRole('switch', { name: 'Reserve Player playing', checked: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Liton Roy playing' }));
     expect(screen.getByRole('switch', { name: 'Liton Roy playing', checked: false })).toBeTruthy();
     expect(screen.queryByText('Playing')).toBeNull();
   });
@@ -153,6 +148,28 @@ describe('friendly match setup', () => {
     const [match, players] = jest.mocked(createFriendlyMatch).mock.calls[0];
     expect(match).toMatchObject({ id: params.id, status: 'scheduled', started_at: null, overs_limit: 6, toss_winner_side: 'a', toss_decision: 'bowl', team_b_name: 'Chattogram Strikers' });
     expect(players.filter((p) => p.in_playing_xi)).toHaveLength(8);
+  });
+
+  it('saves a one-over match with a limit per bowler, and drops the limit when it is switched off', async () => {
+    await show();
+    await fillForm();
+    expect(screen.queryByText('A side')).toBeNull();
+    const limit = () => screen.getByRole('switch', { name: 'Limit overs per bowler' });
+    await fireEvent(limit(), 'valueChange', true);
+    expect(screen.getByText('Each player can bowl up to 2 overs.')).toBeTruthy();
+    await fireEvent(limit(), 'valueChange', false);
+    expect(screen.getByText('No limit. Nobody bowls two overs in a row.')).toBeTruthy();
+    await fireEvent(limit(), 'valueChange', true);
+    await fireEvent.press(screen.getByRole('radio', { name: '1 over' }));
+    expect(screen.getByText('Each player can bowl up to 1 over.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Toss' }));
+    jest.spyOn(Math, 'random').mockReturnValue(0.1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Flip coin' }));
+    await screen.findByText('Karnaphuli Kings won the toss!');
+    await fireEvent.press(screen.getByRole('button', { name: 'Bat first' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Start scoring' }));
+    await waitFor(() => expect(createFriendlyMatch).toHaveBeenCalledTimes(1));
+    expect(jest.mocked(createFriendlyMatch).mock.calls[0][0]).toMatchObject({ overs_limit: 1, overs_per_bowler: 1 });
   });
 
   it('keeps the toss open and retries the same match if saving fails', async () => {

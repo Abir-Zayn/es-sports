@@ -1,7 +1,7 @@
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import type { ComponentRef, Ref } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTranslation } from '@/i18n';
 import { dp, radius, sp, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -13,6 +13,8 @@ type Props = {
   /** Read by screen readers. Defaults to the placeholder. */
   accessibilityLabel?: string;
   autoFocus?: boolean;
+  /** Defaults to none. */
+  autoCapitalize?: TextInputProps['autoCapitalize'];
   /** Called when the keyboard's search key is pressed. */
   onSubmit?: () => void;
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -25,6 +27,7 @@ export function SearchField({
   placeholder,
   accessibilityLabel,
   autoFocus,
+  autoCapitalize = 'none',
   onSubmit,
   ref,
 }: Props) {
@@ -46,7 +49,7 @@ export function SearchField({
         placeholderTextColor={colors.textMuted}
         selectionColor={colors.primary}
         returnKeyType="search"
-        autoCapitalize="none"
+        autoCapitalize={autoCapitalize}
         autoCorrect={false}
         style={styles.input}
       />

@@ -1,36 +1,36 @@
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { AppIconTile, InitialsAvatar, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-import { OVERS_OPTIONS, oversPerBowler, SIDE_MAX, SIDE_MIN } from '../utils/friendly-rules';
+import { OVERS_OPTIONS } from '../utils/friendly-rules';
+import { countLabel } from '../utils/live-view';
 
 type FormatProps = {
   overs: number;
-  playersPerSide: number;
+  /** Null while the limit is off. */
+  oversPerBowler: number | null;
   error?: string;
   onOvers: (overs: number) => void;
-  onPlayersPerSide: (size: number) => void;
+  onOversPerBowler: (limit: number | null) => void;
 };
 
-/** Overs as one-tap circles and the side size as a stepper, with what that means for each bowler. */
-export function FriendlyFormatCard({ overs, playersPerSide, error, onOvers, onPlayersPerSide }: FormatProps) {
+/** Overs as one-tap circles, then an optional limit on how many of them one player may bowl. */
+export function FriendlyFormatCard({ overs, oversPerBowler: limit, error, onOvers, onOversPerBowler }: FormatProps) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
-  const { t } = useTranslation();
-  const quota = oversPerBowler(overs);
-  const quotaText = quota === 1 ? t('friendly.form.overOne', { count: quota }) : t('friendly.form.overMany', { count: quota });
+  const { t, locale } = useTranslation();
   return <View style={s.card}>
     <Text muted style={s.label}>{t('friendly.form.oversLabel')}</Text>
     <View style={s.pills} accessibilityRole="radiogroup" accessibilityLabel={t('friendly.form.oversLabel')}>
       {OVERS_OPTIONS.map((value) => {
         const on = value === overs;
-        return <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t('friendly.form.oversOptionA11y', { count: value })}
+        return <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={countLabel(value, 'over', locale)}
           onPress={() => onOvers(value)} style={({ pressed }) => [s.pill, on && s.pillOn, pressed && s.pressed]}>
           <Text style={[s.pillText, on && s.pillTextOn]}>{value}</Text>
         </Pressable>;
@@ -39,18 +39,22 @@ export function FriendlyFormatCard({ overs, playersPerSide, error, onOvers, onPl
     <View style={s.divider} />
     <View style={s.stepper}>
       <View style={s.stepperText}>
-        <Text style={s.rowTitle}>{t('friendly.form.playersPerSide')}</Text>
-        <Text muted style={s.caption}>{t('friendly.form.playersRange', { min: SIDE_MIN, max: SIDE_MAX })}</Text>
+        <Text style={s.rowTitle}>{t('friendly.form.limitTitle')}</Text>
+        <Text muted style={s.caption}>{limit === null ? t('friendly.form.limitOff') : t('friendly.form.limitOn', { limitText: countLabel(limit, 'over', locale) })}</Text>
       </View>
-      <View style={s.stepperControl}>
-        <AppIconTile icon={Minus} size={sizes.iconButton} borderRadius={radius.pill} backgroundColor={colors.surface} accessibilityLabel={t('friendly.form.fewerPlayersA11y')}
-          onPress={playersPerSide > SIDE_MIN ? () => onPlayersPerSide(playersPerSide - 1) : undefined} />
-        <Text style={s.value} accessibilityLabel={t('friendly.form.playersValueA11y', { count: playersPerSide })}>{playersPerSide}</Text>
-        <AppIconTile icon={Plus} size={sizes.iconButton} borderRadius={radius.pill} backgroundColor={colors.surface} accessibilityLabel={t('friendly.form.morePlayersA11y')}
-          onPress={playersPerSide < SIDE_MAX ? () => onPlayersPerSide(playersPerSide + 1) : undefined} />
-      </View>
+      <Switch accessibilityLabel={t('friendly.form.limitTitle')} value={limit !== null} onValueChange={(on) => onOversPerBowler(on ? Math.ceil(overs / 5) : null)}
+        trackColor={{ false: colors.outline, true: colors.primary }} thumbColor={limit !== null ? colors.primaryText : colors.textMuted} />
     </View>
-    <Text muted style={s.caption}>{t('friendly.form.summary', { overs, players: playersPerSide, quotaText })}</Text>
+    {limit !== null ? <View style={s.stepper}>
+      <Text muted style={[s.stepperText, s.caption]}>{t('friendly.form.limitRange', { max: overs })}</Text>
+      <View style={s.stepperControl}>
+        <AppIconTile icon={Minus} size={sizes.iconButton} borderRadius={radius.pill} backgroundColor={colors.surface} accessibilityLabel={t('friendly.form.lowerLimitA11y')}
+          onPress={limit > 1 ? () => onOversPerBowler(limit - 1) : undefined} />
+        <Text style={s.value} accessibilityLabel={t('friendly.form.limitValueA11y', { count: limit })}>{limit}</Text>
+        <AppIconTile icon={Plus} size={sizes.iconButton} borderRadius={radius.pill} backgroundColor={colors.surface} accessibilityLabel={t('friendly.form.raiseLimitA11y')}
+          onPress={limit < overs ? () => onOversPerBowler(limit + 1) : undefined} />
+      </View>
+    </View> : null}
     {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
   </View>;
 }

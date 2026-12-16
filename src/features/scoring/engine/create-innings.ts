@@ -12,11 +12,12 @@ export function createInnings(setup: MatchSetup, previous?: ScoreState): ScoreSt
   const bowlingTeam = otherTeam(battingTeam);
   const size = setup.playersPerSide;
   const known = (code: TeamCode, id: string) => setup.teams[code].players.some((p) => p.id === id);
-  if (!Number.isInteger(size) || size < MIN_SIDE || size > MAX_SIDE || teamCodes.some((code) => {
+  if (teamCodes.some((code) => {
     const ids = setup.playingXi[code];
-    return ids.length !== size || new Set(ids).size !== size || !ids.every((id) => known(code, id));
+    return ids.length < MIN_SIDE || ids.length > MAX_SIDE || (size !== null && ids.length !== size)
+      || new Set(ids).size !== ids.length || !ids.every((id) => known(code, id));
   })) {
-    throw new Error(t('scoring.errors.selectPlayersCount', { size }));
+    throw new Error(size === null ? t('scoring.errors.setupIncomplete') : t('scoring.errors.selectPlayersCount', { size }));
   }
   if (setup.strikerId === setup.nonStrikerId ||
       !setup.playingXi[battingTeam].includes(setup.strikerId) ||
@@ -31,7 +32,9 @@ export function createInnings(setup: MatchSetup, previous?: ScoreState): ScoreSt
     batters: Object.fromEntries(players(battingTeam).map((p) => [p.id, { ...p, runs: 0, balls: 0, fours: 0, sixes: 0, out: false }])),
     bowlers: Object.fromEntries(players(bowlingTeam).map((p) => [p.id, { ...p, balls: 0, runs: 0, wickets: 0, maidens: 0 }])),
     strikerId: setup.strikerId, nonStrikerId: setup.nonStrikerId, bowlerId: setup.bowlerId,
-    runs: 0, wickets: 0, balls: 0, oversLimit: setup.oversLimit, freeHit: false,
+    runs: 0, wickets: 0, balls: 0, oversLimit: setup.oversLimit,
+    // Outside friendlies the usual rule holds: a fifth of the innings each.
+    oversPerBowler: setup.oversPerBowler ?? (setup.preset ? null : Math.ceil(setup.oversLimit / 5)), freeHit: false,
     target: previous ? previous.runs + 1 : null,
     awaitingBowler: false, complete: false, currentOver: [], lastOver: null, shots: [],
     previousInnings: previous ? {

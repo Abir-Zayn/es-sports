@@ -386,6 +386,7 @@ export type Database = {
           fixture_ref: string | null
           id: string
           overs_limit: number
+          overs_per_bowler: number | null
           record_shots: boolean
           result_margin: number | null
           result_summary: string | null
@@ -424,6 +425,7 @@ export type Database = {
           fixture_ref?: string | null
           id?: string
           overs_limit?: number
+          overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
           result_summary?: string | null
@@ -462,6 +464,7 @@ export type Database = {
           fixture_ref?: string | null
           id?: string
           overs_limit?: number
+          overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
           result_summary?: string | null
@@ -1210,6 +1213,38 @@ export type Database = {
           },
         ]
       }
+      venues: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          district: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          district: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          district?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venues_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       tournament_standings: {
@@ -1308,6 +1343,7 @@ export type Database = {
         Args: { p_team: string; p_tournament: string }
         Returns: undefined
       }
+      add_venue: { Args: { p_district: string; p_name: string }; Returns: undefined }
       append_ball_event: {
         Args: { p_expected_head: string; p_row: Json }
         Returns: undefined

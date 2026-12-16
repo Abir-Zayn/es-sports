@@ -6,7 +6,7 @@ import { applyDelivery, chooseBowler } from '../score-delivery';
 /** A four-a-side friendly: Kings (a1-a4, a1 has an account) against Strikers (b1-b4). */
 const players = (prefix: string) => [1, 2, 3, 4].map((n) => ({ id: `${prefix}${n}`, name: `${prefix.toUpperCase()}${n}`, role: 'Batter' }));
 const setup: MatchSetup = {
-  title: 'Friendly · Kings vs Strikers', playersPerSide: 4, preset: true, tossWinner: 'KK', decision: 'bat',
+  title: 'Friendly · Kings vs Strikers', playersPerSide: null, preset: true, tossWinner: 'KK', decision: 'bat',
   teams: {
     KK: { team: { name: 'Kings', short: 'KI', tone: 'yellow' }, players: players('a').map((p, i) => (i === 0 ? { ...p, profileId: 'acct-1' } : p)) },
     CS: { team: { name: 'Strikers', short: 'ST', tone: 'blue' }, players: players('b') },

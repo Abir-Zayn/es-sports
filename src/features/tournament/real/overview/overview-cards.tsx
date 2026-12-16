@@ -24,16 +24,19 @@ export function OverviewCard({ title, children }: { title: string; children: Rea
   );
 }
 
+/** Fill and text colour for each status, wherever a tournament's status is shown. */
+export const statusColors = (kind: OverviewStatus['kind'], colors: Palette) => ({
+  upcoming: { bg: colors.accentSoft, ink: colors.accent },
+  live: { bg: colors.successSoft, ink: colors.success },
+  ended: { bg: colors.surfaceRaised, ink: colors.textMuted },
+  closed: { bg: colors.surfaceRaised, ink: colors.textMuted },
+}[kind]);
+
 /** Status chip and countdown, then dates, venue and the registration deadline as icon rows. */
 export function StatusCard({ status, dates, venue, registration }: { status: OverviewStatus; dates: string; venue: string; registration: string }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const chip = {
-    upcoming: { bg: colors.accentSoft, ink: colors.accent },
-    live: { bg: colors.successSoft, ink: colors.success },
-    ended: { bg: colors.surfaceRaised, ink: colors.textMuted },
-    closed: { bg: colors.surfaceRaised, ink: colors.textMuted },
-  }[status.kind];
+  const chip = statusColors(status.kind, colors);
   const line = (Glyph: Icon, text: string) => (
     <View style={styles.iconRow}>
       <Glyph size={sizes.iconSmall} color={colors.textMuted} />

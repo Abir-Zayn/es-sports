@@ -10,7 +10,7 @@ const ID = '33333333-3333-4333-8333-333333333333';
 const ACCOUNT = '44444444-4444-4444-8444-444444444444';
 const squad = (prefix: string) => [1, 2, 3, 4, 5].map((n) => ({ id: `${prefix}${n}`, name: `Player ${prefix}${n}`, role: 'Batter' }));
 const friendly: MatchSetup = {
-  title: 'Friendly · Kings vs Strikers', playersPerSide: 4, preset: true, tossWinner: 'CS', decision: 'bowl',
+  title: 'Friendly · Kings vs Strikers', playersPerSide: null, preset: true, tossWinner: 'CS', decision: 'bowl',
   scorerIds: [ACCOUNT, 'u-preview', ACCOUNT],
   teams: {
     KK: { team: { name: 'Kings', short: 'KI', tone: 'yellow' }, players: squad('a').map((p, i) => ({ ...p, profileId: i === 0 ? ACCOUNT : i === 1 ? 'u-preview' : null })) },
@@ -46,10 +46,12 @@ describe('friendly match rows', () => {
     expect(scorers).toEqual([ACCOUNT]);
   });
 
-  it('reads the friendly back with its teams, side size and settled toss', () => {
+  it('reads the friendly back with its teams, playing sides, limit per bowler and settled toss', () => {
     const row: MatchRow = { ...match, tournament_id: null, created_by: ACCOUNT, completed_at: null, result_type: null };
     const setup = setupFromRows(row, players);
-    expect(setup).toMatchObject({ preset: true, playersPerSide: 4, tossWinner: 'CS', decision: 'bowl', playingXi: friendly.playingXi });
+    expect(setup).toMatchObject({ preset: true, playersPerSide: null, oversPerBowler: null, tossWinner: 'CS', decision: 'bowl', playingXi: friendly.playingXi });
+    const limited = buildMatchRows(ID, 'friendly-abc', { ...friendly, oversPerBowler: 2 }, new Date()).match;
+    expect(setupFromRows({ ...row, ...limited }, players).oversPerBowler).toBe(2);
     expect(setup.teams.KK.team).toEqual({ name: 'Kings', short: 'KI', tone: 'yellow' });
     expect(setup.teams.KK.players[0]).toEqual({ id: 'a1', name: 'Player a1', role: 'Batter', profileId: ACCOUNT });
   });

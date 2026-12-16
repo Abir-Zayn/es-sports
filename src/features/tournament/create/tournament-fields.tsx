@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, ErrorSnackbar, Text } from '@/components/ui';
-import { dp, sp, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { CoverPicker, ProfilePhotoPicker } from './cover-picker';
 import { DatePicker } from './date-picker';
@@ -17,18 +17,23 @@ import { NumberChoiceField } from './number-choice-field';
 import type { SavedLocation } from './saved-location';
 import { CardDivider, SelectionField, SettingsCard } from './settings-card';
 import { RegistrationFields, SquadMemberFields } from './squad-format-fields';
+import { VenueField } from './venue-field';
 
 type Props = {
   draft: TournamentDraft; errors: DraftErrors; onBusyChange: (busy: boolean) => void; onAddTeams: () => void;
   onChange: <K extends keyof TournamentDraft>(key: K, value: TournamentDraft[K]) => void;
-  /** The last location used on this device, offered while the location is empty. */
-  savedLocation?: SavedLocation | null; onDismissSavedLocation?: () => void;
+  /** Locations used on this device, latest first. The latest is offered while the location is empty, until dismissed. */
+  savedLocations: SavedLocation[]; locationDismissed: boolean; onDismissSavedLocation: () => void;
+  /** A ground that no list has yet was added. */
+  onAddVenue: (location: SavedLocation) => void;
 };
 
-export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddTeams, savedLocation, onDismissSavedLocation }: Props) {
+export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddTeams, savedLocations, locationDismissed, onDismissSavedLocation, onAddVenue }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [photoError, setPhotoError] = useState('');
+  const savedLocation = locationDismissed ? undefined : savedLocations[0];
+  const setLocation = ({ city, venue }: SavedLocation) => { onChange('city', city); onChange('venue', venue); };
   return <View style={styles.stack}>
     <View>
       <View style={styles.artwork}>
@@ -56,13 +61,13 @@ export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddT
         <View style={styles.promptActions}>
           <Button label="No" variant="ghost" size="compact" onPress={onDismissSavedLocation} />
           <Button label="Yes, fill it in" variant="secondary" size="compact"
-            onPress={() => { onChange('city', savedLocation.city); onChange('venue', savedLocation.venue); }} />
+            onPress={() => setLocation(savedLocation)} />
         </View>
       </View> : null}
-      <SelectionField label="District" icon={MapPin} placeholder="Select district" value={draft.city} options={districtOptions} onChange={(value) => onChange('city', value)} />
+      <SelectionField label="District" icon={MapPin} placeholder="Select district" value={draft.city} options={districtOptions}
+        onChange={(city) => { if (city !== draft.city) setLocation({ city, venue: '' }); }} />
       <CardDivider />
-      <TextInput accessibilityLabel="Ground or venue" placeholder="Add ground or venue" placeholderTextColor={colors.textMuted} value={draft.venue}
-        onChangeText={(value) => onChange('venue', value)} maxLength={80} autoCapitalize="words" style={styles.locationInput} />
+      <VenueField city={draft.city} venue={draft.venue} saved={savedLocations} onPick={setLocation} onAdd={onAddVenue} />
       {errors.city || errors.venue ? <Text variant="caption" style={[styles.error, styles.locationError]} accessibilityLiveRegion="polite">{errors.city ?? errors.venue}</Text> : null}
     </SettingsCard>
     <SettingsCard>
@@ -94,7 +99,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   artwork: { paddingBottom: dp(28) },
   name: { ...typography.headlineLg, color: colors.text, paddingVertical: spacing.sm, paddingHorizontal: 0, minHeight: dp(48), textAlignVertical: 'center' },
   locationHeading: { textAlign: 'center', padding: spacing.lg, paddingBottom: 0 },
-  locationInput: { minHeight: dp(54), fontSize: sp(16), color: colors.text, textAlign: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   prompt: { gap: spacing.xs, marginHorizontal: spacing.lg, marginTop: spacing.md, padding: spacing.md, borderRadius: dp(12), backgroundColor: colors.primarySoft },
   promptText: { textAlign: 'center' }, promptActions: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.xs },
   error: { color: colors.dangerSoftText }, locationError: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },

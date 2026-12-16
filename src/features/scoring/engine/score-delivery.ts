@@ -3,7 +3,15 @@ import { t } from '@/i18n';
 import type { Delivery, DeliveryInput, ScoreState } from '../types';
 
 export const oversLabel = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`;
-export const bowlerQuota = (score: ScoreState) => Math.ceil(score.oversLimit / 5) * 6;
+export const bowlerQuota = (score: ScoreState) => (score.oversPerBowler ?? score.oversLimit) * 6;
+
+/** Who may bowl the next over. If only the last bowler is under the limit, it is waived so the innings can go on. */
+export function eligibleBowlers(score: ScoreState) {
+  const rested = Object.values(score.bowlers).filter((b) => b.id !== score.lastOver?.bowlerId);
+  const underLimit = rested.filter((b) => b.balls < bowlerQuota(score));
+  return underLimit.length > 0 ? underLimit : rested;
+}
+
 /** Wickets that end an innings: one fewer than the side, as the last batter has no partner. */
 export const allOutAt = (score: ScoreState) => Math.max(1, score.playingXi[score.battingTeam].length - 1);
 export const swapEnds = (score: ScoreState): ScoreState => ({
@@ -11,9 +19,7 @@ export const swapEnds = (score: ScoreState): ScoreState => ({
 });
 
 export function chooseBowler(score: ScoreState, id: string): ScoreState {
-  const bowler = score.bowlers[id];
-  if (!score.awaitingBowler || !bowler || score.complete ||
-      score.lastOver?.bowlerId === id || bowler.balls >= bowlerQuota(score)) {
+  if (!score.awaitingBowler || score.complete || !eligibleBowlers(score).some((b) => b.id === id)) {
     throw new Error(t('scoring.errors.chooseEligibleBowler'));
   }
   return { ...score, bowlerId: id, awaitingBowler: false };

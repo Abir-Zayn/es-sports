@@ -2,10 +2,10 @@ import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import X from 'lucide-react-native/icons/x';
 import { useState, type ComponentType, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIconTile, Text } from '@/components/ui';
+import { AppIconTile, SlideUpModal, Text } from '@/components/ui';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -20,7 +20,22 @@ export function CardDivider() {
   return <View style={styles.divider} />;
 }
 
-export function SelectionField<T extends string | number>({ label, icon: Icon, value, options, placeholder = '', onChange }: {
+/** A tappable row in a SettingsCard: icon, label, then the current value or a muted placeholder. */
+export function FieldRow({ label, icon: Icon, value, placeholder = '', onPress }: {
+  label: string; icon: Icon; value: string; placeholder?: string; onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  return <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} accessibilityHint="Opens choices"
+    onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Icon size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
+    <Text style={styles.label}>{label}</Text>
+    <Text muted style={styles.value}>{value || placeholder}</Text>
+    <ChevronDown size={sizes.iconSmall} color={colors.textMuted} />
+  </Pressable>;
+}
+
+export function SelectionField<T extends string | number>({ label, icon, value, options, placeholder, onChange }: {
   label: string; icon: Icon; value: T;
   options: readonly { value: T; label: string; detail?: string }[]; onChange: (value: T) => void;
   /** Shown muted when no option matches value, e.g. "Select district". */
@@ -31,14 +46,8 @@ export function SelectionField<T extends string | number>({ label, icon: Icon, v
   const styles = useThemedStyles(createStyles);
   const selected = options.find((option) => option.value === value)?.label ?? '';
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${selected}`} accessibilityHint="Opens choices"
-      onPress={() => setOpen(true)} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Icon size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
-      <Text style={styles.label}>{label}</Text>
-      <Text muted style={styles.value}>{selected || placeholder}</Text>
-      <ChevronDown size={sizes.iconSmall} color={colors.textMuted} />
-    </Pressable>
-    <Modal visible={open} transparent animationType="none" onRequestClose={() => setOpen(false)}>
+    <FieldRow label={label} icon={icon} value={selected} placeholder={placeholder} onPress={() => setOpen(true)} />
+    <SlideUpModal visible={open} onClose={() => setOpen(false)}>
       <View style={styles.overlay}>
         <SafeAreaView edges={['bottom']} style={styles.sheet} accessibilityViewIsModal>
           <View style={styles.sheetHeader}><Text variant="heading" accessibilityRole="header">{label}</Text>
@@ -54,7 +63,7 @@ export function SelectionField<T extends string | number>({ label, icon: Icon, v
           </ScrollView>
         </SafeAreaView>
       </View>
-    </Modal>
+    </SlideUpModal>
   </>;
 }
 
@@ -63,7 +72,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   row: { minHeight: dp(68), paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
   label: { flexGrow: 1 }, value: { flexShrink: 1, textAlign: 'right', maxWidth: '53%', ...typography.bodyMd },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: dp(48), marginRight: spacing.lg },
-  pressed: { transform: [{ scale: 0.95 }] }, overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
+  pressed: { transform: [{ scale: 0.95 }] }, overlay: { flex: 1, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg, maxHeight: '80%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: spacing.lg },
   option: { minHeight: dp(64), padding: sizes.cardPaddingTight, marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md,

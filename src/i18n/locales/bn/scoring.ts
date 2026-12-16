@@ -177,6 +177,7 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.over.bowlerA11y': '{{name}}। {{status}}',
   'scoring.over.justBowled': 'আগের ওভার করেছেন',
   'scoring.over.quotaDone': 'কোটা শেষ',
+  'scoring.over.noLimit': 'সীমা নেই',
   'scoring.over.oversLeftA11y': '{{count}} ওভার বাকি',
   'scoring.over.overLeftOne': '{{count}} ওভার বাকি',
   'scoring.over.oversLeftShort': '{{count}} বাকি',

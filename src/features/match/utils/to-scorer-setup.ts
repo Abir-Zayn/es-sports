@@ -21,10 +21,11 @@ export function toScorerSetup(setup: FriendlyMatchSetup, creatorId: string): Mat
   return {
     title: `Friendly · ${a} vs ${b}`,
     teams: { KK: scorerTeam(setup.teamA, a), CS: scorerTeam(setup.teamB, b) },
-    playersPerSide: setup.playersPerSide, preset: true,
+    playersPerSide: null, preset: true,
     scorerIds: scorer && scorer !== creatorId ? [scorer] : [],
     tossWinner: setup.toss.winner === 'teamA' ? 'KK' : 'CS', decision: setup.toss.decision,
     playingXi: { KK: playing(setup.teamA), CS: playing(setup.teamB) },
     strikerId: '', nonStrikerId: '', bowlerId: '', recordShots: true, oversLimit: setup.overs,
+    oversPerBowler: setup.oversPerBowler,
   };
 }

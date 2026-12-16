@@ -6,6 +6,7 @@ import CreateTournamentScreen from '@/app/tournament/create';
 import { ThemeProvider } from '@/theme';
 
 import { emptyDraft, localDateKey } from '../draft';
+import { addVenue } from '../../data/venues-repository';
 import { loadDraft } from '../draft-storage';
 import { currentSnackbar } from '@/components/ui/snackbar';
 
@@ -13,6 +14,7 @@ const mockReplace = jest.fn();
 const mockPush = jest.fn();
 const mockPublish = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('../../data/venues-repository', () => ({ venuesKey: ['venues'], fetchVenues: jest.fn(), addVenue: jest.fn() }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
   useLocalSearchParams: () => ({}), useFocusEffect: jest.fn(), Stack: { Screen: () => null },
@@ -39,7 +41,7 @@ async function show() {
 }
 
 describe('publishing from the create screen', () => {
-  beforeEach(() => { jest.clearAllMocks(); jest.mocked(loadDraft).mockResolvedValue(null); });
+  beforeEach(() => { jest.clearAllMocks(); jest.mocked(loadDraft).mockResolvedValue(null); jest.mocked(addVenue).mockRejectedValue(new Error('offline')); });
 
   it('refuses an incomplete setup before the server is called', async () => {
     await show();
@@ -55,6 +57,7 @@ describe('publishing from the create screen', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Publish tournament' }));
     await waitFor(() => expect(mockPublish).toHaveBeenCalledWith(valid));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournament/[id]', params: { id: 'f5c00000-0000-4000-8000-000000000001' } }));
+    expect(addVenue).toHaveBeenCalledWith({ city: valid.city, venue: valid.venue });
   });
 
   it('publishes before Add teams, so the Teams screen works on the real tournament', async () => {
@@ -75,5 +78,6 @@ describe('publishing from the create screen', () => {
     await waitFor(() => expect(currentSnackbar()).toMatch(/Check the details/));
     expect(mockReplace).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Tournament name').props.value).toBe('Port City Cup');
+    expect(addVenue).not.toHaveBeenCalled();
   });
 });

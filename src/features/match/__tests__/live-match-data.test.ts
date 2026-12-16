@@ -108,7 +108,7 @@ describe('loading a match to watch', () => {
     const view = await loadLiveMatch('friendly-1');
     expect(view).toEqual(stagedLiveView({ ...initialSetup, title: 'Friendly · Kings vs Strikers', preset: true, oversLimit: 8 }));
     expect(view.header).toMatchObject({ status: 'scheduled', label: 'FRIENDLY · 8 OVERS' });
-    expect(view.summary).toBe('Kings bat first · 8 overs a side');
+    expect(view.summary).toBe('Kings bat first · 8-over match');
   });
 
   it('says not found, never a sample match, when the lookup fails or finds nothing', async () => {

@@ -153,8 +153,8 @@ export type FriendlyMatchSetup = {
   id: string;
   matchType: 'friendly';
   overs: number;
-  /** How many players each side fields. Squads may carry up to the squad limit, the rest on the bench. */
-  playersPerSide: number;
+  /** The most overs one player may bowl, or null when the creator leaves the limit off. */
+  oversPerBowler: number | null;
   teamA: FriendlyTeamSquad;
   teamB: FriendlyTeamSquad;
   /** Account allowed to enter scores. The creator can always score as well. */

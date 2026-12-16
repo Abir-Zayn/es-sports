@@ -50,7 +50,6 @@ export const enMatch = {
 
   'match.header.friendly': 'FRIENDLY',
   'match.header.match': 'MATCH',
-  'match.header.label': '{{label}} · {{overs}} OVERS',
 
   'match.yetToBat': 'Yet to bat',
   'match.yetToStart': 'Yet to start',
@@ -58,8 +57,8 @@ export const enMatch = {
   'match.unknownPlayer': 'Unknown',
   'match.ovBatting': '{{overs}} ov · batting',
   'match.ovShort': '{{overs}} ov',
-  'match.batFirstSummary': '{{team}} bat first · {{overs}} overs a side',
-  'match.battingFirstSummary': '{{team}} batting first · {{overs}} overs a side',
+  'match.batFirstSummary': '{{team}} bat first · {{overs}}-over match',
+  'match.battingFirstSummary': '{{team}} batting first · {{overs}}-over match',
   'match.chaseReached': '{{team}} have reached the target',
   'match.chaseNeed': '{{team}} need {{runsText}} in {{ballsText}}',
   'match.runOne': '{{count}} run',
@@ -173,6 +172,7 @@ export const enMatch = {
   'match.info.friendlyMatch': 'Friendly match',
   'match.info.format': 'Format',
   'match.info.formatValue': '{{overs}} overs per side · {{players}} a side',
+  'match.info.formatOvers': '{{overs}}-over match',
   'match.info.status': 'Status',
   'match.info.result': 'Result',
   'match.info.started': 'Started',
