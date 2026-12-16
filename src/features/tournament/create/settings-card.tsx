@@ -8,11 +8,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIconTile, SlideUpModal, Text } from '@/components/ui';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+export type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
 export function SettingsCard({ children }: { children: ReactNode }) {
   const styles = useThemedStyles(createStyles);
   return <View style={styles.card}>{children}</View>;
+}
+
+/** The muted icon that starts a row. */
+export function RowIcon({ icon: Icon }: { icon: Icon }) {
+  const { colors } = useTheme();
+  return <Icon size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />;
 }
 
 export function CardDivider() {
@@ -21,16 +27,16 @@ export function CardDivider() {
 }
 
 /** A tappable row in a SettingsCard: icon, label, then the current value or a muted placeholder. */
-export function FieldRow({ label, icon: Icon, value, placeholder = '', onPress }: {
+export function FieldRow({ label, icon, value, placeholder = '', onPress }: {
   label: string; icon: Icon; value: string; placeholder?: string; onPress: () => void;
 }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} accessibilityHint="Opens choices"
     onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-    <Icon size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
+    <RowIcon icon={icon} />
     <Text style={styles.label}>{label}</Text>
-    <Text muted style={styles.value}>{value || placeholder}</Text>
+    <Text muted={!value} style={styles.value}>{value || placeholder}</Text>
     <ChevronDown size={sizes.iconSmall} color={colors.textMuted} />
   </Pressable>;
 }
@@ -69,9 +75,9 @@ export function SelectionField<T extends string | number>({ label, icon, value, 
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   card: { borderRadius: radius.lg, backgroundColor: colors.surface, ...shadows.card },
-  row: { minHeight: dp(68), paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
+  row: { minHeight: dp(64), paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   label: { flexGrow: 1 }, value: { flexShrink: 1, textAlign: 'right', maxWidth: '53%', ...typography.bodyMd },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: dp(48), marginRight: spacing.lg },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginHorizontal: spacing.lg },
   pressed: { transform: [{ scale: 0.95 }] }, overlay: { flex: 1, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg, maxHeight: '80%' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: spacing.lg },

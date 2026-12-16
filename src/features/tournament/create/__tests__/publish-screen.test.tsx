@@ -45,7 +45,7 @@ describe('publishing from the create screen', () => {
 
   it('refuses an incomplete setup before the server is called', async () => {
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Publish tournament' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
     expect(screen.getByText('Enter a tournament name of at least 3 characters.')).toBeTruthy();
     expect(mockPublish).not.toHaveBeenCalled();
   });
@@ -54,7 +54,7 @@ describe('publishing from the create screen', () => {
     jest.mocked(loadDraft).mockResolvedValue(valid);
     mockPublish.mockResolvedValue('f5c00000-0000-4000-8000-000000000001');
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Publish tournament' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(mockPublish).toHaveBeenCalledWith(valid));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournament/[id]', params: { id: 'f5c00000-0000-4000-8000-000000000001' } }));
     expect(addVenue).toHaveBeenCalledWith({ city: valid.city, venue: valid.venue });
@@ -64,7 +64,7 @@ describe('publishing from the create screen', () => {
     jest.mocked(loadDraft).mockResolvedValue(valid);
     mockPublish.mockResolvedValue('f5c00000-0000-4000-8000-000000000001');
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Add teams and staff' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Publish and add teams' }));
     await waitFor(() => expect(mockPublish).toHaveBeenCalledWith(valid));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith({ pathname: '/tournament/add-teams', params: { tournamentId: 'f5c00000-0000-4000-8000-000000000001' } }));
     expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournament/[id]', params: { id: 'f5c00000-0000-4000-8000-000000000001' } });
@@ -74,7 +74,7 @@ describe('publishing from the create screen', () => {
     jest.mocked(loadDraft).mockResolvedValue(valid);
     mockPublish.mockRejectedValue(Object.assign(new Error('x'), { code: '22023' }));
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Publish tournament' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(currentSnackbar()).toMatch(/Check the details/));
     expect(mockReplace).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Tournament name').props.value).toBe('Port City Cup');

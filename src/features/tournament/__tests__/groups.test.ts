@@ -1,14 +1,14 @@
-import { emptyDraft, fitTeams, teamPresets, teamRange, validateDraft } from '../create/draft';
+import { emptyDraft, fitTeams, teamRange, validateDraft } from '../create/draft';
 import { groupRoundRobin } from '../schedule-builder/generate';
 import { groupName, splitIntoGroups } from '../teams/group-teams';
 
 describe('team counts for a number of groups', () => {
-  it('allows any team count from max(6, 2 * groups) to 48 in steps of 1', () => {
-    expect(teamRange(1)).toEqual({ min: 6, max: 48, step: 1 });
-    expect(teamRange(2)).toEqual({ min: 6, max: 48, step: 1 });
-    expect(teamRange(3)).toEqual({ min: 6, max: 48, step: 1 });
-    expect(teamRange(5)).toEqual({ min: 10, max: 48, step: 1 });
-    expect(teamRange(8)).toEqual({ min: 16, max: 48, step: 1 });
+  it('allows any team count from max(6, 2 * groups) to 48', () => {
+    expect(teamRange(1)).toEqual({ min: 6, max: 48 });
+    expect(teamRange(2)).toEqual({ min: 6, max: 48 });
+    expect(teamRange(3)).toEqual({ min: 6, max: 48 });
+    expect(teamRange(5)).toEqual({ min: 10, max: 48 });
+    expect(teamRange(8)).toEqual({ min: 16, max: 48 });
   });
 
   it('clamps to the allowed range without forcing multiples', () => {
@@ -17,11 +17,6 @@ describe('team counts for a number of groups', () => {
     expect(fitTeams(8, 3)).toBe(8);
     expect(fitTeams(48, 7)).toBe(48);
     expect(fitTeams(8, 6)).toBe(12);
-  });
-
-  it('offers only quick picks that fit', () => {
-    expect(teamPresets(4)).toEqual([8, 12, 16, 20, 24, 32]);
-    for (let g = 1; g <= 8; g++) teamPresets(g).forEach((n) => expect(fitTeams(n, g)).toBe(n));
   });
 
   it('allows uneven group sizes like 21 teams in 2 groups, and refuses fewer than 2 per group', () => {

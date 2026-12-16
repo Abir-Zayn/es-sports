@@ -1,24 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import ArrowRight from 'lucide-react-native/icons/arrow-right';
-import FileText from 'lucide-react-native/icons/file-text';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOTTOM_NAV_CLEARANCE } from '@/components/navigation/bottom-nav';
-import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
+import { Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
-import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { formatDate } from '@/i18n';
+import { dp, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { CricketGroundHero } from './cricket-ground-hero';
-import { oversLabel } from './draft';
+import { dateRange } from '../real/overview/overview-status';
+import { isDateKey, oversLabel } from './draft';
 import { clearDraft, draftQueryKey, loadDraft } from './draft-storage';
 import { MyTournamentsSection } from './my-tournaments-section';
+import { OrganizerCard } from './organizer-card';
 
 export function TournamentDraftsScreen() {
   const router = useRouter();
-  const { saved } = useLocalSearchParams<{ saved?: string }>();
   const { session } = useAuth();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -40,7 +40,8 @@ export function TournamentDraftsScreen() {
       { text: 'Delete', style: 'destructive', onPress: () => deletion.mutate() },
     ]);
   };
-  const draftName = draft?.name || 'Untitled tournament';
+  const draftName = draft?.name.trim() || 'Untitled tournament';
+  const draftDates = draft && isDateKey(draft.startDate) && isDateKey(draft.endDate) ? dateRange(draft.startDate, draft.endDate, formatDate) : '';
   // The stadium fills the top fifth of the screen, status bar included; taller if the notch needs it.
   const heroHeight = Math.max(insets.top + dp(96), Math.round(windowHeight * 0.2));
 
@@ -70,30 +71,16 @@ export function TournamentDraftsScreen() {
           ) : draft ? (
             <View style={styles.draftSection}>
               <Text variant="heading" accessibilityRole="header">Your draft</Text>
-              <Card padding="none">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Continue setup for ${draftName}`}
-                  onPress={openSetup}
-                  style={({ pressed }) => [styles.draftRow, pressed && styles.pressed]}
-                >
-                  <AppIconTile icon={FileText} borderRadius={radius.md} backgroundColor={colors.primarySoft} iconColor={colors.link} />
-                  <View style={styles.draftDetails}>
-                    <Text variant="headlineMd">{draftName}</Text>
-                    <Text variant="caption" muted>{draft.city || 'Location to be added'}</Text>
-                    <Text variant="caption" muted>{`${oversLabel(draft.overs)} · ${draft.teams} teams`}</Text>
-                    <Text style={styles.link}>Continue setup</Text>
-                  </View>
-                  <ArrowRight size={sizes.iconSmall} color={colors.link} />
-                </Pressable>
-                <View style={styles.draftFooter}>
-                  <Text variant="caption" muted style={styles.draftNote}>
-                    {saved === '1' ? <Text variant="caption" accessibilityLiveRegion="polite">Draft saved. </Text> : null}
-                    Private to your account on this device.
-                  </Text>
-                  <Button label="Delete draft" variant="ghost" loading={deletion.isPending} onPress={confirmDelete} />
-                </View>
-              </Card>
+              <OrganizerCard
+                name={draftName}
+                imageUri={draft.profileUri || draft.coverUri}
+                detail={[draft.city, draftDates].filter(Boolean).join(' · ') || 'No place or dates yet'}
+                badge={{ label: 'Draft', bg: colors.primarySoft, ink: colors.link }}
+                format={`${oversLabel(draft.overs)} · ${draft.teams} teams`}
+                openLabel={`Continue setup for ${draftName}`}
+                onPress={openSetup}
+                onDelete={confirmDelete}
+              />
               <ErrorSnackbar message={deletion.isError ? 'Could not delete your draft. Please try again.' : null} />
             </View>
           ) : null /* New tournaments start from the + button in the bottom bar. */}
@@ -128,14 +115,4 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     paddingTop: spacing.sm,
   },
   draftSection: { gap: spacing.md },
-  draftRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: sizes.cardPaddingTight },
-  draftDetails: { flex: 1, gap: spacing.xs },
-  link: { ...typography.labelMd, color: colors.link, marginTop: spacing.xs },
-  draftFooter: {
-    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border,
-    paddingStart: sizes.cardPaddingTight, paddingEnd: spacing.sm,
-  },
-  draftNote: { flexGrow: 1, flexBasis: dp(130) },
-  pressed: { transform: [{ scale: 0.95 }] },
 });

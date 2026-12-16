@@ -1,107 +1,96 @@
+import CalendarCheck from 'lucide-react-native/icons/calendar-check';
+import DoorClosed from 'lucide-react-native/icons/door-closed';
+import DoorOpen from 'lucide-react-native/icons/door-open';
+import History from 'lucide-react-native/icons/rotate-ccw-clock';
 import MapPin from 'lucide-react-native/icons/map-pin';
-import Plus from 'lucide-react-native/icons/plus';
-import Users from 'lucide-react-native/icons/users';
-import UsersRound from 'lucide-react-native/icons/users-round';
-import Volleyball from 'lucide-react-native/icons/volleyball';
+import Trophy from 'lucide-react-native/icons/trophy';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Button, ErrorSnackbar, Text } from '@/components/ui';
+import { ErrorSnackbar, Text } from '@/components/ui';
 import { dp, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { CoverPicker, ProfilePhotoPicker } from './cover-picker';
-import { DatePicker } from './date-picker';
+import { DatePair, DatePicker } from './date-picker';
 import { districtOptions } from './districts';
-import { fitTeams, GROUPS, OVERS, oversFormatName, oversPresets, teamPresets, teamRange, type DraftErrors, type TournamentDraft } from './draft';
-import { NumberChoiceField } from './number-choice-field';
+import type { DraftErrors, TournamentDraft } from './draft';
+import { MatchFormatCard } from './match-format-card';
 import type { SavedLocation } from './saved-location';
-import { CardDivider, SelectionField, SettingsCard } from './settings-card';
-import { RegistrationFields, SquadMemberFields } from './squad-format-fields';
+import { CardDivider, RowIcon, SelectionField, SettingsCard } from './settings-card';
 import { VenueField } from './venue-field';
 
 type Props = {
-  draft: TournamentDraft; errors: DraftErrors; onBusyChange: (busy: boolean) => void; onAddTeams: () => void;
+  draft: TournamentDraft; errors: DraftErrors; onBusyChange: (busy: boolean) => void;
   onChange: <K extends keyof TournamentDraft>(key: K, value: TournamentDraft[K]) => void;
-  /** Locations used on this device, latest first. The latest is offered while the location is empty, until dismissed. */
-  savedLocations: SavedLocation[]; locationDismissed: boolean; onDismissSavedLocation: () => void;
+  /** Locations used on this device, latest first. The latest is offered while the location is empty. */
+  savedLocations: SavedLocation[];
   /** A ground that no list has yet was added. */
   onAddVenue: (location: SavedLocation) => void;
 };
 
-export function TournamentFields({ draft, errors, onChange, onBusyChange, onAddTeams, savedLocations, locationDismissed, onDismissSavedLocation, onAddVenue }: Props) {
+export function TournamentFields({ draft, errors, onChange, onBusyChange, savedLocations, onAddVenue }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [photoError, setPhotoError] = useState('');
-  const savedLocation = locationDismissed ? undefined : savedLocations[0];
+  const lastUsed = draft.city || draft.venue ? undefined : savedLocations[0];
+  const locationError = errors.city ?? errors.venue;
   const setLocation = ({ city, venue }: SavedLocation) => { onChange('city', city); onChange('venue', venue); };
   return <View style={styles.stack}>
-    <View>
-      <View style={styles.artwork}>
-        <CoverPicker uri={draft.coverUri} onChange={(uri) => onChange('coverUri', uri)} onBusyChange={onBusyChange} onError={setPhotoError} />
-        <ProfilePhotoPicker uri={draft.profileUri} onChange={(uri) => onChange('profileUri', uri)} onBusyChange={onBusyChange} onError={setPhotoError} />
-      </View>
+    <View style={styles.artwork}>
+      <CoverPicker uri={draft.coverUri} onChange={(uri) => onChange('coverUri', uri)} onBusyChange={onBusyChange} onError={setPhotoError} />
+      <ProfilePhotoPicker uri={draft.profileUri} onChange={(uri) => onChange('profileUri', uri)} onBusyChange={onBusyChange} onError={setPhotoError} />
       <ErrorSnackbar message={photoError} />
     </View>
-    <View style={styles.nameWrap}>
-      <TextInput accessibilityLabel="Tournament name" placeholder="Tournament name…" placeholderTextColor={colors.textMuted}
-        selectionColor={colors.primary} value={draft.name} onChangeText={(name) => onChange('name', name)} maxLength={80}
-        multiline autoCapitalize="words" style={styles.name} />
+    <SettingsCard>
+      <View style={styles.nameRow}>
+        <RowIcon icon={Trophy} />
+        <TextInput accessibilityLabel="Tournament name" placeholder="Tournament name" placeholderTextColor={colors.textMuted}
+          selectionColor={colors.primary} value={draft.name} onChangeText={(name) => onChange('name', name)} maxLength={80}
+          multiline autoCapitalize="words" style={styles.name} />
+      </View>
       {errors.name ? <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">{errors.name}</Text> : null}
-    </View>
-    <SettingsCard>
-      <DatePicker label="Start date" value={draft.startDate} onChange={(value) => onChange('startDate', value)} error={errors.startDate} />
       <CardDivider />
-      <DatePicker label="End date" value={draft.endDate} minimumDate={draft.startDate} onChange={(value) => onChange('endDate', value)} error={errors.endDate} />
-    </SettingsCard>
-    <SettingsCard>
-      <Text style={styles.locationHeading}>Tournament location</Text>
-      {savedLocation && !draft.city && !draft.venue ? <View style={styles.prompt} accessibilityLiveRegion="polite">
-        <Text variant="caption" muted style={styles.promptText}>Use your last location?</Text>
-        <Text style={styles.promptText}>{`${savedLocation.city} · ${savedLocation.venue}`}</Text>
-        <View style={styles.promptActions}>
-          <Button label="No" variant="ghost" size="compact" onPress={onDismissSavedLocation} />
-          <Button label="Yes, fill it in" variant="secondary" size="compact"
-            onPress={() => setLocation(savedLocation)} />
-        </View>
-      </View> : null}
-      <SelectionField label="District" icon={MapPin} placeholder="Select district" value={draft.city} options={districtOptions}
+      <DatePair>
+        <DatePicker label="Start date" value={draft.startDate} onChange={(value) => onChange('startDate', value)} error={errors.startDate} />
+        <DatePicker label="End date" icon={CalendarCheck} value={draft.endDate} minimumDate={draft.startDate} onChange={(value) => onChange('endDate', value)} error={errors.endDate} />
+      </DatePair>
+      <CardDivider />
+      <SelectionField label="District" icon={MapPin} placeholder="Select" value={draft.city} options={districtOptions}
         onChange={(city) => { if (city !== draft.city) setLocation({ city, venue: '' }); }} />
       <CardDivider />
       <VenueField city={draft.city} venue={draft.venue} saved={savedLocations} onPick={setLocation} onAdd={onAddVenue} />
-      {errors.city || errors.venue ? <Text variant="caption" style={[styles.error, styles.locationError]} accessibilityLiveRegion="polite">{errors.city ?? errors.venue}</Text> : null}
+      {locationError ? <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">{locationError}</Text> : null}
+      {lastUsed ? <>
+        <CardDivider />
+        <Pressable accessibilityRole="button" accessibilityLabel={`Use ${lastUsed.venue}, ${lastUsed.city}`} onPress={() => setLocation(lastUsed)}
+          style={({ pressed }) => [styles.lastUsed, pressed && styles.pressed]}>
+          <RowIcon icon={History} />
+          <Text muted numberOfLines={1} style={styles.lastUsedPlace}>{`Last used: ${lastUsed.venue}, ${lastUsed.city}`}</Text>
+          <Text style={styles.use}>Use</Text>
+        </Pressable>
+      </> : null}
     </SettingsCard>
+    <MatchFormatCard draft={draft} errors={errors} onChange={onChange} />
     <SettingsCard>
-      <NumberChoiceField label="Overs" icon={Volleyball} unit="overs" value={draft.overs} min={OVERS.min} max={OVERS.max}
-        presets={oversPresets} describe={oversFormatName} editable onChange={(value) => onChange('overs', value)} />
-      <CardDivider />
-      <NumberChoiceField label="Total Groups" icon={UsersRound} unit="groups" value={draft.groups} min={GROUPS.min} max={GROUPS.max}
-        presets={[1, 2, 3, 4, 6, 8]}
-        onChange={(groups) => { onChange('groups', groups); onChange('teams', fitTeams(draft.teams, groups)); }} />
-      <CardDivider />
-      <NumberChoiceField label="Total Teams" icon={Users} unit="teams" value={draft.teams} {...teamRange(draft.groups)}
-        presets={teamPresets(draft.groups)} onChange={(value) => onChange('teams', value)} />
-      {errors.teams ? <Text variant="caption" style={[styles.error, styles.locationError]} accessibilityLiveRegion="polite">{errors.teams}</Text> : null}
-      <SquadMemberFields draft={draft} errors={errors} onChange={onChange} />
-    </SettingsCard>
-    <RegistrationFields draft={draft} errors={errors} onChange={onChange} />
-    <SettingsCard>
-      <Pressable accessibilityRole="button" accessibilityLabel="Add teams and staff" onPress={onAddTeams}
-        style={({ pressed }) => [styles.addTeams, pressed && styles.pressed]}>
-        <Users size={dp(20)} color={colors.textMuted} strokeWidth={1.6} />
-        <View style={styles.addCopy}><Text>Add teams</Text><Text variant="caption" muted>Publishes the tournament, then create teams and invite owners and moderators</Text></View>
-        <Plus size={dp(20)} color={colors.link} />
-      </Pressable>
+      <DatePair>
+        <DatePicker label="Registration opens" icon={DoorOpen} emptyLabel="Now" value={draft.registrationOpens}
+          onChange={(value) => onChange('registrationOpens', value)} error={errors.registrationOpens} />
+        <DatePicker label="Registration closes" icon={DoorClosed} emptyLabel="No deadline" value={draft.registrationDeadline} minimumDate={draft.registrationOpens}
+          onChange={(value) => onChange('registrationDeadline', value)} error={errors.registrationDeadline} />
+      </DatePair>
     </SettingsCard>
   </View>;
 }
+
 const createStyles = (colors: Palette) => StyleSheet.create({
-  stack: { gap: spacing.xl }, nameWrap: { gap: spacing.sm },
-  artwork: { paddingBottom: dp(28) },
-  name: { ...typography.headlineLg, color: colors.text, paddingVertical: spacing.sm, paddingHorizontal: 0, minHeight: dp(48), textAlignVertical: 'center' },
-  locationHeading: { textAlign: 'center', padding: spacing.lg, paddingBottom: 0 },
-  prompt: { gap: spacing.xs, marginHorizontal: spacing.lg, marginTop: spacing.md, padding: spacing.md, borderRadius: dp(12), backgroundColor: colors.primarySoft },
-  promptText: { textAlign: 'center' }, promptActions: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.xs },
-  error: { color: colors.dangerSoftText }, locationError: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
-  addTeams: { minHeight: dp(76), padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md }, addCopy: { flex: 1, gap: spacing.xs },
-  pressed: { transform: [{ scale: 0.95 }] },
+  stack: { gap: spacing.lg },
+  // Room for the half of the profile photo that hangs below the cover.
+  artwork: { paddingBottom: dp(32) },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg },
+  name: { ...typography.headlineLg, flex: 1, color: colors.text, paddingHorizontal: 0, paddingVertical: spacing.lg, minHeight: dp(64), textAlignVertical: 'center' },
+  error: { color: colors.dangerSoftText, paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
+  lastUsed: { minHeight: dp(52), paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  lastUsedPlace: { flex: 1 },
+  use: { ...typography.labelMd, color: colors.link },
+  pressed: { opacity: 0.65 },
 });

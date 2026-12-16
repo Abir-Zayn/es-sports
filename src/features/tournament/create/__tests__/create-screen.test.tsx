@@ -59,33 +59,30 @@ describe('create tournament form', () => {
     findVenues.mockResolvedValue([]); shareVenue.mockResolvedValue();
     pick.mockResolvedValue({ canceled: true, assets: null });
   });
-  it('shows all requested fields together, with Add teams checking the setup first', async () => {
+  it('shows every field once, and Publish and add teams checks the setup first', async () => {
     await show();
     expect(await screen.findByRole('button', { name: 'Add tournament cover' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add tournament profile photo' })).toBeTruthy();
-    expect(screen.queryByText('Add tournament cover')).toBeNull();
     expect(screen.getByLabelText('Tournament name')).toBeTruthy();
-    for (const name of ['Start date, Choose a date', 'End date, Choose a date']) {
+    for (const name of ['Start date, Choose a date', 'End date, Choose a date', 'Registration opens, Now', 'Registration closes, No deadline']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
-    // Overs and teams are set inline, and there is no knockout format to choose.
-    expect(screen.getByRole('radio', { name: '20 overs', checked: true })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: '8 teams', checked: true })).toBeTruthy();
-    expect(screen.queryByText('Knockout type')).toBeNull();
-    // Add teams publishes first, so an incomplete setup stops at the form instead of opening the teams screen.
-    await fireEvent.press(screen.getByRole('button', { name: 'Add teams and staff' }));
+    // Each number is one row: no quick-pick chips repeating it.
+    for (const label of ['Overs, 20 overs', 'Teams, 8 teams', 'Groups, 1 groups', 'Players a side, 11 players', 'Substitutes, 0 substitutes']) {
+      expect(screen.getByLabelText(label)).toBeTruthy();
+    }
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    // It publishes first, so an incomplete setup stops at the form instead of opening the teams screen.
+    await fireEvent.press(screen.getByRole('button', { name: 'Publish and add teams' }));
     expect(screen.getByText('Enter a tournament name of at least 3 characters.')).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
-    expect(screen.queryByText('Continue to format')).toBeNull();
   });
-  it('validates and saves the form with any number of overs', async () => {
+  it('saves a filled form with typed and stepped numbers', async () => {
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Save tournament draft' }));
-    expect(screen.getByText('Enter a tournament name of at least 3 characters.')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Tournament name'), valid.name);
+    await fireEvent.changeText(await screen.findByLabelText('Tournament name'), valid.name);
     await fireEvent.press(screen.getByRole('button', { name: /^District,/ }));
     await fireEvent.press(screen.getByRole('radio', { name: valid.city }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Ground or venue, ' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Ground, ' }));
     await fireEvent.changeText(screen.getByLabelText('Search or add a ground'), ` ${valid.venue} `);
     await fireEvent.press(screen.getByRole('button', { name: `Add ${valid.venue} in ${valid.city}` }));
     expect(shareVenue).toHaveBeenCalledWith({ city: valid.city, venue: valid.venue });
@@ -94,36 +91,67 @@ describe('create tournament form', () => {
       await fireEvent.press(screen.getByRole('button', { name: `${label}, Choose a date` }));
       await fireEvent.press(screen.getByRole('button', { name: formatDate(today) }));
     }
-    await fireEvent.press(screen.getByRole('radio', { name: '12 overs' }));
+    await fireEvent.changeText(screen.getByLabelText('Overs, 20 overs'), '12');
     await fireEvent.press(screen.getByRole('button', { name: 'More overs' }));
-    await fireEvent.press(screen.getByRole('radio', { name: '20 teams' }));
+    await fireEvent.changeText(screen.getByLabelText('Teams, 8 teams'), '20');
     await fireEvent.press(screen.getByRole('button', { name: 'Fewer teams' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Save tournament draft' }));
-    await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, overs: 13, teams: 19 }));
-    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournaments', params: { saved: '1' } });
+    await fireEvent.press(screen.getByRole('tab', { name: 'Leather' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, overs: 13, teams: 19, ball: 'Leather' }));
+    expect(mockReplace).toHaveBeenCalledWith('/tournaments');
+    expect(currentSnackbar()).toBe('Draft saved.');
     expect(remember).toHaveBeenCalledWith('organizer', expect.objectContaining({ city: valid.city, venue: valid.venue }));
   });
-  it('offers the last saved location while the location is empty, and fills it on yes', async () => {
-    loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
+  it('keeps a typed number in range: caps it while typing, raises it on leaving, and restores it when left empty', async () => {
     await show();
-    expect(await screen.findByText('Sylhet · Stadium Ground')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Yes, fill it in' }));
-    expect(screen.getByRole('button', { name: 'District, Sylhet' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Ground or venue, Stadium Ground' })).toBeTruthy();
-    expect(screen.queryByText('Use your last location?')).toBeNull();
+    const overs = () => screen.getByLabelText(/^Overs,/);
+    await screen.findByLabelText('Overs, 20 overs');
+    await fireEvent(overs(), 'focus');
+    expect(screen.getByText('4 to 50')).toBeTruthy();
+    await fireEvent.changeText(overs(), '99');
+    expect(screen.getByLabelText('Overs, 50 overs')).toBeTruthy();
+    await fireEvent.changeText(overs(), '2');
+    await fireEvent(overs(), 'blur');
+    expect(screen.getByLabelText('Overs, 4 overs').props.value).toBe('4');
+    expect(screen.queryByText('4 to 50')).toBeNull();
+    await fireEvent(overs(), 'focus');
+    await fireEvent.changeText(overs(), '');
+    await fireEvent(overs(), 'blur');
+    expect(screen.getByLabelText('Overs, 4 overs').props.value).toBe('4');
   });
-  it('hides the saved location on no and leaves the location empty', async () => {
+  it('adds substitutes on top of the side and moves the team count with the groups', async () => {
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: 'More substitutes' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'More substitutes' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Fewer players' }));
+    await fireEvent.changeText(screen.getByLabelText(/^Groups,/), '6');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith('organizer',
+      { ...emptyDraft, playersPerSide: 10, minSquad: 10, maxSquad: 12, hasBench: true, groups: 6, teams: 12 }));
+  });
+  it('clears an optional registration date, but offers no clearing of a required one', async () => {
+    load.mockResolvedValue({ ...valid, registrationDeadline: today });
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: `Start date, ${formatDate(today)}` }));
+    expect(screen.queryByRole('button', { name: 'Clear date' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    await fireEvent.press(screen.getByRole('button', { name: `Registration closes, ${formatDate(today)}` }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear date' }));
+    expect(screen.getByRole('button', { name: 'Registration closes, No deadline' })).toBeTruthy();
+  });
+  it('offers the last used location while the location is empty, and fills it in one tap', async () => {
     loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'No' }));
-    expect(screen.queryByText('Use your last location?')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Ground or venue, ' })).toBeTruthy();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Use Stadium Ground, Sylhet' }));
+    expect(screen.getByRole('button', { name: 'District, Sylhet' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ground, Stadium Ground' })).toBeTruthy();
+    expect(screen.queryByText(/^Last used/)).toBeNull();
   });
   it('picks a ground another organizer added, listing the user’s own once, and clears it when the district changes', async () => {
     loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
     findVenues.mockResolvedValue([{ city: 'Sylhet', venue: 'stadium ground' }, { city: 'Dhaka', venue: 'Abahani Field' }]);
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Ground or venue, ' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ground, ' }));
     expect(await screen.findByRole('button', { name: 'Abahani Field, Dhaka' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /^stadium ground, Sylhet$/i })).toHaveLength(1);
     // Without a district a new ground has nowhere to go.
@@ -132,23 +160,23 @@ describe('create tournament form', () => {
     await fireEvent.changeText(screen.getByLabelText('Search or add a ground'), 'abahani');
     await fireEvent.press(await screen.findByRole('button', { name: 'Abahani Field, Dhaka' }));
     expect(screen.getByRole('button', { name: 'District, Dhaka' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Ground or venue, Abahani Field' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ground, Abahani Field' })).toBeTruthy();
     expect(shareVenue).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'District, Dhaka' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Khulna' }));
-    expect(screen.getByRole('button', { name: 'Ground or venue, ' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ground, ' })).toBeTruthy();
   });
   it('offline: lists the user’s own grounds and keeps a new one on the form', async () => {
     load.mockResolvedValue({ ...emptyDraft, city: 'Sylhet' });
     loadLocation.mockResolvedValue([{ city: 'Sylhet', venue: 'Stadium Ground' }]);
     findVenues.mockRejectedValue(new Error('offline')); shareVenue.mockRejectedValue(new Error('offline'));
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Ground or venue, ' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Ground, ' }));
     expect(await screen.findByRole('button', { name: 'Stadium Ground, Sylhet' })).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Search or add a ground'), 'Tea Garden');
     await fireEvent.press(screen.getByRole('button', { name: 'Add Tea Garden in Sylhet' }));
     await waitFor(() => expect(currentSnackbar()).toMatch(/Publishing will try again/));
-    expect(screen.getByRole('button', { name: 'Ground or venue, Tea Garden' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ground, Tea Garden' })).toBeTruthy();
   });
   it('selects a cover and includes it in the saved draft', async () => {
     load.mockResolvedValue(valid);
@@ -156,7 +184,7 @@ describe('create tournament form', () => {
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: 'Add tournament cover' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Change tournament cover' })).toBeTruthy());
-    await fireEvent.press(screen.getByRole('button', { name: 'Save tournament draft' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, coverUri: 'file:///picked.jpg' }));
   });
   it('selects the tournament profile photo independently of the cover', async () => {
@@ -166,7 +194,7 @@ describe('create tournament form', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Add tournament profile photo' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Change tournament profile photo' })).toBeTruthy());
     expect(pick).toHaveBeenCalledWith(expect.objectContaining({ aspect: [1, 1], allowsEditing: true }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Save tournament draft' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...valid, coverUri: 'file:///cover.jpg', profileUri: 'file:///profile.jpg' }));
   });
   it('preserves existing values when photo selection or saving fails', async () => {
@@ -174,7 +202,7 @@ describe('create tournament form', () => {
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: 'Add tournament cover' }));
     await waitFor(() => expect(currentSnackbar()).toMatch('Photos unavailable'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Save tournament draft' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(currentSnackbar()).toBe('Could not save your draft. Your entries are still here. Please try again.'));
     expect(screen.getByDisplayValue(valid.name)).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
@@ -183,7 +211,7 @@ describe('create tournament form', () => {
     await show();
     await fireEvent.changeText(await screen.findByLabelText('Tournament name'), 'New Cup');
     await fireEvent.press(screen.getByRole('button', { name: 'Close tournament setup' }));
-    expect(screen.getByText('Keep your tournament?')).toBeTruthy();
+    expect(screen.getByText('Keep this tournament?')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Save draft and leave' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('organizer', { ...emptyDraft, name: 'New Cup' }));
   });
@@ -226,6 +254,13 @@ describe('create tournament form', () => {
     await fireEvent.press(await screen.findByRole('button', { name: `Continue setup for ${valid.name}` }));
     expect(screen.getByText('Published')).toBeTruthy();
     expect(mockPush).toHaveBeenCalledWith('/tournament/create');
+    expect(screen.getByText('Draft')).toBeTruthy();
+    expect(screen.getByRole('button', { name: `Delete ${valid.name}` })).toBeTruthy();
+  });
+  it('shows an empty draft without a place or dates', async () => {
+    load.mockResolvedValue(emptyDraft); await show(<TournamentDraftsScreen />);
+    expect(await screen.findByRole('button', { name: 'Continue setup for Untitled tournament' })).toBeTruthy();
+    expect(screen.getByText('No place or dates yet')).toBeTruthy();
   });
   it('keeps tournament navigation separate from the owner’s delete action', async () => {
     fetchMine.mockResolvedValue([{

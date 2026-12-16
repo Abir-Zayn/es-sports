@@ -38,8 +38,9 @@ describe('tournament draft squad and registration fields', () => {
     expect(draftToPayload('t1', restored)).toMatchObject({ players_per_side: 11, min_squad: 11, max_squad: 11 });
   });
 
-  it('needs a bench size once the bench is on, and saves the side plus the bench', () => {
-    expect(validateDraft({ ...valid, hasBench: true }, today).maxSquad).toMatch(/bench players/);
+  it('saves the side plus the bench, and a bench of none as one side', () => {
+    // Older drafts could switch the bench on without a size.
+    expect(validateDraft({ ...valid, hasBench: true }, today)).toEqual({});
     const benched = { ...valid, playersPerSide: 8, minSquad: 8, maxSquad: 11, hasBench: true };
     expect(validateDraft(benched, today)).toEqual({});
     expect(draftToPayload('t1', benched)).toMatchObject({ players_per_side: 8, min_squad: 8, max_squad: 11 });

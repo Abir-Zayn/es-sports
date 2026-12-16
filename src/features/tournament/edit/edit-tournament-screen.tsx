@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Volleyball from 'lucide-react-native/icons/volleyball';
+import CalendarCheck from 'lucide-react-native/icons/calendar-check';
+import DoorClosed from 'lucide-react-native/icons/door-closed';
+import DoorOpen from 'lucide-react-native/icons/door-open';
+import Timer from 'lucide-react-native/icons/timer';
 import X from 'lucide-react-native/icons/x';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
@@ -11,10 +14,10 @@ import { useAuth } from '@/features/auth';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { CoverPicker, ProfilePhotoPicker } from '../create/cover-picker';
-import { DatePicker } from '../create/date-picker';
-import { localDateKey, OVERS, oversFormatName, oversPresets, type DraftErrors } from '../create/draft';
-import { NumberChoiceField } from '../create/number-choice-field';
-import { CardDivider, SettingsCard } from '../create/settings-card';
+import { DatePair, DatePicker } from '../create/date-picker';
+import { localDateKey, OVERS, type DraftErrors } from '../create/draft';
+import { NumberStepperRow } from '../create/number-stepper-row';
+import { SettingsCard } from '../create/settings-card';
 import { tournamentErrorText } from '../data/tournament-errors';
 import { fetchTournament, fetchTournamentStaff, tournamentKey, type TournamentRecord } from '../data/tournament-repository';
 import { ConfirmSheet } from '../roster/components/confirm-sheet';
@@ -101,21 +104,22 @@ function EditTournamentForm({ record, userId, onDone }: { record: TournamentReco
         <ErrorSnackbar message={photoError} />
       </View>
       <SettingsCard>
-        <DatePicker label="Start date" value={form.startDate} onChange={(value) => change('startDate', value)} error={errors.startDate} />
-        <CardDivider />
-        <DatePicker label="End date" value={form.endDate} minimumDate={form.startDate} onChange={(value) => change('endDate', value)} error={errors.endDate} />
+        <DatePair>
+          <DatePicker label="Start date" value={form.startDate} onChange={(value) => change('startDate', value)} error={errors.startDate} />
+          <DatePicker label="End date" icon={CalendarCheck} value={form.endDate} minimumDate={form.startDate} onChange={(value) => change('endDate', value)} error={errors.endDate} />
+        </DatePair>
       </SettingsCard>
       <SettingsCard>
-        <NumberChoiceField label="Overs per side" icon={Volleyball} unit="overs" value={form.overs} min={OVERS.min} max={OVERS.max}
-          presets={oversPresets} describe={oversFormatName} onChange={(value) => change('overs', value)} />
-        <Text variant="caption" muted style={styles.hint}>Applies to matches that have not started. Matches already played keep their overs.</Text>
+        <NumberStepperRow label="Overs" icon={Timer} unit="overs" value={form.overs} min={OVERS.min} max={OVERS.max} onChange={(value) => change('overs', value)} />
+        <Text variant="caption" muted style={styles.hint}>Only changes matches that have not started.</Text>
       </SettingsCard>
       <SettingsCard>
-        <DatePicker label="Registration opens" value={form.registrationOpens} onChange={(value) => change('registrationOpens', value)} error={errors.registrationOpens} />
-        <CardDivider />
-        <DatePicker label="Registration deadline" value={form.registrationDeadline} minimumDate={form.registrationOpens}
-          onChange={(value) => change('registrationDeadline', value)} error={errors.registrationDeadline} />
-        <Text variant="caption" muted style={styles.hint}>Team owners add players inside this window. It must close by the start date.</Text>
+        <DatePair>
+          <DatePicker label="Registration opens" icon={DoorOpen} emptyLabel="Now" value={form.registrationOpens}
+            onChange={(value) => change('registrationOpens', value)} error={errors.registrationOpens} />
+          <DatePicker label="Registration closes" icon={DoorClosed} emptyLabel="No deadline" value={form.registrationDeadline} minimumDate={form.registrationOpens}
+            onChange={(value) => change('registrationDeadline', value)} error={errors.registrationDeadline} />
+        </DatePair>
       </SettingsCard>
       <ErrorSnackbar message={Object.values(errors).some(Boolean) ? 'Check the highlighted fields to save your changes.' : null} />
       <ErrorSnackbar message={save.isError ? `${tournamentErrorText(save.error)} Your changes are still here.` : null} />
@@ -131,7 +135,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, paddingBottom: spacing.lg },
   title: { flex: 1, ...typography.headlineLg, textAlign: 'center' },
   content: { paddingHorizontal: sizes.gutter, gap: spacing.lg, maxWidth: 600, width: '100%', alignSelf: 'center' },
-  artwork: { paddingBottom: dp(28) },
+  artwork: { paddingBottom: dp(32) },
   hint: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   error: { color: colors.dangerSoftText },
 });
