@@ -1,27 +1,30 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import CircleDot from 'lucide-react-native/icons/circle-dot';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Repeat from 'lucide-react-native/icons/repeat';
+import Shirt from 'lucide-react-native/icons/shirt';
+import Timer from 'lucide-react-native/icons/timer';
+import UserCog from 'lucide-react-native/icons/user-cog';
 
-import { Button, Text } from '@/components/ui';
+import { SettingsGroup, SettingsRow } from '@/components/ui';
 import { SyncPanel } from '@/features/team/sync/sync-panel';
 import { formatDate } from '@/i18n';
-import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { localDateKey, oversLabel } from '../create/draft';
-import { describeRules } from '../create/squad-formats';
 import { fetchTournamentTeams, tournamentKey, type StaffRecord, type TournamentRecord } from '../data/tournament-repository';
-import { FactTiles, OverviewCard, PersonRow, StatusCard, TeamsProgress } from './overview/overview-cards';
+import { OverviewSection, PersonRow, StatusCard, TeamsProgress } from './overview/overview-cards';
 import { dateRange, overviewStatus } from './overview/overview-status';
-import { CloseTournamentButton, TournamentWinnerCard } from './tournament-close-card';
+import { CloseTournamentRow, TournamentWinnerCard } from './tournament-close-card';
 
 type Props = { tournament: TournamentRecord; staff: StaffRecord[]; canManage: boolean; isOwner: boolean; userId: string; onManage: () => void };
 
 /**
- * Where the tournament stands, its rules, the teams that joined and who runs it, then the organiser's tools.
+ * Where the tournament stands, the teams that joined, its rules and who runs it, then the organiser's tools.
  * No tournament images here: the cover and profile photo belong on the Home card.
  */
 export function RealTournamentOverview({ tournament: t, staff, canManage, isOwner, userId, onManage }: Props) {
-  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const teams = useQuery({ queryKey: [...tournamentKey(t.id), 'teams'], queryFn: () => fetchTournamentTeams(t.id) });
   const today = localDateKey(new Date());
@@ -39,48 +42,47 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
       <StatusCard status={status} dates={dateRange(t.startDate, t.endDate, (d, p) => formatDate(d, p))}
         venue={`${t.venue}, ${t.city}`} registration={registration} />
 
-      <OverviewCard title="Format">
-        <FactTiles facts={[
-          { label: 'Overs', value: oversLabel(t.overs) },
-          { label: 'Ball', value: t.ball },
-          { label: t.groupsPlanned > 1 ? 'Groups' : 'Format', value: t.groupsPlanned > 1 ? String(t.groupsPlanned) : 'Round robin' },
-        ]} />
-        <Text muted>{describeRules({ playersPerSide: t.playersPerSide, minSquad: t.minSquad, maxSquad: t.maxSquad })}</Text>
-      </OverviewCard>
-
-      <OverviewCard title="Teams">
+      <OverviewSection title="Teams">
         <TeamsProgress joined={teams.data ? teams.data.length : null} planned={t.teamsPlanned} />
-      </OverviewCard>
+      </OverviewSection>
+
+      <OverviewSection title="Rules">
+        <SettingsGroup>
+          <SettingsRow icon={Timer} label="Match length" value={oversLabel(t.overs)} />
+          <SettingsRow icon={CircleDot} label="Ball" value={t.ball} />
+          {t.groupsPlanned > 1
+            ? <SettingsRow icon={LayoutGrid} label="Groups" value={String(t.groupsPlanned)} />
+            : <SettingsRow icon={Repeat} label="Format" value="Round robin" />}
+          <SettingsRow icon={Shirt} label="Players a side" value={`${t.playersPerSide} · squad ${t.minSquad} to ${t.maxSquad}`} />
+        </SettingsGroup>
+      </OverviewSection>
 
       {owner || moderators.length > 0 ? (
-        <OverviewCard title="Organisers">
-          {owner ? <PersonRow person={owner.user} role="Organiser" /> : null}
-          {moderators.map((member) => <PersonRow key={member.user.id} person={member.user} role="Moderator" />)}
-        </OverviewCard>
+        <OverviewSection title="Organisers">
+          <SettingsGroup>
+            {owner ? <PersonRow person={owner.user} role="Organiser" /> : null}
+            {moderators.map((member) => <PersonRow key={member.user.id} person={member.user} role="Moderator" />)}
+          </SettingsGroup>
+        </OverviewSection>
       ) : null}
 
       {showTools ? (
-        <View style={styles.tools}>
-          <Text accessibilityRole="header" style={styles.toolsHeading}>{'Organiser tools'.toUpperCase()}</Text>
-          {canManage ? <Button label="Manage teams and staff" onPress={onManage} /> : null}
-          {isOwner ? (
-            <Button label="Edit tournament" variant="secondary" onPress={() => router.push({ pathname: '/tournament/edit', params: { tournamentId: t.id } })} />
-          ) : null}
-        </View>
+        <OverviewSection title="Organiser tools">
+          <SettingsGroup>
+            {canManage ? <SettingsRow icon={UserCog} label="Manage teams and staff" onPress={onManage} /> : null}
+            {isOwner ? (
+              <SettingsRow icon={Pencil} label="Edit tournament" onPress={() => router.push({ pathname: '/tournament/edit', params: { tournamentId: t.id } })} />
+            ) : null}
+          </SettingsGroup>
+          {/* Closing is final, so it sits apart from the everyday tools. */}
+          {isOwner ? <CloseTournamentRow tournament={t} userId={userId} /> : null}
+        </OverviewSection>
       ) : null}
       {/* Once closed, the owner sends the results to each team's record. */}
       {isOwner && t.closedAt && teams.data && teams.data.length > 0 ? (
         <SyncPanel target={{ tournamentId: t.id }} teams={teams.data.map(({ team }) => ({
           id: team.id, name: team.name, short: team.shortName, tone: team.tone, logoUrl: team.logoUrl }))} />
       ) : null}
-      {/* Closing is final, so it sits apart from the everyday tools. */}
-      {isOwner ? <View style={styles.close}><CloseTournamentButton tournament={t} userId={userId} /></View> : null}
     </>
   );
 }
-
-const createStyles = (colors: Palette) => StyleSheet.create({
-  tools: { gap: spacing.md },
-  toolsHeading: { ...typography.labelUppercase, color: colors.textMuted },
-  close: { marginTop: spacing.lg },
-});
