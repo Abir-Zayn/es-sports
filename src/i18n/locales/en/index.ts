@@ -11,6 +11,7 @@ import { enNotifications } from './notifications';
 import { enProfile } from './profile';
 import { enScoring } from './scoring';
 import { enScoringHandover } from './scoring-handover';
+import { enStreaming } from './streaming';
 
 export const en = {
   ...enCommon,
@@ -26,6 +27,7 @@ export const en = {
   ...enMatchFriendly,
   ...enScoring,
   ...enScoringHandover,
+  ...enStreaming,
 } as const;
 
 export type TranslationKey = keyof typeof en;

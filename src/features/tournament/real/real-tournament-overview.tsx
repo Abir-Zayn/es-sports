@@ -9,6 +9,7 @@ import Timer from 'lucide-react-native/icons/timer';
 import UserCog from 'lucide-react-native/icons/user-cog';
 
 import { SettingsGroup, SettingsRow } from '@/components/ui';
+import { LiveStreamBanner, ManageStreamingEntry, useTournamentStream } from '@/features/streaming';
 import { SyncPanel } from '@/features/team/sync/sync-panel';
 import { formatDate } from '@/i18n';
 
@@ -26,6 +27,7 @@ type Props = { tournament: TournamentRecord; staff: StaffRecord[]; canManage: bo
  */
 export function RealTournamentOverview({ tournament: t, staff, canManage, isOwner, userId, onManage }: Props) {
   const router = useRouter();
+  const stream = useTournamentStream(t.id);
   const teams = useQuery({ queryKey: [...tournamentKey(t.id), 'teams'], queryFn: () => fetchTournamentTeams(t.id) });
   const today = localDateKey(new Date());
   const status = overviewStatus(t, today);
@@ -39,6 +41,7 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
   return (
     <>
       <TournamentWinnerCard tournament={t} />
+      <LiveStreamBanner stream={stream.data} title={t.name} />
       <StatusCard status={status} dates={dateRange(t.startDate, t.endDate, (d, p) => formatDate(d, p))}
         venue={`${t.venue}, ${t.city}`} registration={registration} />
 
@@ -70,6 +73,7 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
         <OverviewSection title="Organiser tools">
           <SettingsGroup>
             {canManage ? <SettingsRow icon={UserCog} label="Manage teams and staff" onPress={onManage} /> : null}
+            {isOwner ? <ManageStreamingEntry tournamentId={t.id} stream={stream.data} /> : null}
             {isOwner ? (
               <SettingsRow icon={Pencil} label="Edit tournament" onPress={() => router.push({ pathname: '/tournament/edit', params: { tournamentId: t.id } })} />
             ) : null}

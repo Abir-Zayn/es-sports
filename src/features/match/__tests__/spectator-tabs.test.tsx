@@ -23,12 +23,18 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: ReactNode }) => children,
 }));
 let mockView: LiveMatchViewData | undefined;
+let mockStream: { isLive: boolean; youtubeUrl: string | null; facebookUrl: string | null } | null = null;
+jest.mock('@/features/streaming', () => ({
+  ...jest.requireActual('@/features/streaming'),
+  useTournamentStream: () => ({ data: mockStream }),
+}));
 jest.mock('../server/use-live-match-data', () => ({
   useLiveMatchData: () => ({ data: mockView, isRefetching: false, refetch: jest.fn() }),
 }));
 
 const seeded = buildLiveView(seedMatch, seedPlayers, seedEvents);
 const show = (ui: ReactNode) => render(<ThemeProvider>{ui}</ThemeProvider>);
+beforeEach(() => { mockStream = null; });
 
 describe('scorecard tab', () => {
   beforeEach(() => { mockView = seeded; });
@@ -76,13 +82,30 @@ describe('info tab', () => {
     expect(screen.getByText('6 overs per side · 8 a side')).toBeTruthy();
     expect(screen.getByLabelText('Rashedul Islam, Bowler')).toBeTruthy();
     expect(screen.queryByText('Scorer panel · preview')).toBeNull();
-    expect(screen.queryByText('Watch live')).toBeNull();
+    expect(screen.queryByText('Watch the live stream')).toBeNull();
   });
 
-  it('lists the streams of a match that has them', async () => {
-    mockView = sampleLiveView();
+  it('shows the tournament live stream on a tournament match', async () => {
+    mockView = { ...sampleLiveView(), tournamentId: 't-1' };
+    mockStream = { isLive: true, youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ', facebookUrl: null };
     await show(<MatchInfoScreen />);
-    expect(screen.getByText('Watch live')).toBeTruthy();
+    expect(screen.getByText('Watch the live stream')).toBeTruthy();
+    expect(screen.getByLabelText('Watch live on YouTube')).toBeTruthy();
+    expect(screen.queryByLabelText('Watch live on Facebook')).toBeNull();
+  });
+
+  it('hides the stream once the tournament is no longer live', async () => {
+    mockView = { ...sampleLiveView(), tournamentId: 't-1' };
+    mockStream = { isLive: false, youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ', facebookUrl: null };
+    await show(<MatchInfoScreen />);
+    expect(screen.queryByText('Watch the live stream')).toBeNull();
+  });
+
+  it('shows no stream on a friendly', async () => {
+    mockView = sampleLiveView();
+    mockStream = { isLive: true, youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ', facebookUrl: null };
+    await show(<MatchInfoScreen />);
+    expect(screen.queryByText('Watch the live stream')).toBeNull();
   });
 
   it('says when the toss has not happened', async () => {
