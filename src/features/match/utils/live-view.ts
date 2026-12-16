@@ -9,6 +9,8 @@ export type LiveStatus = 'live' | 'completed' | 'scheduled' | 'forfeited';
 export type LiveMatchViewData = {
   /** `stored` is a saved match, `staged` a friendly set up on this phone but not started. */
   source: 'stored' | 'staged';
+  /** The tournament a stored match belongs to, for its live stream; null for a friendly. */
+  tournamentId: string | null;
   header: {
     /** Uppercase line on the hero, e.g. "FRIENDLY · HALISHAHAR STRIKERS VS AGRABAD TIGERS". */
     label: string;

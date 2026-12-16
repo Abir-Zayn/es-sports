@@ -184,8 +184,6 @@ export const enMatch = {
   'match.info.teamA11y': 'Team',
   'match.info.playingXi': 'PLAYING XI',
   'match.info.bench': 'BENCH',
-  'match.info.watchLive': 'Watch live',
-  'match.info.watchOn': 'Watch on {{platform}}',
   'match.role.batter': 'Batter',
   'match.role.bowler': 'Bowler',
   'match.role.allRounder': 'All-rounder',

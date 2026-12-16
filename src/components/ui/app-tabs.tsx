@@ -1,9 +1,15 @@
+import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { dp, radius, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-export type AppTab<T extends string> = { id: T; label: string };
+export type AppTab<T extends string> = {
+  id: T;
+  label: string;
+  /** A lucide icon before the label. */
+  icon?: ComponentType<{ size?: number; color?: string }>;
+};
 
 type Props<T extends string> = {
   tabs: AppTab<T>[];
@@ -21,15 +27,19 @@ export function AppTabs<T extends string>({ tabs, selected, onSelect, outlined =
     <View style={styles.row} accessibilityRole="tablist">
       {tabs.map((tab) => {
         const on = tab.id === selected;
+        const ink = on ? colors.link : colors.textMuted;
+        const Icon = tab.icon;
         return (
           <Pressable
             key={tab.id}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
+            hitSlop={{ top: dp(6), bottom: dp(6) }}
             onPress={() => onSelect(tab.id)}
             style={[styles.tab, !outlined && styles.tabFlat, on && styles.tabOn]}
           >
-            <Text style={[styles.label, { color: on ? colors.link : colors.textMuted }]}>{tab.label}</Text>
+            {Icon ? <Icon size={sizes.iconSmall} color={ink} /> : null}
+            <Text style={[styles.label, { color: ink }]}>{tab.label}</Text>
           </Pressable>
         );
       })}
@@ -47,7 +57,10 @@ const createStyles = (colors: Palette) =>
       borderWidth: 1,
       borderColor: 'transparent',
       backgroundColor: colors.surfaceRaised,
+      flexDirection: 'row',
+      alignItems: 'center',
       justifyContent: 'center',
+      gap: dp(6),
     },
     tabFlat: { backgroundColor: 'transparent' },
     tabOn: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },

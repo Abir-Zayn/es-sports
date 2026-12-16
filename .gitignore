@@ -177,3 +177,6 @@ graphify-out/
 
 # Local git worktrees (other branches checked out inside this folder)
 .worktrees/
+
+# Separate web repo (essportsbd.com, own git history) checked out inside this folder
+/es-sports-web/

@@ -1,127 +1,108 @@
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
-import Clock from 'lucide-react-native/icons/clock';
+import ClipboardList from 'lucide-react-native/icons/clipboard-list';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import type { ComponentType, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { InitialsAvatar, Text } from '@/components/ui';
+import { AppBadge, AppIconTile, Card, InitialsAvatar, SectionHeader, Text } from '@/components/ui';
 import { initialsOf } from '@/lib/initials';
-import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import type { PersonRecord } from '../../data/tournament-repository';
 import type { OverviewStatus } from './overview-status';
 
 type Icon = ComponentType<{ size?: number; color?: string }>;
 
-/** A plain card with a small uppercase heading; every Overview block sits in one. */
-export function OverviewCard({ title, children }: { title: string; children: ReactNode }) {
-  const styles = useThemedStyles(createStyles);
+/** A title over its card; every Overview block below the status is one. */
+export function OverviewSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.heading}>{title.toUpperCase()}</Text>
+    <View style={sectionStyle}>
+      <SectionHeader title={title} flush />
       {children}
     </View>
   );
 }
+const sectionStyle = { gap: spacing.md };
 
-/** Fill and text colour for each status, wherever a tournament's status is shown. */
+/** Fill and text colour for each status, wherever a tournament's status is shown. Only one being played gets colour. */
 export const statusColors = (kind: OverviewStatus['kind'], colors: Palette) => ({
-  upcoming: { bg: colors.accentSoft, ink: colors.accent },
-  live: { bg: colors.successSoft, ink: colors.success },
+  upcoming: { bg: colors.surfaceRaised, ink: colors.text },
+  live: { bg: colors.primarySoft, ink: colors.link },
   ended: { bg: colors.surfaceRaised, ink: colors.textMuted },
   closed: { bg: colors.surfaceRaised, ink: colors.textMuted },
 }[kind]);
 
-/** Status chip and countdown, then dates, venue and the registration deadline as icon rows. */
+/** The countdown as a headline with its status, then dates, venue and registration as icon rows. */
 export function StatusCard({ status, dates, venue, registration }: { status: OverviewStatus; dates: string; venue: string; registration: string }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const chip = statusColors(status.kind, colors);
-  const line = (Glyph: Icon, text: string) => (
-    <View style={styles.iconRow}>
-      <Glyph size={sizes.iconSmall} color={colors.textMuted} />
-      <Text style={styles.iconText}>{text}</Text>
-    </View>
-  );
-  return (
-    <View style={styles.card}>
-      <View style={styles.statusRow} accessible accessibilityLabel={`${status.label}. ${status.detail}`}>
-        <Text style={[styles.chip, { backgroundColor: chip.bg, color: chip.ink }]}>{status.label}</Text>
-        <Text style={styles.detail}>{status.detail}</Text>
+  const line = (glyph: Icon, label: string, text: string) => (
+    <View style={styles.row} accessible accessibilityLabel={`${label}: ${text}`}>
+      <AppIconTile icon={glyph} iconColor={colors.textMuted} />
+      <View style={styles.rowText}>
+        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.value}>{text}</Text>
       </View>
-      {line(CalendarDays, dates)}
-      {line(MapPin, venue)}
-      {registration ? line(Clock, registration) : null}
     </View>
   );
-}
-
-/** Equal tiles for the headline rules, e.g. overs, ball and format. */
-export function FactTiles({ facts }: { facts: { label: string; value: string }[] }) {
-  const styles = useThemedStyles(createStyles);
   return (
-    <View style={styles.tiles}>
-      {facts.map((fact) => (
-        <View key={fact.label} style={styles.tile} accessible accessibilityLabel={`${fact.label}: ${fact.value}`}>
-          <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>{fact.value}</Text>
-          <Text style={styles.tileLabel}>{fact.label}</Text>
-        </View>
-      ))}
-    </View>
+    <Card padding="tight" style={styles.status}>
+      <View style={styles.statusRow} accessible accessibilityLabel={`${status.label}. ${status.detail}`}>
+        <Text style={styles.headline}>{status.detail}</Text>
+        <AppBadge label={status.label} backgroundColor={chip.bg} color={chip.ink} dot={status.kind === 'live'} />
+      </View>
+      {line(CalendarDays, 'Dates', dates)}
+      {line(MapPin, 'Venue', venue)}
+      {registration ? line(ClipboardList, 'Registration', registration) : null}
+    </Card>
   );
 }
 
 /** "3 of 4 joined" with a bar; full when every planned team is in. */
 export function TeamsProgress({ joined, planned }: { joined: number | null; planned: number }) {
-  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const share = joined == null || planned <= 0 ? 0 : Math.min(1, joined / planned);
   const full = joined != null && joined >= planned;
   return (
-    <View style={styles.progress}>
+    <Card padding="tight" style={styles.progress}>
       <View style={styles.progressText}>
         <Text style={styles.value}>{joined == null ? `${planned} planned` : `${joined} of ${planned} joined`}</Text>
-        {full ? <Text style={[styles.detail, { color: colors.success }]}>All teams are in</Text> : null}
+        {full ? <Text style={styles.label}>All teams are in</Text> : null}
       </View>
       <View style={styles.track} accessible accessibilityRole="progressbar" accessibilityLabel="Teams joined"
         accessibilityValue={{ min: 0, max: planned, now: joined ?? 0 }}>
-        <View style={[styles.fill, { width: `${Math.round(share * 100)}%`, backgroundColor: full ? colors.success : colors.primary }]} />
+        <View style={[styles.fill, { width: `${Math.round(share * 100)}%` }]} />
       </View>
-    </View>
+    </Card>
   );
 }
 
-/** One staff member: their own photo (not a tournament image), name and role. */
+/** One staff member in a `SettingsGroup`: their own photo (not a tournament image), name and role. */
 export function PersonRow({ person, role }: { person: PersonRecord; role: string }) {
   const styles = useThemedStyles(createStyles);
   return (
-    <View style={styles.person} accessible accessibilityLabel={`${person.name}, ${role}`}>
-      <InitialsAvatar label={initialsOf(person.name)} imageUri={person.avatarUrl} size={dp(36)} />
-      <View style={styles.personText}>
+    <View style={[styles.row, styles.person]} accessible accessibilityLabel={`${person.name}, ${role}`}>
+      <InitialsAvatar label={initialsOf(person.name)} imageUri={person.avatarUrl} size={sizes.avatar} />
+      <View style={styles.rowText}>
         <Text style={styles.value} numberOfLines={1}>{person.name}</Text>
-        <Text style={styles.tileLabel}>{role}</Text>
+        <Text style={styles.label}>{role}</Text>
       </View>
     </View>
   );
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: sizes.cardPaddingTight, gap: spacing.md, ...shadows.card },
-  heading: { ...typography.labelUppercase, color: colors.textMuted },
-  statusRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.xs },
-  chip: { ...typography.labelSm, borderRadius: radius.pill, overflow: 'hidden', paddingHorizontal: spacing.md, paddingVertical: dp(4) },
-  detail: { ...typography.bodySm, color: colors.textMuted },
-  iconRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  iconText: { ...typography.bodyMd, color: colors.text, flexShrink: 1 },
-  tiles: { flexDirection: 'row', gap: spacing.sm },
-  tile: { flex: 1, minWidth: 0, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, paddingVertical: spacing.md, paddingHorizontal: spacing.sm, alignItems: 'center', gap: dp(2) },
-  tileValue: { ...typography.headlineMd, color: colors.text },
-  tileLabel: { ...typography.bodySm, color: colors.textMuted },
+  status: { gap: spacing.lg },
+  statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  headline: { ...typography.headlineLg, color: colors.text, flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  rowText: { flex: 1, minWidth: 0, gap: dp(2) },
+  label: { ...typography.bodySm, color: colors.textMuted },
   value: { ...typography.bodyMd, color: colors.text },
-  progress: { gap: spacing.sm },
+  progress: { gap: spacing.md },
   progressText: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
-  track: { height: dp(8), borderRadius: radius.pill, backgroundColor: colors.surfaceRaised, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill },
-  person: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  personText: { flex: 1, minWidth: 0 },
+  track: { height: dp(8), borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primary },
+  person: { paddingHorizontal: sizes.cardPaddingTight, paddingVertical: spacing.md },
 });

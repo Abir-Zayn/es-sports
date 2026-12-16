@@ -18,5 +18,5 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],
-  "exclude": ["node_modules", ".worktrees", "supabase/functions"]
+  "exclude": ["node_modules", ".worktrees", "supabase/functions", "es-sports-web"]
 }
