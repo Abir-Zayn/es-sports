@@ -5,7 +5,7 @@ Built on `feat/tournament-top-players`, after the points table (PR #25).
 ## What the user sees
 
 The **Stats** tab of a published tournament has a Batting / Bowling switch and four lists each. The top three go
-on the podium and the rest of the top 20 are listed below. The lists refresh over Realtime when a match of the
+on the spotlight cards and the rest of the top 20 are listed below. The lists refresh over Realtime when a match of the
 tournament changes.
 
 | Batting | Ranked by | Then | Second column |
