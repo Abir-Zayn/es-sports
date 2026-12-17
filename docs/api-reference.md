@@ -140,6 +140,8 @@ The schedule check (`tournament_schedule_problem`) enforces these rules:
 | `save_match_result` | `p_match, p_result jsonb, p_op, p_expected_head` | void | |
 | `reopen_match` | `p_match, p_op, p_expected_head` | void | |
 
+A **Test match** is created with `create_friendly_match` too: `p_match.match_days` (1 to 4) makes it a Test, `overs_limit` then means overs a day, and each side needs 4 to 10 playing. `p_match.venue` is optional. A Test can end in `result_type` `innings` or `draw`, and its figures are left out of career stats.
+
 Scoring writes are protected against two devices writing at once. Pass the ball event the device last saw as `p_expected_head`, and a unique `p_op` so a retry is safe. ESC01 means another device moved the head; reload before writing again. Writes made offline wait in the outbox (`src/features/scoring/data/`).
 
 ### Scorer handover

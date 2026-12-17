@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { dp, radius, shadows, sizes, spacing, sp, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 const PLOT_HEIGHT = dp(130);
+/** Past this many overs the bars keep a readable width and the chart scrolls sideways, as a Test innings can be 90 overs. */
+const FIT_OVERS = 20;
+const SLOT_WIDTH = dp(16);
 
 type Props = {
   title: string;
@@ -43,30 +46,34 @@ export function RunsPerOverChart({ title, caption, runsPerOver, wicketOvers, las
           {caption}
         </Text>
       </View>
-      <View accessible accessibilityRole="image" accessibilityLabel={summary} style={styles.plot}>
-        {runsPerOver.map((runs, i) => {
-          const live = lastInProgress && i === runsPerOver.length - 1;
-          return (
-            <View key={i} style={styles.slot}>
-              {wicketOvers.includes(i + 1) ? <View style={styles.wicket} /> : null}
-              <View
-                style={[
-                  styles.bar,
-                  { height: Math.max(0, Math.round(((Number.isFinite(runs) ? runs : 0) / max) * (PLOT_HEIGHT - dp(16)))) },
-                  live && styles.barLive,
-                ]}
-              />
-            </View>
-          );
-        })}
-      </View>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.labels}>
-        {runsPerOver.map((_, i) => (
-          <Text key={i} muted style={styles.label}>
-            {i + 1}
-          </Text>
-        ))}
-      </View>
+      <ScrollView horizontal scrollEnabled={runsPerOver.length > FIT_OVERS} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <View style={[styles.chart, runsPerOver.length > FIT_OVERS && { minWidth: runsPerOver.length * SLOT_WIDTH }]}>
+          <View accessible accessibilityRole="image" accessibilityLabel={summary} style={styles.plot}>
+            {runsPerOver.map((runs, i) => {
+              const live = lastInProgress && i === runsPerOver.length - 1;
+              return (
+                <View key={i} style={styles.slot}>
+                  {wicketOvers.includes(i + 1) ? <View style={styles.wicket} /> : null}
+                  <View
+                    style={[
+                      styles.bar,
+                      { height: Math.max(0, Math.round(((Number.isFinite(runs) ? runs : 0) / max) * (PLOT_HEIGHT - dp(16)))) },
+                      live && styles.barLive,
+                    ]}
+                  />
+                </View>
+              );
+            })}
+          </View>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.labels}>
+            {runsPerOver.map((_, i) => (
+              <Text key={i} muted style={styles.label}>
+                {i + 1}
+              </Text>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
       <View style={styles.legend}>
         <LegendItem swatch={<View style={[styles.swatch, { backgroundColor: colors.primaryDeep }]} />} label={t('match.overs.legendRuns')} />
         <LegendItem swatch={<View style={styles.dotSwatch} />} label={t('match.overs.legendWicket')} />
@@ -103,6 +110,8 @@ const createStyles = (colors: Palette) =>
     header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
     title: typography.headlineMd,
     caption: typography.bodySm,
+    scroll: { flexGrow: 1 },
+    chart: { flexGrow: 1, gap: spacing.md },
     plot: {
       height: PLOT_HEIGHT,
       flexDirection: 'row',

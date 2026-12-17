@@ -1,9 +1,9 @@
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
-import { useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { AppIconTile, Text } from '@/components/ui';
+import { useTypedNumber } from '@/lib/use-typed-number';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { RowIcon, type Icon } from './settings-card';
@@ -21,30 +21,9 @@ type Props = {
 export function NumberStepperRow({ label, icon, value, min, max, unit, layout = 'row', onChange }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
-  // Null while the number is not being typed, so outside changes (groups moving the team count) show at once.
-  const [text, setText] = useState<string | null>(null);
-  const typing = text !== null;
+  const { typing, step, inputRef, inputProps } = useTypedNumber({ value, min, max, onChange });
   const stacked = layout !== 'row';
   const button = { backgroundColor: stacked ? colors.surfaceRaised : colors.surface, size: stacked ? dp(48) : sizes.iconButton };
-
-  const type = (raw: string) => {
-    const digits = raw.replace(/\D/g, '');
-    const capped = digits === '' ? '' : String(Math.min(max, Number(digits)));
-    setText(capped);
-    // Saved on every valid keystroke, so Save and Publish work without leaving the field first.
-    if (capped !== '' && Number(capped) >= min && Number(capped) !== value) onChange(Number(capped));
-  };
-  const commit = () => {
-    const next = text ? Math.max(min, Number(text)) : value;
-    setText(null);
-    if (next !== value) onChange(next);
-  };
-  const step = (next: number) => {
-    inputRef.current?.blur();
-    setText(null);
-    onChange(next);
-  };
 
   return <View style={stacked ? styles.stack : styles.row}>
     <View style={[styles.head, stacked ? styles.headStacked : styles.headRow]}>
@@ -58,11 +37,8 @@ export function NumberStepperRow({ label, icon, value, min, max, unit, layout = 
     <View style={stacked ? styles.spread : styles.track}>
       <AppIconTile icon={Minus} {...button} iconColor={value > min ? colors.text : colors.outline}
         accessibilityLabel={`Fewer ${unit}`} onPress={value > min ? () => step(value - 1) : undefined} />
-      <TextInput ref={inputRef} value={text ?? String(value)} onChangeText={type} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus
-        autoComplete="off" textContentType="none" importantForAutofill="no" autoCorrect={false}
-        maxLength={String(max).length} textAlign="center" selectionColor={colors.primary}
+      <TextInput ref={inputRef} {...inputProps} textAlign="center" selectionColor={colors.primary}
         accessibilityLabel={`${label}, ${value} ${unit}`} accessibilityHint={`Type a number from ${min} to ${max}`}
-        onFocus={() => setText(String(value))} onBlur={commit} onSubmitEditing={commit}
         style={[styles.value, stacked && styles.valueTile, layout === 'hero' && styles.valueHero, typing && styles.valueTyping]} />
       <AppIconTile icon={Plus} {...button} iconColor={value < max ? colors.text : colors.outline}
         accessibilityLabel={`More ${unit}`} onPress={value < max ? () => step(value + 1) : undefined} />

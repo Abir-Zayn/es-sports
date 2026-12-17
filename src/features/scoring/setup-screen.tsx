@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
+import { countLabel } from '@/features/match/utils/live-view';
 import { useTranslation } from '@/i18n';
 import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -11,6 +13,8 @@ import { StepHeader } from './components/setup/setup-parts';
 import { TossPicker } from './components/setup/toss-picker';
 import { SwitchRow } from './components/switch-row';
 import { createInnings } from './engine/create-innings';
+import { awaitingInnings, battingLead, canEnforceFollowOn, nextTarget } from './engine/match-outcome';
+import { standingText } from './result/standing';
 import { battingFirst, otherTeam, playerName } from '@/features/scoring/setup-defaults';
 import { localEventId, useScorer } from './scorer-provider';
 import type { MatchSetup } from './types';
@@ -25,10 +29,14 @@ export function ScorerSetupScreen() {
   const tournament = fixtureRef?.startsWith('tournament-') ?? false;
   const routes = useScorerRoutes();
   const s = useThemedStyles(styles);
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const [followOn, setFollowOn] = useState(false);
   const teams = setup.teams;
-  const chase = score?.complete && score.innings === 1;
-  const batting = chase ? score.bowlingTeam : battingFirst(setup);
+  // Another innings follows the one just finished: the chase, or any of the later innings of a Test.
+  const chase = score !== null && awaitingInnings(score);
+  const canFollowOn = chase && canEnforceFollowOn(score);
+  const batting = !chase ? battingFirst(setup) : canFollowOn && followOn ? score.battingTeam : score.bowlingTeam;
+  const target = chase ? nextTarget(score) : null;
   const normalized = normalizeOpeners(setup, batting);
   const configure = (value: MatchSetup) => dispatch({ type: 'setup', value: normalizeOpeners(value, chase ? batting : battingFirst(value)) });
   const start = () => {
@@ -57,12 +65,16 @@ export function ScorerSetupScreen() {
   });
   const footer = <View>
     <Text style={s.summary} numberOfLines={2} accessibilityLiveRegion="polite">{summary}</Text>
-    <Button label={t(chase ? 'scoring.setup.startSecondInnings' : 'scoring.setup.startMatch')} onPress={start} />
+    <Button label={!chase ? t('scoring.setup.startMatch') : score.matchDays === null ? t('scoring.setup.startSecondInnings')
+      : t('testMatch.startInnings', { number: score.innings + 1 })} onPress={start} />
   </View>;
 
   return <ScorerFrame footer={footer}>
-    <ScorerHeader title={t(chase ? 'scoring.setup.chaseTitle' : setup.preset ? 'scoring.setup.openersTitle' : 'scoring.setup.setupTitle')} subtitle={setup.title} onBack={chase ? routes.toPad : routes.leave} />
-    {chase ? <ScorerNotice>{t('scoring.setup.chaseNotice', { team: teams[batting].team.name, runs: score.runs + 1 })}</ScorerNotice> : null}
+    <ScorerHeader title={t(chase ? (target !== null ? 'scoring.setup.chaseTitle' : 'testMatch.nextInningsTitle') : setup.preset ? 'scoring.setup.openersTitle' : 'scoring.setup.setupTitle')} subtitle={setup.title} onBack={chase ? routes.toPad : routes.leave} />
+    {chase ? <ScorerNotice>{target !== null ? t('scoring.setup.chaseNotice', { team: teams[batting].team.name, runs: target })
+      : standingText(score, locale)}</ScorerNotice> : null}
+    {canFollowOn ? <SwitchRow title={t('testMatch.followOnTitle')} value={followOn} onChange={setFollowOn}
+      detail={t('testMatch.followOnDetail', { team: score.teams[score.battingTeam].name, runsText: countLabel(-battingLead(score), 'run', locale) })} /> : null}
     {setup.preset && !chase ? <ScorerNotice>{t('scoring.setup.presetNotice', { tossTeam: teams[setup.tossWinner].team.name, decision, battingTeam: teams[batting].team.name })}</ScorerNotice> : null}
     {askToss ? <>
       <StepHeader step={1} title={t('scoring.setup.tossStep')} detail={t('scoring.setup.tossDetail')} />

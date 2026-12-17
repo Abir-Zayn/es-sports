@@ -1,4 +1,4 @@
-import { StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import { radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
@@ -9,7 +9,10 @@ export function SwitchRow({ title, detail, value, onChange }: {
   const { colors } = useTheme();
   const s = useThemedStyles(styles);
   return <View style={s.row}>
-    <View style={s.text}><Text style={s.title}>{title}</Text><Text muted style={s.detail}>{detail}</Text></View>
+    {/* The words toggle too. Screen readers use the switch itself, so this is not a second control for them. */}
+    <Pressable accessible={false} hitSlop={sizes.cardPaddingTight} onPress={() => onChange(!value)} style={s.text}>
+      <Text style={s.title}>{title}</Text><Text muted style={s.detail}>{detail}</Text>
+    </Pressable>
     <Switch accessibilityLabel={title} value={value} onValueChange={onChange}
       trackColor={{ false: colors.outline, true: colors.primary }} thumbColor={value ? colors.primaryText : colors.textMuted} />
   </View>;

@@ -40,6 +40,10 @@ export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
   'friendly.actions.squadFull': 'স্কোয়াড পূর্ণ',
 
   'friendly.form.oversLabel': 'ওভার',
+  'friendly.form.oversHint': '{{min}} থেকে {{max}} পর্যন্ত যেকোনো সংখ্যা লিখুন, অথবা নিচে থেকে বেছে নিন।',
+  'friendly.form.fewerOversA11y': 'ওভার কমান',
+  'friendly.form.moreOversA11y': 'ওভার বাড়ান',
+  'friendly.form.oversValueA11y': 'ওভার, {{count}}',
   'friendly.form.limitTitle': 'বোলার প্রতি ওভারের সীমা',
   'friendly.form.limitOff': 'কোনো সীমা নেই। কেউ পরপর দুই ওভার বল করতে পারবেন না।',
   'friendly.form.limitOn': 'প্রতি খেলোয়াড় সর্বোচ্চ {{limitText}} বল করতে পারবেন।',

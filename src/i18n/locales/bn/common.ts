@@ -31,6 +31,7 @@ export const bnCommon: Record<keyof typeof enCommon, string> = {
   'nav.closeMenu': 'মেনু বন্ধ করুন',
   'nav.createTournament': 'টুর্নামেন্ট তৈরি',
   'nav.friendlyMatch': 'ফ্রেন্ডলি ম্যাচ',
+  'nav.testMatch': 'টেস্ট গেম',
   'nav.dismissCreateMenu': 'তৈরি করার মেনু বন্ধ করুন',
   'nav.closeCreateMenu': 'তৈরি করার মেনু বন্ধ করুন',
 

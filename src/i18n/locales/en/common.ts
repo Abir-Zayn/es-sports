@@ -29,6 +29,7 @@ export const enCommon = {
   'nav.closeMenu': 'Close menu',
   'nav.createTournament': 'Create Tournament',
   'nav.friendlyMatch': 'Friendly Match',
+  'nav.testMatch': 'Test Game',
   'nav.dismissCreateMenu': 'Dismiss create menu',
   'nav.closeCreateMenu': 'Close create menu',
 

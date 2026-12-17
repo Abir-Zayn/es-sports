@@ -56,7 +56,7 @@ export function SavedFriendlies({ userId }: { userId: string }) {
           <View style={s.play}><Play size={sizes.iconSmall} color={colors.link} fill={colors.link} /></View>
           <View style={s.text}>
             <Text style={s.title} numberOfLines={1}>{label}</Text>
-            <Text muted style={s.caption}>{t('friendly.saved.resumeCaption')}</Text>
+            <Text muted style={s.caption}>{match.match_days ? `${t('testMatch.name')} · ` : ''}{t('friendly.saved.resumeCaption')}</Text>
           </View>
         </Pressable>
         {canDeleteSaved(match, userId) ? <AppIconTile icon={Trash} size={sizes.iconButton} borderRadius={radius.pill}

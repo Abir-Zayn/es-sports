@@ -171,6 +171,7 @@ export const enMatch = {
   'match.info.match': 'Match',
   'match.info.friendlyMatch': 'Friendly match',
   'match.info.format': 'Format',
+  'match.info.venue': 'Venue',
   'match.info.formatValue': '{{overs}} overs per side · {{players}} a side',
   'match.info.formatOvers': '{{overs}}-over match',
   'match.info.status': 'Status',

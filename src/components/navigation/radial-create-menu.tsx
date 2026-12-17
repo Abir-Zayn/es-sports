@@ -1,5 +1,4 @@
 import Plus from 'lucide-react-native/icons/plus';
-import Trophy from 'lucide-react-native/icons/trophy';
 import { useEffect, useState, type ComponentType } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -10,20 +9,23 @@ import { Text } from '@/components/ui';
 import { useTranslation, type TranslationKey } from '@/i18n';
 import { palettes, shadows, spacing, typography, useTheme } from '@/theme';
 
-import { BallIcon } from './ball-icon';
 import { CREATE_CENTRE_FROM_BAR_BOTTOM, CREATE_SIZE } from './bottom-nav';
+import { CupIcon, FriendlyIcon, TestIcon } from './create-icons';
 
-export type CreateChoice = 'tournament' | 'friendly';
+export type CreateChoice = 'tournament' | 'friendly' | 'test';
 
 // The scrim is always black: 10% at the top (90% see-through) deepening to 90% at the bottom, where the actions sit.
 const SCRIM_TOP_OPACITY = 0.1;
 const SCRIM_BOTTOM_OPACITY = 0.9;
-const ACTION_SIZE = 64;
-const RADIUS = 120;
-// Angles from the + button, in degrees: up-left and up-right.
-const actions: { choice: CreateChoice; labelKey: TranslationKey; icon: ComponentType<{ size?: number; color?: string }>; angle: number }[] = [
-  { choice: 'tournament', labelKey: 'nav.createTournament', icon: Trophy, angle: 125 },
-  { choice: 'friendly', labelKey: 'nav.friendlyMatch', icon: BallIcon, angle: 55 },
+const ACTION_SIZE = 60;
+const ICON_SIZE = 38;
+const RADIUS = 112;
+// Angles from the + button, in degrees: up-left, straight up, up-right.
+// The three icons are full-colour artwork drawn at one size so they read as a set.
+const actions: { choice: CreateChoice; labelKey: TranslationKey; icon: ComponentType<{ size?: number }>; angle: number }[] = [
+  { choice: 'tournament', labelKey: 'nav.createTournament', icon: CupIcon, angle: 140 },
+  { choice: 'friendly', labelKey: 'nav.friendlyMatch', icon: FriendlyIcon, angle: 90 },
+  { choice: 'test', labelKey: 'nav.testMatch', icon: TestIcon, angle: 40 },
 ];
 const CLOSE_MS = 180;
 const spring = { damping: 16, stiffness: 180, mass: 0.8 };
@@ -33,7 +35,7 @@ type Props = { open: boolean; onChoose: (choice: CreateChoice) => void; onClose:
 
 /**
  * The raised + button's menu: a dark scrim over the whole screen, the + turning into a close button in place, and
- * the two choices fanning out above it. Tapping the scrim or Back closes it.
+ * the three choices fanning out above it. Tapping the scrim or Back closes it.
  */
 export function RadialCreateMenu({ open, onChoose, onClose }: Props) {
   const insets = useSafeAreaInsets();
@@ -113,9 +115,10 @@ function RadialAction({ label, icon: Icon, angle, index, progress, onPress }: Ac
     <Animated.View style={[styles.action, style]}>
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
         style={({ pressed }) => [styles.actionButton, { backgroundColor: colors.surface }, pressed && styles.pressed]}>
-        <Icon size={26} color={colors.primary} />
+        <Icon size={ICON_SIZE} />
       </Pressable>
-      <Text style={styles.label} numberOfLines={1}>{label}</Text>
+      {/* Two lines: the first word over the rest. The accessibility label keeps the full name on one line. */}
+      <Text style={styles.label} numberOfLines={2}>{label.replace(' ', '\n')}</Text>
     </Animated.View>
   );
 }

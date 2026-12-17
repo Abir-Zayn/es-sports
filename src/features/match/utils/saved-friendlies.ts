@@ -1,4 +1,4 @@
-export type ResumeMatch = { id: string; team_a_name: string; team_b_name: string; created_at: string; created_by?: string | null };
+export type ResumeMatch = { id: string; team_a_name: string; team_b_name: string; match_days?: number | null; created_at: string; created_by?: string | null };
 export type Assignment = { match_id: string; user_id: string };
 
 export function resumableFriendlies(owned: ResumeMatch[], assigned: ResumeMatch[], assignments: Assignment[], userId: string): ResumeMatch[] {

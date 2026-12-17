@@ -1,12 +1,11 @@
 import type { AvatarTone } from '@/theme';
 
-import type { Dismissal } from '../types';
+import type { Dismissal, InningsNumber, ResultType } from '../types';
 
 /** Which team of a stored match: `a` or `b`. The scorer's own codes map to these (see `sides.ts`). */
 export type Side = 'a' | 'b';
 /** `forfeited` is a live match abandoned for 5 hours without a scoring update: no winner, no result. */
 export type MatchStatus = 'scheduled' | 'live' | 'completed' | 'forfeited';
-export type ResultType = 'runs' | 'wickets' | 'tie';
 export type DeliveryKind = 'runs' | 'wide' | 'no-ball' | 'bye' | 'leg-bye' | 'wicket';
 
 export type MatchRow = {
@@ -26,7 +25,11 @@ export type MatchRow = {
   team_b_short: string;
   team_b_tone: AvatarTone;
   team_b_image_url?: string | null;
+  /** Overs an innings, or overs a day in a Test. */
   overs_limit: number;
+  /** Days of a Test match; null or missing for a match of one innings each. */
+  match_days?: number | null;
+  venue?: string | null;
   /** The most overs one player may bowl in a friendly; null or missing for no limit set. */
   overs_per_bowler?: number | null;
   /** The tournament's minimum when the match started; null or missing for none. */
@@ -57,12 +60,12 @@ export type PlayerRow = {
   profile_id: string | null;
 };
 
-export type EventKind = 'innings_start' | 'delivery' | 'bowler' | 'swap_ends';
+export type EventKind = 'innings_start' | 'delivery' | 'bowler' | 'swap_ends' | 'declare' | 'stumps';
 
 export type BallEventInsert = {
   id: string;
   match_id: string;
-  innings: 1 | 2;
+  innings: InningsNumber;
   kind: EventKind;
   striker_key?: string | null;
   non_striker_key?: string | null;
@@ -81,7 +84,7 @@ export type BallEventInsert = {
 /** A stored event as read back, in `seq` order. */
 export type BallEventRow = Required<BallEventInsert> & { seq: number; voided_at: string | null };
 
-/** The final result written when the second innings ends. */
+/** The final result written when the match ends. In a Test the totals cover both innings of a side. */
 export type ResultUpdate = {
   status: 'completed';
   completed_at: string;

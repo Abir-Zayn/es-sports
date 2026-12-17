@@ -36,6 +36,9 @@ export function auditToOp(matchId: string, event: AuditEvent): PersistOp | null 
       } };
     case 'swap':
       return { kind: 'insert', row: { id: event.id, match_id: matchId, innings: event.innings, kind: 'swap_ends' } };
+    case 'declare':
+    case 'stumps':
+      return { kind: 'insert', row: { id: event.id, match_id: matchId, innings: event.innings, kind: event.type } };
     case 'shot':
       // A skipped shot leaves the stored direction empty, so only a chosen direction is written.
       return event.deliveryId && event.angle !== undefined

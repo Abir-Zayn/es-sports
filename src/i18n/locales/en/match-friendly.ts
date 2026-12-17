@@ -38,6 +38,10 @@ export const enMatchFriendly = {
   'friendly.actions.squadFull': 'The squad is full',
 
   'friendly.form.oversLabel': 'Overs',
+  'friendly.form.oversHint': 'Type any number from {{min}} to {{max}}, or tap one below.',
+  'friendly.form.fewerOversA11y': 'Fewer overs',
+  'friendly.form.moreOversA11y': 'More overs',
+  'friendly.form.oversValueA11y': 'Overs, {{count}}',
   'friendly.form.limitTitle': 'Limit overs per bowler',
   'friendly.form.limitOff': 'No limit. Nobody bowls two overs in a row.',
   'friendly.form.limitOn': 'Each player can bowl up to {{limitText}}.',
