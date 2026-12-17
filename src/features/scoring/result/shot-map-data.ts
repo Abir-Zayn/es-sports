@@ -10,6 +10,6 @@ export function wagonBattersOf(sides: InningsSide[], teams: ScoreState['teams'])
   return sides.flatMap((side) => side.batters.flatMap((b) => {
     const shots = side.shots.filter((s) => s.batterId === b.id).map(({ runs, angle }) => ({ runs, angle }));
     if (shots.length === 0) return [];
-    return [{ id: `${side.code}:${b.id}`, name: b.name, line: '', score: `${b.runs}${b.out ? '' : '*'}`, team: teamOf(side.code, teams), shots }];
+    return [{ id: `${side.id}:${b.id}`, name: b.name, line: '', score: `${b.runs}${b.out ? '' : '*'}`, team: teamOf(side.code, teams), shots }];
   }));
 }

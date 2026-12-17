@@ -6,24 +6,24 @@ import { dp, radius, shadows, sizes, spacing, typography, useThemedStyles, type 
 
 import { oversLabel } from '../engine/score-delivery';
 import type { ScoreState } from '../types';
-import type { InningsSide } from './innings-sides';
+import { inningsScore, inningsTitle, type InningsSide } from './innings-sides';
 
 type Props = { sides: InningsSide[]; teams: ScoreState['teams'] };
 
-/** Who scored what: one batting card per team, each headed by the team and its total. */
+/** Who scored what: one batting card per innings, each headed by the team and its total. */
 export function BattingTables({ sides, teams }: Props) {
   const styles = useThemedStyles(createStyles);
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   return (
     <View style={styles.wrap}>
       {sides.map((side) => {
         const team = teams[side.code];
         return (
-          <View key={side.code} style={styles.card}>
+          <View key={side.id} style={styles.card}>
             <View style={styles.teamRow}>
               <InitialsAvatar label={team.short} tone={team.tone} imageUri={team.avatarUri} size={dp(28)} />
-              <Text accessibilityRole="header" style={styles.teamName} numberOfLines={1}>{team.name}</Text>
-              <Text style={styles.total}>{`${side.runs}/${side.wickets}`}</Text>
+              <Text accessibilityRole="header" style={styles.teamName} numberOfLines={1}>{inningsTitle(side, sides, team.name, locale)}</Text>
+              <Text style={styles.total}>{inningsScore(side)}</Text>
               <Text muted style={styles.overs}>{`(${oversLabel(side.balls)})`}</Text>
             </View>
             <View style={[styles.row, styles.head]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

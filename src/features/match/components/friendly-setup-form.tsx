@@ -21,6 +21,23 @@ type FormatProps = {
   onOversPerBowler: (limit: number | null) => void;
 };
 
+type PillsProps = { label: string; options: readonly number[]; selected: number; onSelect: (overs: number) => void };
+
+/** Overs as one-tap circles. */
+export function OversPills({ label, options, selected, onSelect }: PillsProps) {
+  const s = useThemedStyles(styles);
+  const { locale } = useTranslation();
+  return <View style={s.pills} accessibilityRole="radiogroup" accessibilityLabel={label}>
+    {options.map((value) => {
+      const on = value === selected;
+      return <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={countLabel(value, 'over', locale)}
+        onPress={() => onSelect(value)} style={({ pressed }) => [s.pill, on && s.pillOn, pressed && s.pressed]}>
+        <Text style={[s.pillText, on && s.pillTextOn]}>{value}</Text>
+      </Pressable>;
+    })}
+  </View>;
+}
+
 /** Overs typed, stepped or picked from one-tap circles, then an optional limit on how many of them one player may bowl. */
 export function FriendlyFormatCard({ overs, oversPerBowler: limit, error, onOvers, onOversPerBowler }: FormatProps) {
   const s = useThemedStyles(styles);
@@ -43,15 +60,7 @@ export function FriendlyFormatCard({ overs, oversPerBowler: limit, error, onOver
           accessibilityLabel={t('friendly.form.moreOversA11y')} onPress={overs < OVERS_MAX ? () => step(overs + 1) : undefined} />
       </View>
     </View>
-    <View style={s.pills} accessibilityRole="radiogroup" accessibilityLabel={t('friendly.form.oversLabel')}>
-      {OVERS_OPTIONS.map((value) => {
-        const on = value === overs;
-        return <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={countLabel(value, 'over', locale)}
-          onPress={() => step(value)} style={({ pressed }) => [s.pill, on && s.pillOn, pressed && s.pressed]}>
-          <Text style={[s.pillText, on && s.pillTextOn]}>{value}</Text>
-        </Pressable>;
-      })}
-    </View>
+    <OversPills label={t('friendly.form.oversLabel')} options={OVERS_OPTIONS} selected={overs} onSelect={step} />
     <View style={s.divider} />
     <View style={s.stepper}>
       <View style={s.stepperText}>

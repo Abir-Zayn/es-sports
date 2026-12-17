@@ -19,7 +19,7 @@ type Props<T extends string> = {
   accessibilityLabel?: string;
 };
 
-/** Two side-by-side cards, each a tab with a title and a subtitle; the selected one is tinted coral. */
+/** Cards two to a row, each a tab with a title and a subtitle; the selected one is tinted coral. */
 export function ChoiceTabs<T extends string>({ tabs, selected, onSelect, accessibilityLabel }: Props<T>) {
   const styles = useThemedStyles(createStyles);
   return (
@@ -52,9 +52,10 @@ export function ChoiceTabs<T extends string>({ tabs, selected, onSelect, accessi
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', gap: spacing.sm },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     tab: {
-      flex: 1,
+      flexGrow: 1,
+      flexBasis: '45%',
       minWidth: 0,
       flexDirection: 'row',
       alignItems: 'center',

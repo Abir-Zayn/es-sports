@@ -1,4 +1,4 @@
--- Verification for public.create_friendly_match (latest definition: 20261216130000).
+-- Verification for public.create_friendly_match (latest definition: 20261216170000).
 --
 -- Run as an administrator (SQL editor, or psql as postgres) after the migration is applied. Everything runs
 -- inside one transaction that is rolled back; the last block proves nothing was left behind. Any failed

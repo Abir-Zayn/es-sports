@@ -33,7 +33,7 @@ describe('radial create menu', () => {
     expect(screen.queryByRole('button', { name: 'Create Tournament' })).toBeNull();
   });
 
-  it('offers a tournament or a friendly match, and closes from the button or the scrim', async () => {
+  it('offers a tournament, a friendly or a test match, and closes from the button or the scrim', async () => {
     const onChoose = jest.fn();
     const onClose = jest.fn();
     await render(<ThemeProvider><RadialCreateMenu open onChoose={onChoose} onClose={onClose} /></ThemeProvider>);
@@ -41,6 +41,8 @@ describe('radial create menu', () => {
     expect(onChoose).toHaveBeenLastCalledWith('tournament');
     await fireEvent.press(screen.getByRole('button', { name: 'Friendly Match' }));
     expect(onChoose).toHaveBeenLastCalledWith('friendly');
+    await fireEvent.press(screen.getByRole('button', { name: 'Test Game' }));
+    expect(onChoose).toHaveBeenLastCalledWith('test');
     await fireEvent.press(screen.getByRole('button', { name: 'Close create menu' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Dismiss create menu' }));
     expect(onClose).toHaveBeenCalledTimes(2);

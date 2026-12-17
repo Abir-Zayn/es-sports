@@ -96,7 +96,7 @@ describe('saving a session and replaying it', () => {
     ]);
     expect(session.score).toMatchObject({ innings: 2, complete: true, target: 1 });
     const replayed = replayEvents(newSession(initialSetup), saved(session));
-    expect(replayed.score).toMatchObject({ innings: 2, complete: true, runs: 2, previousInnings: { runs: 0, balls: 120 } });
+    expect(replayed.score).toMatchObject({ innings: 2, complete: true, runs: 2, pastInnings: [{ runs: 0, balls: 120 }] });
     expectSameState(replayed, session);
   });
 });

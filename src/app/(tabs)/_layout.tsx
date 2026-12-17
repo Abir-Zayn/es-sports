@@ -6,12 +6,14 @@ import { StyleSheet } from 'react-native';
 import { BottomNav } from '@/components/navigation/bottom-nav';
 import { RadialCreateMenu, type CreateChoice } from '@/components/navigation/radial-create-menu';
 
+const routes = { tournament: '/tournament/create', friendly: '/match/friendly/setup', test: '/match/test/setup' } as const;
+
 export default function TabsLayout() {
   const [creating, setCreating] = useState(false);
   const closeMenu = useCallback(() => setCreating(false), []);
   function choose(choice: CreateChoice) {
     setCreating(false);
-    router.push(choice === 'tournament' ? '/tournament/create' : '/match/friendly/setup');
+    router.push(routes[choice]);
   }
   return (
     <Tabs style={styles.tabs}>

@@ -173,6 +173,7 @@ export const bnMatch: Record<keyof typeof enMatch, string> = {
   'match.info.match': 'ম্যাচ',
   'match.info.friendlyMatch': 'ফ্রেন্ডলি ম্যাচ',
   'match.info.format': 'ফরম্যাট',
+  'match.info.venue': 'ভেন্যু',
   'match.info.formatValue': 'প্রতি দল {{overs}} ওভার · {{players}} জনের দল',
   'match.info.formatOvers': '{{overs}} ওভারের ম্যাচ',
   'match.info.status': 'অবস্থা',

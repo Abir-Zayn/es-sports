@@ -8,6 +8,7 @@ import { typography, useThemedStyles, type Palette } from '@/theme';
 
 import { CreaseSummary } from './components/crease-summary';
 import { ExtrasSheet, type ExtraKind } from './components/extras-sheet';
+import { MatchDayActions, MatchDayBar } from './components/match-day-bar';
 import { OverBalls } from './components/over-balls';
 import { ScoreSummary } from './components/score-summary';
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
@@ -15,6 +16,7 @@ import { ScoringKeypad } from './components/scoring-keypad';
 import { SwitchRow } from './components/switch-row';
 import { SyncBadge } from './components/sync-badge';
 import { formatMatchResult } from './data/match-result';
+import { awaitingInnings, nextTarget } from './engine/match-outcome';
 import { applyDelivery } from './engine/score-delivery';
 import { HandoverSection } from './handover/components/handover-section';
 import { localEventId, useScorer } from './scorer-provider';
@@ -48,24 +50,29 @@ export function ScorerPadScreen() {
       { text: t('scoring.pad.keepScoring'), style: 'cancel' }, { text: t('scoring.pad.leaveAnyway'), style: 'destructive', onPress: routes.leave },
     ])
     : routes.leave();
-  const footer = score.complete ? <>
-    <Text style={s.result}>{score.innings === 1 ? t('scoring.pad.inningsComplete') : formatMatchResult(score, locale) ?? t('match.matchComplete')}</Text>
-    {score.innings === 1 ? <Button label={t('scoring.pad.setUpChase')} onPress={() => routes.replace('setup')} />
+  const test = score.matchDays !== null;
+  const more = awaitingInnings(score);
+  const undoLabel = t(test ? 'testMatch.undo' : 'scoring.pad.undoLastBall');
+  const dayActions = test && (more || !score.complete) ? <MatchDayActions score={score} disabled={pendingShot !== null}
+    onDeclare={() => dispatch({ type: 'declare', id: localEventId() })} onEndDay={() => dispatch({ type: 'stumps', id: localEventId() })} /> : null;
+  const controls = score.complete ? <>
+    <Text style={s.result}>{more ? t('scoring.pad.inningsComplete') : formatMatchResult(score, locale) ?? t('match.matchComplete')}</Text>
+    {more ? <Button label={t(nextTarget(score) !== null ? 'scoring.pad.setUpChase' : 'testMatch.nextInnings')} onPress={() => routes.replace('setup')} />
       : <Button label={t('scoring.pad.matchSummary')} onPress={() => routes.push('result')} />}
-    <Button label={t('scoring.pad.undoLastBall')} variant="secondary" disabled={!history.length} onPress={undo} />
+    <Button label={undoLabel} variant="secondary" disabled={!history.length} onPress={undo} />
   </> : pendingShot ? <>
     <Button label={t('scoring.pad.finishShot')} onPress={() => routes.push('shot')} />
-    <Button label={t('scoring.pad.undoLastBall')} variant="ghost" onPress={undo} />
+    <Button label={undoLabel} variant="ghost" onPress={undo} />
   </> : score.awaitingBowler ? <>
     <Button label={t('scoring.pad.chooseNextBowler')} onPress={() => routes.push('over')} />
-    <Button label={t('scoring.pad.undoLastBall')} variant="ghost" onPress={undo} />
+    <Button label={undoLabel} variant="ghost" onPress={undo} />
   </> : <ScoringKeypad disabled={disabled} canUndo={history.length > 0} onUndo={undo} onRuns={(runs) => record({ kind: 'runs', runs })}
     onWicket={() => routes.push('wicket')} onExtra={(label) => {
       if (label === 'DEAD') Alert.alert(t('scoring.pad.deadBallTitle'), t('scoring.pad.deadBallBody'));
       else setExtra(({ WD: 'wide', NB: 'no-ball', BYE: 'bye', LB: 'leg-bye' } as Record<string, ExtraKind>)[label]);
     }} />;
-  return <ScorerFrame footer={footer}>
-    <ScorerHeader title={t('scoring.pad.title')} subtitle={t('scoring.pad.subtitle', { title: setup.title, innings: t(score.innings === 1 ? 'scoring.pad.innings1' : 'scoring.pad.innings2') })} onBack={leave}
+  return <ScorerFrame footer={<>{dayActions}{controls}</>}>
+    <ScorerHeader title={t('scoring.pad.title')} subtitle={t('scoring.pad.subtitle', { title: setup.title, innings: t(`scoring.pad.innings${score.innings}`) })} onBack={leave}
       trailing={<AppIconTile icon={Radio} accessibilityLabel={t('scoring.pad.streamOverlayA11y')} onPress={() => routes.push('overlay')} />} />
     <SyncBadge sync={sync} />
     {setup.preset
@@ -74,6 +81,7 @@ export function ScorerPadScreen() {
     <ScoreSummary score={score} />
     <CreaseSummary score={score} disabled={disabled} onSwap={() => dispatch({ type: 'swap', id: localEventId() })} />
     <OverBalls deliveries={score.currentOver} number={Math.floor(score.balls / 6) + 1} />
+    {dayActions ? <MatchDayBar score={score} /> : null}
     {!score.complete ? <SwitchRow
       title={t('scoring.pad.recordShotsTitle')}
       detail={t(setup.recordShots ? 'scoring.pad.recordShotsOn' : 'scoring.pad.recordShotsOff')}

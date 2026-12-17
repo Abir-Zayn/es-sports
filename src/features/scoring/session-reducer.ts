@@ -1,14 +1,15 @@
 import { createInnings } from './engine/create-innings';
+import { declareInnings, endDay } from './engine/match-days';
 import { applyDelivery, chooseBowler, swapEnds } from './engine/score-delivery';
 import { initialSetup } from '@/features/scoring/setup-defaults';
-import type { Delivery, DeliveryInput, MatchSetup, OverlaySettings, ScoreState, ShotDraft } from './types';
+import type { Delivery, DeliveryInput, InningsNumber, MatchSetup, OverlaySettings, ScoreState, ShotDraft } from './types';
 
 /** One accepted state change. The match store saves these, so each carries what a saved row needs. */
 export type AuditEvent =
-  | { id: string; type: 'start'; innings: 1 | 2; strikerId: string; nonStrikerId: string; bowlerId: string }
-  | { id: string; type: 'delivery'; deliveryId: string; innings: 1 | 2; nonStrikerId: string; delivery: Delivery }
-  | { id: string; type: 'bowler'; innings: 1 | 2; playerId: string }
-  | { id: string; type: 'swap'; innings: 1 | 2 }
+  | { id: string; type: 'start'; innings: InningsNumber; strikerId: string; nonStrikerId: string; bowlerId: string }
+  | { id: string; type: 'delivery'; deliveryId: string; innings: InningsNumber; nonStrikerId: string; delivery: Delivery }
+  | { id: string; type: 'bowler'; innings: InningsNumber; playerId: string }
+  | { id: string; type: 'swap' | 'declare' | 'stumps'; innings: InningsNumber }
   | { id: string; type: 'shot'; deliveryId?: string; angle?: number }
   | { id: string; type: 'record-shots'; value: boolean }
   | { id: string; type: 'undo'; deliveryId: string };
@@ -28,6 +29,8 @@ export const newSession = (setup: MatchSetup = initialSetup): ScorerSession => (
 export type ScorerAction =
   | { type: 'setup'; value: MatchSetup }
   | { type: 'start' | 'undo' | 'swap'; id: string }
+  /** Test matches only: the batting side declares, or the day's play ends early. */
+  | { type: 'declare' | 'stumps'; id: string }
   | { type: 'delivery'; input: DeliveryInput; id: string }
   | { type: 'bowler'; playerId: string; id: string }
   | { type: 'shot'; angle?: number; id: string }
@@ -76,6 +79,14 @@ export function scorerReducer(state: ScorerSession, action: ScorerAction): Score
     ...state, score: swapEnds(state.score), audit: log({ id: action.id, type: 'swap', innings }),
     history: [...state.history, { score: state.score, deliveryId: action.id }],
   };
+  if (action.type === 'declare' || action.type === 'stumps') {
+    if (state.pendingShot) return state;
+    return {
+      ...state, score: action.type === 'declare' ? declareInnings(state.score) : endDay(state.score),
+      audit: log({ id: action.id, type: action.type, innings }),
+      history: [...state.history, { score: state.score, deliveryId: action.id }],
+    };
+  }
   if (action.type === 'shot') {
     const update = (deliveries: ScoreState['currentOver']) => deliveries.map((d) =>
       d.id === state.pendingShot?.deliveryId ? { ...d, angle: action.angle } : d);

@@ -3,7 +3,7 @@ import Info from 'lucide-react-native/icons/info';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, InitialsAvatar, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { MatchResultSummaryCard } from '@/features/match/components/match-result-summary-card';
 import { UnderlineTabs, type UnderlineTabItem } from '@/features/match/components/match-tabs';
 import { careerOf, useLedger } from '@/features/profile/career-ledger';
@@ -12,11 +12,14 @@ import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedSty
 
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
 import { sideOf } from './data/sides';
+import { otherTeam } from './setup-defaults';
+import { sideInnings, sideScoreText } from './engine/innings-list';
 import { matchPerformances, rollupCareerStats, type MatchPlayerLine } from './engine/career-stats-rollup';
 import { oversLabel } from './engine/score-delivery';
 import { useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 import { BattingTables } from './result/batting-tables';
+import { InningsBreakdown } from './result/innings-breakdown';
 import { inningsSides } from './result/innings-sides';
 import { topPlayersOf } from './result/top-players';
 import { teamOf, wagonBattersOf } from './result/shot-map-data';
@@ -38,7 +41,7 @@ export function MatchResultScreen() {
   const result = useMemo(() => (score ? computeResult(score) : null), [score]);
   const lines = useMemo(() => (score ? matchPerformances(score) : []), [score]);
 
-  if (!score || !result || !score.previousInnings) {
+  if (!score || !result) {
     return (
       <ScorerFrame>
         <ScorerHeader title={t('scoring.result.title')} onBack={routes.back} />
@@ -48,13 +51,15 @@ export function MatchResultScreen() {
     );
   }
 
+  const test = score.matchDays !== null;
   const summaryTabs: UnderlineTabItem<SummaryTab>[] = [
     { id: 'all', label: t('scoring.result.tabAll') },
     { id: 'standings', label: t('scoring.result.tabInnings') },
     { id: 'wagon', label: t('scoring.result.tabWagon') },
-    { id: 'careers', label: t('scoring.result.tabCareers') },
+    ...(test ? [] : [{ id: 'careers', label: t('scoring.result.tabCareers') } as const]),
   ];
   const innings = inningsSides(score);
+  const order = [innings[0].code, otherTeam(innings[0].code)];
   // Careers count matches scored on this device; this match is left out of "before" so it is added once.
   const before = (line: MatchPlayerLine) => (line.profileId
     ? addPerformances(emptyCareer, careerOf(ledger.filter((m) => m.matchId !== savedId), line.profileId).performances)
@@ -62,7 +67,8 @@ export function MatchResultScreen() {
   const careers = rollupCareerStats(lines.filter((l) => l.profileId), before);
   const showStandings = tab === 'all' || tab === 'standings';
   const showWagon = tab === 'all' || tab === 'wagon';
-  const showCareers = tab === 'all' || tab === 'careers';
+  // Figures of a Test are not career figures, so there is nothing to show under Careers.
+  const showCareers = !test && (tab === 'all' || tab === 'careers');
 
   return (
     <ScorerFrame footer={<Button label={t('common.done')} onPress={routes.leave} />}>
@@ -76,8 +82,10 @@ export function MatchResultScreen() {
       </View>
       <View style={s.bleedTabs}>
         <MatchResultSummaryCard headline={formatMatchResult(score, locale) ?? result.result_summary} topPlayers={topPlayersOf(score, locale)}
-          teams={innings.map((i) => ({
-            team: score.teams[i.code], score: `${i.runs}/${i.wickets}`, overs: oversLabel(i.balls), won: result.winner_side === sideOf[i.code],
+          stacked={test}
+          teams={order.map((code) => ({
+            team: score.teams[code], score: sideScoreText(score, code) ?? t('testMatch.didNotBat'), won: result.winner_side === sideOf[code],
+            overs: oversLabel(sideInnings(score, code).reduce((sum, i) => sum + i.balls, 0)),
           }))} />
         <UnderlineTabs tabs={summaryTabs} selected={tab} onSelect={setTab} />
       </View>
@@ -87,35 +95,12 @@ export function MatchResultScreen() {
             <Text accessibilityRole="header" style={s.sectionTitle}>{t('scoring.result.inningsBreakdown')}</Text>
             <Info size={sizes.iconSmall} color={colors.textMuted} strokeWidth={2} />
           </View>
-          <View style={s.tableFlat}>
-            <View style={[s.tableRow, s.tableHead]}>
-              <Text style={[s.headCell, s.colRank]}>#</Text>
-              <Text style={[s.headCell, s.colTeam]}>{t('scoring.result.teamCol')}</Text>
-              <Text style={[s.headCell, s.colStat]}>OV</Text>
-              <Text style={[s.headCell, s.colStat]}>W</Text>
-              <Text style={[s.headCell, s.colPts]}>RUNS</Text>
-            </View>
-            {innings.map((inn, idx) => {
-              const team = score.teams[inn.code];
-              return (
-                <View key={inn.code} style={[s.tableRow, s.rowBar]}>
-                  <Text style={[s.cellMuted, s.colRank]}>{idx + 1}</Text>
-                  <View style={[s.teamCell, s.colTeam]}>
-                    <InitialsAvatar label={team.short} tone={team.tone} imageUri={team.avatarUri} size={dp(24)} />
-                    <Text style={s.teamCellName} numberOfLines={1}>{team.name}</Text>
-                  </View>
-                  <Text style={[s.cellNum, s.colStat]}>{oversLabel(inn.balls)}</Text>
-                  <Text style={[s.cellNum, s.colStat]}>{inn.wickets}</Text>
-                  <Text style={[s.cellStrong, s.colPts]}>{inn.runs}</Text>
-                </View>
-              );
-            })}
-          </View>
+          <InningsBreakdown sides={innings} teams={score.teams} />
           <BattingTables sides={innings} teams={score.teams} />
         </View>
       ) : null}
       {showWagon ? (
-        <ShotMapCard batters={wagonBattersOf(innings, score.teams)} teams={innings.map((side) => teamOf(side.code, score.teams))}
+        <ShotMapCard batters={wagonBattersOf(innings, score.teams)} teams={order.map((code) => teamOf(code, score.teams))}
           empty={(message) => <ScorerNotice>{message}</ScorerNotice>} />
       ) : null}
       {showCareers ? (
@@ -173,10 +158,8 @@ const styles = (c: Palette) => StyleSheet.create({
   tableHead: { borderBottomWidth: 1, borderBottomColor: c.border },
   rowBar: { borderBottomWidth: 1, borderBottomColor: c.border },
   headCell: { ...typography.labelSm, color: c.textMuted },
-  colRank: { width: dp(22) }, colTeam: { flex: 1, minWidth: 0 }, colStat: { width: dp(44), textAlign: 'right' }, colPts: { width: dp(48), textAlign: 'right' },
-  teamCell: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  colTeam: { flex: 1, minWidth: 0 }, colStat: { width: dp(44), textAlign: 'right' }, colPts: { width: dp(48), textAlign: 'right' },
   teamCellName: { ...typography.labelMd, flexShrink: 1, color: c.text },
-  cellMuted: { ...typography.bodyMd, color: c.textMuted, fontVariant: ['tabular-nums'] },
   cellNum: { ...typography.bodyMd, color: c.text, fontVariant: ['tabular-nums'] },
   cellStrong: { ...typography.headlineMd, color: c.text, fontVariant: ['tabular-nums'] },
 });

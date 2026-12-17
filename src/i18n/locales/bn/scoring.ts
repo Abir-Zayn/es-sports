@@ -35,6 +35,8 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.pad.subtitle': '{{title}} · {{innings}}',
   'scoring.pad.innings1': '1ম ইনিংস',
   'scoring.pad.innings2': '2য় ইনিংস',
+  'scoring.pad.innings3': '3য় ইনিংস',
+  'scoring.pad.innings4': '4র্থ ইনিংস',
   'scoring.pad.needSetup': 'আগে টস এবং ওপেনিং খেলোয়াড় নির্বাচন করুন।',
   'scoring.pad.setUpMatch': 'ম্যাচ সেটআপ করুন',
   'scoring.pad.recordErrorTitle': 'বল সংরক্ষণ করা যায়নি',

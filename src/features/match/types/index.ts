@@ -151,8 +151,14 @@ export type FriendlyTeamSquad = {
 
 export type FriendlyMatchSetup = {
   id: string;
-  matchType: 'friendly';
+  /** A Test is a friendly over several days, with two innings a side. */
+  matchType: 'friendly' | 'test';
+  /** Overs an innings, or overs a day in a Test. */
   overs: number;
+  /** Days of a Test; null in a friendly. */
+  days: number | null;
+  /** Where a Test is played; both empty until chosen. */
+  location: { city: string; venue: string };
   /** The most overs one player may bowl, or null when the creator leaves the limit off. */
   oversPerBowler: number | null;
   teamA: FriendlyTeamSquad;

@@ -46,7 +46,7 @@ export function FriendlySheets({ sheet, error, meId, setup, onClose, onAddMember
   }));
   return <>
     <UserSearchSheet visible={sheet?.kind === 'find'} title={t('friendly.sheets.addToTitle', { team: sideName })}
-      hint={t('friendly.sheets.findHint')}
+      hint={t(setup.matchType === 'test' ? 'testMatch.findHint' : 'friendly.sheets.findHint')}
       search={searchPlayers} suggest={suggestPlayers} excludeIds={own} bookedBy={booked} inviting={false} error={error} actionLabel={t('friendly.sheets.addLabel')} onClose={onClose}
       onInvite={(user) => onAddMember(side, user, role)}>
       <SegmentedControl options={roleOptions} selected={role} onSelect={setRole} accessibilityLabel={t('friendly.sheets.playingRoleA11y')} />

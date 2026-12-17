@@ -21,9 +21,10 @@ import { FriendlySheets, type FriendlySheet } from '../components/friendly-sheet
 import { FriendlySideActionsSheet } from '../components/friendly-side-actions-sheet';
 import { FriendlySquadSheet } from '../components/friendly-squad-sheet';
 import { SavedFriendlies } from '../components/saved-friendlies';
+import { TestFormatCard, TestVenueCard } from '../components/test-match-form';
 import { TossCoinModal } from '../components/toss-coin-modal';
 import {
-  addPlayer, friendlyProblems, newFriendly, removePlayer, renameTeam, sides, togglePlaying, withOvers,
+  addPlayer, friendlyProblems, newFriendly, playingLimits, removePlayer, renameTeam, sides, togglePlaying, withOvers,
 } from '../utils/friendly-rules';
 import { teamLabel } from '../utils/toss';
 import { sweepOrphanTeamImagesDaily } from '../server/team-image-sweep';
@@ -34,14 +35,14 @@ import type { FriendlyMatchSetup, FriendlySide, FriendlyTossResult } from '../ty
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : tGlobal('friendly.fallbackError'));
 
-/** Two teams, a format and a scorer on one screen, then the toss and straight into scoring. */
-export function FriendlySetupScreen() {
+/** Two teams, a format and a scorer on one screen, then the toss and straight into scoring. A Test adds its days and a venue. */
+export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatchSetup['matchType'] }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const s = useThemedStyles(styles);
   const { t } = useTranslation();
   const me = useMe();
-  const [setup, setSetup] = useState<FriendlyMatchSetup>(() => newFriendly(`${FRIENDLY_REF_PREFIX}${localEventId()}`, me.id, new Date()));
+  const [setup, setSetup] = useState<FriendlyMatchSetup>(() => newFriendly(`${FRIENDLY_REF_PREFIX}${localEventId()}`, me.id, new Date(), kind));
   // Typing 15 passes through 1, which would otherwise cut the limit per bowler to 1 for good.
   const wantedLimit = useRef<number | null>(null);
   const [sheet, setSheet] = useState<FriendlySheet>(null);
@@ -108,7 +109,8 @@ export function FriendlySetupScreen() {
         }
       }
       const rows = buildMatchRows(matchId.current, tossed.id, toScorerSetup(ready, me.id), new Date());
-      await createFriendlyMatch({ ...rows.match, status: 'scheduled', started_at: null, team_a_id: ready.teamA.teamId ?? null, team_b_id: ready.teamB.teamId ?? null },
+      await createFriendlyMatch({ ...rows.match, status: 'scheduled', started_at: null, team_a_id: ready.teamA.teamId ?? null, team_b_id: ready.teamB.teamId ?? null,
+        ...(ready.location.venue ? { venue: ready.location.venue } : {}) },
         rows.players, rows.scorers);
       if (!mounted.current) return;
       setTossing(false);
@@ -137,17 +139,22 @@ export function FriendlySetupScreen() {
   }
 
   return <KeyboardAvoidingView style={[s.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <StepHeader title={t('friendly.title')} step={tossing ? 2 : 1} total={2} onBack={close} />
+    <StepHeader title={t(kind === 'test' ? 'testMatch.title' : 'friendly.title')} step={tossing ? 2 : 1} total={2} onBack={close} />
     <ScrollView contentContainerStyle={[s.content, { paddingBottom: insets.bottom + dp(120) }]} keyboardShouldPersistTaps="handled">
       <SavedFriendlies userId={me.id} />
       <FriendlyMatchupHero teamA={setup.teamA} teamB={setup.teamB}
         onImage={(side, imageUri, imageMimeType) => setSetup((current) => ({ ...current, [side]: { ...current[side], imageUri, imageMimeType } }))}
         onRename={(side, name) => setSetup(renameTeam(setup, side, name))} onMore={setActionsFor}
         errors={Object.fromEntries(sides.filter((side) => side !== squadFor).map((side) => [side, sideError(side)]))} />
+      {setup.days !== null ? <Text muted style={s.hint}>{t('testMatch.playersHint', playingLimits(kind))}</Text> : null}
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionFormat')}</Text>
-      <FriendlyFormatCard overs={setup.overs} oversPerBowler={setup.oversPerBowler} error={shown.format}
+      {setup.days !== null ? <>
+        <TestFormatCard days={setup.days} overs={setup.overs} onDays={(days) => setSetup({ ...setup, days })} onOvers={(overs) => setSetup(withOvers(setup, overs))} />
+        <Text accessibilityRole="header" muted style={s.section}>{t('testMatch.sectionVenue')}</Text>
+        <TestVenueCard userId={me.id} location={setup.location} onChange={(location) => setSetup((c) => ({ ...c, location }))} />
+      </> : <FriendlyFormatCard overs={setup.overs} oversPerBowler={setup.oversPerBowler} error={shown.format}
         onOvers={(overs) => setSetup(withOvers(setup, overs, wantedLimit.current))}
-        onOversPerBowler={(oversPerBowler) => { wantedLimit.current = oversPerBowler; setSetup({ ...setup, oversPerBowler }); }} />
+        onOversPerBowler={(oversPerBowler) => { wantedLimit.current = oversPerBowler; setSetup({ ...setup, oversPerBowler }); }} />}
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionScorer')}</Text>
       <ScorerAssignmentRow name={scorer ? scorer.name : t('friendly.you')} avatarUrl={scorer ? scorer.avatarUrl : me.avatarUrl} error={shown.scorer}
         detail={scorer ? t('friendly.scorerAssignedDetail') : t('friendly.scorerSelfDetail')}
@@ -169,7 +176,7 @@ export function FriendlySetupScreen() {
       onRemove={(p) => setSetup(removePlayer(setup, squadShown, p.id))} /> : null}
     <ExistingTeamSheet visible={teamFor !== null} meId={me.id} otherTeamId={teamFor ? setup[teamFor === 'teamA' ? 'teamB' : 'teamA'].teamId : undefined}
       onClose={() => setTeamFor(null)}
-      onPick={(team, members) => { if (teamFor) setSetup((c) => withTeam(c, teamFor, squadFromTeam(team, members, localEventId))); setTeamFor(null); }} />
+      onPick={(team, members) => { if (teamFor) setSetup((c) => withTeam(c, teamFor, squadFromTeam(team, members, localEventId, playingLimits(kind).max))); setTeamFor(null); }} />
     <TossCoinModal visible={tossing} names={{ teamA: teamLabel(setup, 'teamA'), teamB: teamLabel(setup, 'teamB') }}
       saving={saving} error={saveError} onClose={closeToss}
       onStart={(toss) => void start(toss)} />
@@ -180,6 +187,7 @@ const styles = (c: Palette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.background },
   content: { padding: sizes.gutter, gap: sizes.sectionGap },
   section: { ...typography.labelUppercase, marginTop: spacing.sm, marginBottom: -spacing.md },
+  hint: { ...typography.bodySm, marginTop: -spacing.md },
   error: { ...typography.bodySm, color: c.danger },
   footer: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.background },
 });
