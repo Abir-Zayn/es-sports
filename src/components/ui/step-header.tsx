@@ -1,26 +1,33 @@
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { StyleSheet, View } from 'react-native';
 
-import { AppIconTile, Text } from '@/components/ui';
+import { AppIconTile } from '@/components/ui/app-icon-tile';
+import { Text } from '@/components/ui/text';
 import { useTranslation } from '@/i18n';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-const STEPS = [1, 2] as const;
-
-type Props = { step: (typeof STEPS)[number]; onBack: () => void };
+type Props = {
+  title: string;
+  /** The current step, from 1. */
+  step: number;
+  total: number;
+  onBack: () => void;
+  /** Read by screen readers. Defaults to "Back". */
+  backLabel?: string;
+};
 
 /** Back on the left and the title centred in a pill, with a dot per step; the current step's dot is the wide one. */
-export function FriendlySetupHeader({ step, onBack }: Props) {
+export function StepHeader({ title, step, total, onBack, backLabel }: Props) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const { t } = useTranslation();
   return <View style={s.header}>
-    <AppIconTile icon={ChevronLeft} backgroundColor={colors.surface} elevated accessibilityLabel={t('common.back')} onPress={onBack} />
+    <AppIconTile icon={ChevronLeft} backgroundColor={colors.surface} elevated accessibilityLabel={backLabel ?? t('common.back')} onPress={onBack} />
     <View style={s.middle}>
       <View style={s.pill}>
-        <Text accessibilityRole="header" style={s.title}>{t('friendly.title')}</Text>
-        <View style={s.dots} accessible accessibilityLabel={t('friendly.stepA11y', { step, total: STEPS.length })}>
-          {STEPS.map((n) => <View key={n} style={[s.dot, n === step && s.dotOn]} />)}
+        <Text accessibilityRole="header" style={s.title}>{title}</Text>
+        <View style={s.dots} accessible accessibilityLabel={t('common.stepA11y', { step, total })}>
+          {Array.from({ length: total }, (_, index) => index + 1).map((n) => <View key={n} style={[s.dot, n === step && s.dotOn]} />)}
         </View>
       </View>
     </View>

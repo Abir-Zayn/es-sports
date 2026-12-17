@@ -3,6 +3,7 @@ import { toTeam, type TeamRecord } from '@/features/team';
 import { traceApi } from '@/lib/api-log';
 import { supabase } from '@/lib/supabase';
 
+import { mostOversPerBowler } from '../create/draft';
 import { toTournamentError } from './tournament-errors';
 
 export type TournamentRole = 'owner' | 'moderator';
@@ -14,6 +15,8 @@ export type TournamentRecord = {
   groupsPlanned: number;
   /** Teams of each group that go through, set with the group draw; null before it. */
   advancePerGroup: number | null; ball: string; sideFormat: string;
+  /** The fewest overs a bowler should bowl in a match, or null for no minimum. */
+  minOversPerBowler: number | null;
   playersPerSide: number; minSquad: number; maxSquad: number; registrationOpens: string; registrationDeadline: string;
   profileUrl: string | null;
   coverUrl?: string | null;
@@ -33,11 +36,11 @@ export type EnteredTeam = {
 };
 
 // One string literal, so the client can type the rows from it.
-const TOURNAMENT_COLUMNS = 'id, owner_id, name, city, venue, start_date, end_date, match_format, overs, competition, teams_planned, groups_planned, advance_per_group, ball, side_format, players_per_side, min_squad, max_squad, registration_opens, registration_deadline, profile_url, cover_url, deleted_at, closed_at';
+const TOURNAMENT_COLUMNS = 'id, owner_id, name, city, venue, start_date, end_date, match_format, overs, competition, teams_planned, groups_planned, advance_per_group, ball, side_format, players_per_side, min_overs_per_bowler, min_squad, max_squad, registration_opens, registration_deadline, profile_url, cover_url, deleted_at, closed_at';
 const TEAM_COLUMNS = 'id, name, short_name, tone, logo_url, cover_url, area, district';
 type TournamentRow = {
   id: string; owner_id: string | null; name: string; city: string; venue: string; start_date: string; end_date: string;
-  match_format: string; overs: number; competition: string; teams_planned: number; groups_planned: number; advance_per_group: number | null; ball: string; side_format: string; players_per_side: number;
+  match_format: string; overs: number; competition: string; teams_planned: number; groups_planned: number; advance_per_group: number | null; ball: string; side_format: string; players_per_side: number; min_overs_per_bowler?: number | null;
   min_squad: number; max_squad: number; registration_opens: string | null; registration_deadline: string | null; profile_url: string | null; cover_url: string | null;
   deleted_at: string | null; closed_at: string | null;
 };
@@ -54,6 +57,7 @@ export function toTournament(row: TournamentRow): TournamentRecord {
     id: row.id, ownerId: row.owner_id, name: row.name, city: row.city, venue: row.venue, startDate: row.start_date, endDate: row.end_date,
     // The knockout format is retired: every tournament plays as a round robin and the owner eliminates teams by hand.
     matchFormat: row.match_format, overs: row.overs, competition: 'league', teamsPlanned: row.teams_planned, groupsPlanned: row.groups_planned ?? 1, advancePerGroup: row.advance_per_group ?? null, ball: row.ball, sideFormat: row.side_format,
+    minOversPerBowler: row.min_overs_per_bowler ? Math.min(row.min_overs_per_bowler, mostOversPerBowler(row.overs)) : null,
     playersPerSide: row.players_per_side, minSquad: row.min_squad, maxSquad: row.max_squad, registrationOpens: row.registration_opens ?? '',
     registrationDeadline: row.registration_deadline ?? '', profileUrl: row.profile_url, coverUrl: row.cover_url,
     deletedAt: row.deleted_at, closedAt: row.closed_at,

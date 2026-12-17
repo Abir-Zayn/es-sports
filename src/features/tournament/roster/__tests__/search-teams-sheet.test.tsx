@@ -54,7 +54,6 @@ describe('search teams sheet', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Add Delta' }));
     await waitFor(() => expect(request).toHaveBeenCalledWith(T, 'me', 'd'));
     expect(await screen.findByRole('button', { name: 'Request sent to Delta' })).toBeDisabled();
-    expect(screen.getByText('Request sent. Waiting for the team owner.')).toBeTruthy();
   });
 
   it('adds a team with no owner straight away, with no request', async () => {
@@ -62,12 +61,23 @@ describe('search teams sheet', () => {
     await show();
     await fireEvent.press(await screen.findByRole('button', { name: 'Add Zoned XI' }));
     await waitFor(() => expect(request).toHaveBeenCalledWith(T, 'me', 'z'));
-    expect(screen.queryByText('Request sent. Waiting for the team owner.')).toBeNull();
+    expect(screen.queryByText('Requested')).toBeNull();
   });
 
-  it('will not add a team that is busy elsewhere, and says why', async () => {
-    busy.mockResolvedValue({ d: 'This team is in a friendly match that has not finished.' });
+  it('marks a busy team with a badge and no Add button, after the free ones, and reads out why', async () => {
+    busy.mockResolvedValue({ a: 'Playing in Port City Cup' });
     await show();
-    expect(await screen.findByRole('button', { name: 'Delta cannot be added: This team is in a friendly match that has not finished.' })).toBeDisabled();
+    expect(await screen.findByText('Busy')).toBeTruthy();
+    expect(screen.queryByText('Playing in Port City Cup')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add Alpha' })).toBeNull();
+    expect(screen.getAllByLabelText(/6 players$/).map((row) => row.props.accessibilityLabel))
+      .toEqual(['Delta, 6 players', 'Zoned XI, 6 players', 'Alpha, busy, Playing in Port City Cup, 6 players']);
+  });
+
+  it('offers a retry when the teams cannot load', async () => {
+    directory.mockRejectedValueOnce(new Error('offline'));
+    await show();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: 'Add Delta' })).toBeTruthy();
   });
 });

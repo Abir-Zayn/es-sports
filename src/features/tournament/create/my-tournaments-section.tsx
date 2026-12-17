@@ -9,7 +9,6 @@ import { spacing, useTheme } from '@/theme';
 
 import { fetchMyTournaments, myTournamentsKey, RESTORE_DAYS, type MyTournament } from '../data/tournament-repository';
 import { tournamentErrorText } from '../data/tournament-errors';
-import { statusColors } from '../real/overview/overview-cards';
 import { dateRange, overviewStatus } from '../real/overview/overview-status';
 import { ConfirmSheet } from '../roster/components/confirm-sheet';
 import { localDateKey, oversLabel } from './draft';
@@ -70,11 +69,9 @@ type RowProps = {
 };
 
 function TournamentRow({ tournament, onPress, onDelete }: RowProps) {
-  const { colors } = useTheme();
   const isOwner = tournament.myRole === 'owner';
   const status = overviewStatus(tournament, localDateKey(new Date()));
   const statusLabel = status.kind === 'upcoming' ? status.detail : status.label;
-  const { bg, ink } = statusColors(status.kind, colors);
   const placeAndDate = [tournament.city, dateRange(tournament.startDate, tournament.endDate, formatDate)].filter(Boolean).join(' · ');
   // Most people only run their own tournaments, so the role is named only when it is the exception.
   const format = [oversLabel(tournament.overs), `${tournament.teamsPlanned} teams`, isOwner ? '' : 'Moderator'].filter(Boolean).join(' · ');
@@ -83,7 +80,7 @@ function TournamentRow({ tournament, onPress, onDelete }: RowProps) {
       name={tournament.name}
       imageUri={tournament.profileUrl ?? tournament.coverUrl}
       detail={placeAndDate}
-      badge={{ label: statusLabel, bg, ink }}
+      status={{ kind: status.kind, label: statusLabel }}
       format={format}
       openLabel={`Open ${tournament.name}`}
       onPress={onPress}

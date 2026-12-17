@@ -11,12 +11,11 @@ import { loadDraft } from '../draft-storage';
 import { currentSnackbar } from '@/components/ui/snackbar';
 
 const mockReplace = jest.fn();
-const mockPush = jest.fn();
 const mockPublish = jest.fn();
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 jest.mock('../../data/venues-repository', () => ({ venuesKey: ['venues'], fetchVenues: jest.fn(), addVenue: jest.fn() }));
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
+  useRouter: () => ({ push: jest.fn(), replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
   useLocalSearchParams: () => ({}), useFocusEffect: jest.fn(), Stack: { Screen: () => null },
 }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
@@ -40,13 +39,17 @@ async function show() {
   await waitFor(() => expect(loadDraft).toHaveBeenCalled());
 }
 
+const openFormat = async () => { await fireEvent.press(await screen.findByRole('button', { name: 'Next' })); };
+
 describe('publishing from the create screen', () => {
   beforeEach(() => { jest.clearAllMocks(); jest.mocked(loadDraft).mockResolvedValue(null); jest.mocked(addVenue).mockRejectedValue(new Error('offline')); });
 
-  it('refuses an incomplete setup before the server is called', async () => {
+  it('refuses a deadline after the start before the server is called', async () => {
+    jest.mocked(loadDraft).mockResolvedValue({ ...valid, registrationDeadline: '2999-01-01' });
     await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
-    expect(screen.getByText('Enter a tournament name of at least 3 characters.')).toBeTruthy();
+    await openFormat();
+    await fireEvent.press(screen.getByRole('button', { name: 'Publish' }));
+    expect(screen.getByText('Registrations must close by the start date.')).toBeTruthy();
     expect(mockPublish).not.toHaveBeenCalled();
   });
 
@@ -54,29 +57,22 @@ describe('publishing from the create screen', () => {
     jest.mocked(loadDraft).mockResolvedValue(valid);
     mockPublish.mockResolvedValue('f5c00000-0000-4000-8000-000000000001');
     await show();
+    await openFormat();
     await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(mockPublish).toHaveBeenCalledWith(valid));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournament/[id]', params: { id: 'f5c00000-0000-4000-8000-000000000001' } }));
     expect(addVenue).toHaveBeenCalledWith({ city: valid.city, venue: valid.venue });
   });
 
-  it('publishes before Add teams, so the Teams screen works on the real tournament', async () => {
-    jest.mocked(loadDraft).mockResolvedValue(valid);
-    mockPublish.mockResolvedValue('f5c00000-0000-4000-8000-000000000001');
-    await show();
-    await fireEvent.press(await screen.findByRole('button', { name: 'Publish and add teams' }));
-    await waitFor(() => expect(mockPublish).toHaveBeenCalledWith(valid));
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith({ pathname: '/tournament/add-teams', params: { tournamentId: 'f5c00000-0000-4000-8000-000000000001' } }));
-    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/tournament/[id]', params: { id: 'f5c00000-0000-4000-8000-000000000001' } });
-  });
-
   it('keeps the form and says why when the server refuses', async () => {
     jest.mocked(loadDraft).mockResolvedValue(valid);
     mockPublish.mockRejectedValue(Object.assign(new Error('x'), { code: '22023' }));
     await show();
+    await openFormat();
     await fireEvent.press(await screen.findByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(currentSnackbar()).toMatch(/Check the details/));
     expect(mockReplace).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to details' }));
     expect(screen.getByLabelText('Tournament name').props.value).toBe('Port City Cup');
     expect(addVenue).not.toHaveBeenCalled();
   });

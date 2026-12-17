@@ -14,6 +14,7 @@ export { Section } from './section';
 export { ErrorSnackbar, hideSnackbar, showSnackbar, SnackbarHost, useErrorSnackbar } from './snackbar';
 export { SectionHeader } from './section-header';
 export { SlideUpModal } from './slide-up-modal';
+export { StepHeader } from './step-header';
 export { SettingsGroup } from './settings-group';
 export { SettingsRow } from './settings-row';
 export { Text } from './text';

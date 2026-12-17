@@ -2,10 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, ErrorSnackbar, InitialsAvatar, SearchField, Text } from '@/components/ui';
+import { AppBadge, Button, ErrorSnackbar, InitialsAvatar, SearchField, Text } from '@/components/ui';
 import { fetchTeamDirectory, teamDirectoryKey } from '@/features/team/data/team-lifecycle';
 import { fetchBusyReasons } from '@/features/team/data/team-sync';
-import { sizes, spacing, typography, useTheme } from '@/theme';
+import { dp, spacing, typography, useTheme } from '@/theme';
 
 import { requestTeam } from '../roster-source';
 import { rosterErrorText, rosterKey } from '../use-roster';
@@ -43,10 +43,13 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
     return () => clearTimeout(timer);
   }, [query]);
   const teams = useQuery({ queryKey: teamDirectoryKey(settled), queryFn: () => fetchTeamDirectory(settled) });
-  const results = (teams.data ?? []).filter((team) => !takenIds.includes(team.id));
-  const ids = results.map((team) => team.id);
+  const ids = (teams.data ?? []).map((team) => team.id);
   // A team still in an unfinished tournament or friendly cannot join; joining this one does not count.
   const busy = useQuery({ queryKey: ['team-busy', tournamentId, ids.join(',')], queryFn: () => fetchBusyReasons(ids, tournamentId), enabled: ids.length > 0 });
+  const open = (teams.data ?? []).filter((team) => !takenIds.includes(team.id));
+  const isBusy = (team: { id: string }) => Boolean(busy.data?.[team.id]);
+  // Teams that can join come first.
+  const results = [...open.filter((team) => !isBusy(team)), ...open.filter(isBusy)];
   const add = useMutation({
     mutationFn: (teamId: string) => requestTeam(tournamentId, userId, teamId),
     onSuccess: ({ roster, outcome }, teamId) => {
@@ -56,33 +59,39 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
   });
   return (
     <>
-      <Text muted>Find any registered team. A team with an owner joins once its owner accepts your request; a team without one joins now.</Text>
       {/* SearchField grows along its parent's main axis; a row makes that its width, not its height. */}
       <View style={styles.searchRow}>
-        <SearchField value={query} onChangeText={setQuery} placeholder="Search by team name or short name" accessibilityLabel="Search teams" />
+        <SearchField value={query} onChangeText={setQuery} placeholder="Search teams" />
       </View>
       <ErrorSnackbar message={add.isError ? rosterErrorText(add.error) : null} />
-      <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-        {teams.isPending ? <ActivityIndicator color={colors.link} accessibilityLabel="Searching teams" />
-          : teams.isError ? <Text muted>Could not search teams. Check your connection and try again.</Text>
-          : results.length === 0 ? <Text muted>{settled ? `No team matches "${settled}".` : 'No teams to add yet.'}</Text>
+      <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        {teams.isPending || busy.isLoading ? <ActivityIndicator color={colors.link} accessibilityLabel="Searching teams" style={styles.status} />
+          : teams.isError ? (
+            <View style={styles.status}>
+              <Text muted>Could not load teams</Text>
+              <Button label="Try again" size="compact" variant="secondary" onPress={() => void teams.refetch()} />
+            </View>
+          ) : results.length === 0 ? <View style={styles.status}><Text muted>No teams found</Text></View>
           : results.map((team) => {
             const reason = busy.data?.[team.id];
             const sent = requested.includes(team.id);
+            const detail = [team.area, `${team.members} ${team.members === 1 ? 'player' : 'players'}`].filter(Boolean).join(' · ');
             return (
               <View key={team.id} style={styles.row}>
-                <InitialsAvatar label={team.shortName} tone={team.tone} imageUri={team.logoUrl ?? undefined} size={sizes.avatar} shape="square" />
-                <View style={styles.names}>
-                  <Text style={styles.name} numberOfLines={1}>{team.name}</Text>
-                  <Text style={[styles.detail, reason ? { color: colors.dangerSoftText } : null]} muted={!reason} numberOfLines={2}>
-                    {reason ?? (sent ? 'Request sent. Waiting for the team owner.' : `${team.members} players`)}
-                  </Text>
+                <InitialsAvatar label={team.shortName} tone={team.tone} imageUri={team.logoUrl ?? undefined} size={dp(48)} />
+                {/* The badge is all that shows; a screen reader also hears why the team is busy. */}
+                <View style={styles.names} accessible accessibilityLabel={[team.name, reason ? `busy, ${reason}` : null, detail].filter(Boolean).join(', ')}>
+                  <View style={styles.title}>
+                    <Text style={styles.name} numberOfLines={1}>{team.name}</Text>
+                    {reason ? <AppBadge label="Busy" backgroundColor={colors.dangerSoft} color={colors.dangerSoftText} /> : null}
+                  </View>
+                  <Text style={styles.detail} muted numberOfLines={1}>{detail}</Text>
                 </View>
-                <Button label={sent ? 'Requested' : 'Add'} size="compact" variant={sent ? 'secondary' : 'primary'}
-                  disabled={sent || add.isPending || Boolean(reason) || busy.isLoading}
-                  loading={add.isPending && add.variables === team.id}
-                  accessibilityLabel={reason ? `${team.name} cannot be added: ${reason}` : sent ? `Request sent to ${team.name}` : `Add ${team.name}`}
-                  onPress={() => add.mutate(team.id)} />
+                {reason ? null : (
+                  <Button label={sent ? 'Requested' : 'Add'} size="compact" variant={sent ? 'secondary' : 'primary'}
+                    disabled={sent || add.isPending} loading={add.isPending && add.variables === team.id}
+                    accessibilityLabel={sent ? `Request sent to ${team.name}` : `Add ${team.name}`} onPress={() => add.mutate(team.id)} />
+                )}
               </View>
             );
           })}
@@ -93,9 +102,11 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
 
 const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row' },
-  list: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  names: { flex: 1, minWidth: 0, gap: 2 },
-  name: typography.bodyMd,
+  list: { paddingBottom: spacing.lg },
+  status: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: dp(72), paddingVertical: spacing.sm },
+  names: { flex: 1, minWidth: 0, gap: dp(4) },
+  title: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  name: { ...typography.bodyMd, flexShrink: 1 },
   detail: typography.bodySm,
 });

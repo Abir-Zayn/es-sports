@@ -1,6 +1,4 @@
 import CalendarCheck from 'lucide-react-native/icons/calendar-check';
-import DoorClosed from 'lucide-react-native/icons/door-closed';
-import DoorOpen from 'lucide-react-native/icons/door-open';
 import History from 'lucide-react-native/icons/rotate-ccw-clock';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import Trophy from 'lucide-react-native/icons/trophy';
@@ -14,7 +12,6 @@ import { CoverPicker, ProfilePhotoPicker } from './cover-picker';
 import { DatePair, DatePicker } from './date-picker';
 import { districtOptions } from './districts';
 import type { DraftErrors, TournamentDraft } from './draft';
-import { MatchFormatCard } from './match-format-card';
 import type { SavedLocation } from './saved-location';
 import { CardDivider, RowIcon, SelectionField, SettingsCard } from './settings-card';
 import { VenueField } from './venue-field';
@@ -28,6 +25,7 @@ type Props = {
   onAddVenue: (location: SavedLocation) => void;
 };
 
+/** Step 1 of setup: how the tournament looks, what it is called, when and where. */
 export function TournamentFields({ draft, errors, onChange, onBusyChange, savedLocations, onAddVenue }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -69,15 +67,6 @@ export function TournamentFields({ draft, errors, onChange, onBusyChange, savedL
           <Text style={styles.use}>Use</Text>
         </Pressable>
       </> : null}
-    </SettingsCard>
-    <MatchFormatCard draft={draft} errors={errors} onChange={onChange} />
-    <SettingsCard>
-      <DatePair>
-        <DatePicker label="Registration opens" icon={DoorOpen} emptyLabel="Now" value={draft.registrationOpens}
-          onChange={(value) => onChange('registrationOpens', value)} error={errors.registrationOpens} />
-        <DatePicker label="Registration closes" icon={DoorClosed} emptyLabel="No deadline" value={draft.registrationDeadline} minimumDate={draft.registrationOpens}
-          onChange={(value) => onChange('registrationDeadline', value)} error={errors.registrationDeadline} />
-      </DatePair>
     </SettingsCard>
   </View>;
 }

@@ -29,6 +29,8 @@ export type MatchRow = {
   overs_limit: number;
   /** The most overs one player may bowl in a friendly; null or missing for no limit set. */
   overs_per_bowler?: number | null;
+  /** The tournament's minimum when the match started; null or missing for none. */
+  min_overs_per_bowler?: number | null;
   status: MatchStatus;
   toss_winner_side: Side | null;
   toss_decision: 'bat' | 'bowl' | null;

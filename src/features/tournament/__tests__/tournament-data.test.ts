@@ -26,7 +26,7 @@ describe('publishing a draft', () => {
     expect(draftToPayload('tid', draft)).toEqual({
       id: 'tid', name: 'Port City Cup', city: 'Chattogram', venue: 'Main Ground', start_date: '2026-11-10', end_date: '2026-11-12',
       overs: 20, competition: 'league', teams_planned: 8, groups_planned: 1, ball: 'Tennis', side_format: 'custom',
-      players_per_side: 11, min_squad: 11, max_squad: 11, registration_opens: null, registration_deadline: null,
+      players_per_side: 11, min_overs_per_bowler: null, min_squad: 11, max_squad: 11, registration_opens: null, registration_deadline: null,
     });
   });
 

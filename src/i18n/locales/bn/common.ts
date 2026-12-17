@@ -2,6 +2,7 @@ import type { enCommon } from '../en/common';
 
 export const bnCommon: Record<keyof typeof enCommon, string> = {
   'common.back': 'ফিরে যান',
+  'common.stepA11y': 'ধাপ {{step}} / {{total}}',
   'common.goBack': 'পিছনে যান',
   'common.close': 'বন্ধ করুন',
   'common.cancel': 'বাতিল',
