@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppBadge, Button, InitialsAvatar, Text } from '@/components/ui';
+import { initialsOf } from '@/lib/initials';
 import { radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { TeamCompactHeader } from '../components/team-compact-header';
@@ -69,9 +69,6 @@ function Info({ team, members }: { team: TeamRecord & { creatorName?: string | n
   ].filter((row) => row.value !== '');
   return (
     <>
-      {team.coverUrl ? (
-        <Image source={{ uri: team.coverUrl }} style={styles.cover} contentFit="cover" accessibilityLabel={`${team.name} cover`} />
-      ) : null}
       <View style={styles.card}>
         {rows.map((row) => (
           <View key={row.label} style={styles.infoRow}>
@@ -93,7 +90,7 @@ function Members({ members, loading, failed }: { members: TeamMemberRecord[] | u
     <View>
       {members.map((member) => (
         <View key={member.profileId} style={styles.member}>
-          <InitialsAvatar label={member.name.slice(0, 2).toUpperCase()} size={sizes.avatar} imageUri={member.avatarUrl ?? undefined} />
+          <InitialsAvatar label={initialsOf(member.name)} size={sizes.avatar} imageUri={member.avatarUrl ?? undefined} />
           <Text style={styles.memberName} numberOfLines={1}>{member.name}</Text>
           {member.isCaptain ? <AppBadge label="Captain" /> : null}
           {member.availability === 'available' ? null : <AppBadge label={member.availability === 'injured' ? 'Injured' : 'Resting'} />}
@@ -111,7 +108,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   tabs: { marginTop: spacing.xs },
   body: { paddingHorizontal: sizes.gutter, paddingTop: spacing.lg, gap: sizes.sectionGap },
   gap: { gap: spacing.md },
-  cover: { width: '100%', aspectRatio: 1.88, borderRadius: radius.lg },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...shadows.card, paddingHorizontal: sizes.cardPaddingTight },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.md },
   value: { flexShrink: 1, ...typography.bodyMd, textAlign: 'right' },

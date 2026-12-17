@@ -165,9 +165,8 @@ describe('teams and staff of a published tournament', () => {
     expect(await screen.findByText(/already has all its teams/)).toBeTruthy();
   });
 
-  it('uploads team profile and cover photos from the teams list and deletes replaced images', async () => {
+  it('uploads a team photo from the teams list and deletes the replaced one', async () => {
     const oldLogo = 'https://example.supabase.co/storage/v1/object/public/avatars/teams/a/profile-old';
-    const oldCover = 'https://example.supabase.co/storage/v1/object/public/avatars/teams/a/cover-old';
     const originalFetch = globalThis.fetch;
     globalThis.fetch = jest.fn(async () => ({
       ok: true,
@@ -176,13 +175,12 @@ describe('teams and staff of a published tournament', () => {
     })) as unknown as typeof fetch;
     try {
       fake.results.tournament_teams = {
-        data: [{ team_id: 'a', teams: { ...team('a', 'Alpha'), logo_url: oldLogo, cover_url: oldCover } }],
+        data: [{ team_id: 'a', teams: { ...team('a', 'Alpha'), logo_url: oldLogo } }],
         error: null,
       };
-      fake.rpcResult = { data: [{ previous_logo_url: oldLogo, previous_cover_url: oldCover }], error: null };
+      fake.rpcResult = { data: oldLogo, error: null };
       jest.mocked(ImagePicker.launchImageLibraryAsync)
-        .mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///new-logo.jpg', width: 200, height: 200 }] })
-        .mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///new-cover.jpg', width: 800, height: 450 }] });
+        .mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///new-logo.jpg', width: 200, height: 200 }] });
 
       await show();
       // Tapping a photo offers Change or Remove; choose Change.
@@ -190,21 +188,20 @@ describe('teams and staff of a published tournament', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Edit Alpha photo' }));
       expect(await screen.findByText('Edit team')).toBeTruthy();
       await fireEvent.press(screen.getByRole('button', { name: 'Change team profile photo' }));
-      await fireEvent.press(screen.getByRole('button', { name: 'Change team cover photo' }));
       await fireEvent.changeText(screen.getByLabelText('Team name'), 'Alpha Kings');
       await fireEvent.press(screen.getByRole('button', { name: 'Save team' }));
 
       await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('rename_tournament_team', { p_tournament: T, p_team: 'a', p_name: 'Alpha Kings' }));
 
-      await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('update_tournament_team_images', {
+      await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('update_tournament_team_profile', {
         p_tournament: T,
         p_team: 'a',
         p_logo_url: expect.stringMatching(/\/teams\/a\/profile-/),
-        p_cover_url: expect.stringMatching(/\/teams\/a\/cover-/),
+        p_tone: null,
       }));
-      expect(fake.storageUploads).toHaveLength(2);
+      expect(fake.storageUploads).toHaveLength(1);
       expect(fake.storageRemovals).toEqual([
-        { bucket: 'avatars', paths: ['teams/a/profile-old', 'teams/a/cover-old'] },
+        { bucket: 'avatars', paths: ['teams/a/profile-old'] },
       ]);
     } finally {
       globalThis.fetch = originalFetch;

@@ -76,6 +76,18 @@ describe('saving a friendly', () => {
     expect(sweepOrphanTeamImagesDaily).toHaveBeenCalledWith(ME);
   });
 
+  it('gives each side its own colour, and saves the one picked below the picture', async () => {
+    await show();
+    await fillForm();
+    expect(screen.getByRole('radio', { name: 'Team A colour: Electric blue' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Team B colour: Honey orange' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Team A colour: Sea green' }));
+    await press('Proceed to Toss');
+    await press('Start scoring');
+    await waitFor(() => expect(createFriendlyMatch).toHaveBeenCalledTimes(1));
+    expect(jest.mocked(createFriendlyMatch).mock.calls[0][0]).toMatchObject({ team_a_tone: 'green', team_b_tone: 'yellow' });
+  });
+
   it('sends one save for a double tap', async () => {
     await show();
     await fillForm();

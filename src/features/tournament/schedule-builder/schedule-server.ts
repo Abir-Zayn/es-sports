@@ -1,15 +1,14 @@
 // The schedule of a published tournament, in `tournament_fixtures`. Publishing replaces the whole schedule; after
 // that the owner moves or cancels one match at a time, and the teams playing are notified.
 import { traceApi } from '@/lib/api-log';
+import { toAvatarTone } from '@/lib/avatar-tone';
 import { supabase } from '@/lib/supabase';
-import type { AvatarTone } from '@/theme';
 
 import { toTournamentError } from '../data/tournament-errors';
 import { groundsOf } from './slots';
 import type { Schedule, ScheduledMatch, ScheduleMode, SideRef, SlotSettings, StageName, LinkedMatch } from './types';
 
 const stages: readonly StageName[] = ['League', 'Round of 16', 'Quarter-final', 'Semi-final', 'Final'];
-const tones: readonly AvatarTone[] = ['blue', 'yellow', 'neutral'];
 /** 16 teams in a league with knockouts is 123 matches; the server allows 200. */
 const FIXTURE_LIMIT = 1200;
 const DEFAULT_SETTINGS: SlotSettings = { perDay: 2, firstStartMin: 9 * 60, grounds: 1 };
@@ -23,7 +22,7 @@ type FixtureRow = {
 
 function side(team: TeamRow, label: string | null): SideRef {
   if (team) {
-    const tone = tones.find((item) => item === team.tone) ?? 'neutral';
+    const tone = toAvatarTone(team.tone);
     return {
       kind: 'team',
       team: { id: team.id, name: team.name, short: team.short_name, tone, logoUrl: team.logo_url ?? null },

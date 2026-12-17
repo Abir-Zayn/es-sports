@@ -1,26 +1,21 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, AppTabs, Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text, TextField, ToneSwatches } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { localEventId } from '@/features/scoring/local-id';
-import { dp, radius, sizes, spacing, typography, useThemedStyles, type AvatarTone, type Palette } from '@/theme';
+import { resolveTone } from '@/lib/avatar-tone';
+import { dp, radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { TeamLogoPicker } from '../components/team-logo-picker';
 import { teamErrorText } from '../data/team-errors';
 import { setTeamLogo } from '../data/team-lifecycle';
 import { createTeam, myTeamsKey } from '../data/team-repository';
 import { cleanShortName, suggestShortName, teamProblem, type NewTeamInput } from '../data/team-rules';
-
-const toneTabs: { id: AvatarTone; label: string }[] = [
-  { id: 'blue', label: 'Blue' },
-  { id: 'yellow', label: 'Yellow' },
-  { id: 'neutral', label: 'Grey' },
-];
 
 /** Names a new team. The signed-in person becomes its owner and invites the rest through invitations. */
 export function CreateTeamScreen() {
@@ -31,11 +26,11 @@ export function CreateTeamScreen() {
   const { session } = useAuth();
   const userId = session?.user.id ?? '';
   // One id per visit: a retry after a lost reply returns the team the first call made.
-  const teamId = useRef(localEventId()).current;
+  const [teamId] = useState(localEventId);
   const [name, setName] = useState('');
   const [shortName, setShortName] = useState('');
   const [shortEdited, setShortEdited] = useState(false);
-  const [tone, setTone] = useState<AvatarTone>('blue');
+  const [tone, setTone] = useState(() => resolveTone('neutral', teamId));
   const [area, setArea] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [logoUri, setLogoUri] = useState<string | null>(null);
@@ -78,13 +73,10 @@ export function CreateTeamScreen() {
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]} keyboardShouldPersistTaps="handled">
         <TeamLogoPicker uri={logoUri} shortName={shortName} tone={tone} onPick={setLogoUri} onError={setLogoError} />
+        {logoUri ? null : <View style={styles.swatches}><ToneSwatches selected={tone} onSelect={setTone} accessibilityLabel="Team colour" /></View>}
         <ErrorSnackbar message={logoError} />
         <TextField label="Team name" value={name} onChangeText={changeName} placeholder="e.g. Chattogram Strikers" maxLength={40} autoCapitalize="words" />
         <TextField label="Short name" value={shortName} onChangeText={changeShortName} placeholder="e.g. CS" maxLength={4} autoCapitalize="characters" />
-        <View style={styles.group}>
-          <Text variant="caption" muted>Team colour</Text>
-          <AppTabs tabs={toneTabs} selected={tone} onSelect={setTone} />
-        </View>
         <TextField label="Area (optional)" value={area} onChangeText={setArea} placeholder="e.g. Halishahar" maxLength={60} />
         <ErrorSnackbar message={shown} />
         <Button label="Create team" loading={mutation.isPending} disabled={!userId} onPress={submit} />
@@ -99,6 +91,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
   title: typography.headlineLg,
   content: { paddingHorizontal: sizes.gutter, gap: spacing.lg, maxWidth: dp(600), width: '100%', alignSelf: 'center' },
-  group: { gap: spacing.sm },
+  swatches: { alignItems: 'center', marginVertical: -spacing.sm },
   error: { color: colors.dangerSoftText },
 });

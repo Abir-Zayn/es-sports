@@ -34,7 +34,7 @@ export function FriendlySquadSheet({ visible, title, squad, error, onClose, onTo
       <Text muted style={s.emptyText}>{t('friendly.squad.empty')}</Text>
     </View> : <ScrollView style={s.list} contentContainerStyle={s.listContent}>
       {squad.players.map((p, index) => <View key={p.id} style={[s.player, index > 0 ? s.divided : null]}>
-        <InitialsAvatar label={initialsOf(p.name)} imageUri={p.avatarUrl} size={sizes.avatar} tone={p.userId ? 'blue' : 'neutral'} />
+        <InitialsAvatar label={initialsOf(p.name)} imageUri={p.avatarUrl} size={sizes.avatar} />
         <View style={[s.who, !p.playing ? s.bench : null]}>
           <Text style={s.name} numberOfLines={1}>{p.name}</Text>
           <Text muted style={s.detail}>{roleLabel(p.role, locale)} · {p.userId ? t('friendly.squad.appUser') : t('friendly.squad.guest')}</Text>

@@ -18,4 +18,5 @@ export { StepHeader } from './step-header';
 export { SettingsGroup } from './settings-group';
 export { SettingsRow } from './settings-row';
 export { Text } from './text';
+export { ToneSwatches } from './tone-swatches';
 export { TextField } from './text-field';

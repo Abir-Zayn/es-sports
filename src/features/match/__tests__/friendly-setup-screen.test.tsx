@@ -117,7 +117,7 @@ describe('friendly match setup', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Add Rafi Hasan' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Scorer: You. Change scorer' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Scorer Rafi Hasan' }));
-    expect(screen.getByText('Only this person can enter scores. They will receive a link.')).toBeTruthy();
+    expect(screen.getByText('Gets a scoring link')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Toss' }));
     jest.spyOn(Math, 'random').mockReturnValue(0.1);
     await fireEvent.press(screen.getByRole('button', { name: 'Flip coin' }));
@@ -156,12 +156,12 @@ describe('friendly match setup', () => {
     expect(screen.queryByText('A side')).toBeNull();
     const limit = () => screen.getByRole('switch', { name: 'Limit overs per bowler' });
     await fireEvent(limit(), 'valueChange', true);
-    expect(screen.getByText('Each player can bowl up to 2 overs.')).toBeTruthy();
+    expect(screen.getByText('Up to 2 overs each')).toBeTruthy();
     await fireEvent(limit(), 'valueChange', false);
-    expect(screen.getByText('No limit. Nobody bowls two overs in a row.')).toBeTruthy();
+    expect(screen.getByText('No limit')).toBeTruthy();
     await fireEvent(limit(), 'valueChange', true);
     await fireEvent.press(screen.getByRole('radio', { name: '1 over' }));
-    expect(screen.getByText('Each player can bowl up to 1 over.')).toBeTruthy();
+    expect(screen.getByText('Up to 1 over each')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Toss' }));
     jest.spyOn(Math, 'random').mockReturnValue(0.1);
     await fireEvent.press(screen.getByRole('button', { name: 'Flip coin' }));
@@ -181,9 +181,9 @@ describe('friendly match setup', () => {
     await fireEvent(overs(), 'focus');
     await fireEvent.changeText(overs(), '');
     await fireEvent.changeText(overs(), '1');
-    expect(screen.getByText('Each player can bowl up to 1 over.')).toBeTruthy();
+    expect(screen.getByText('Up to 1 over each')).toBeTruthy();
     await fireEvent.changeText(overs(), '11');
-    expect(screen.getByText('Each player can bowl up to 3 overs.')).toBeTruthy();
+    expect(screen.getByText('Up to 3 overs each')).toBeTruthy();
     await fireEvent.changeText(overs(), '99');
     expect(screen.getByLabelText('Overs, 50')).toBeTruthy();
     await fireEvent.changeText(overs(), '0');

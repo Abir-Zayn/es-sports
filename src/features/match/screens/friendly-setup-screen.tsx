@@ -144,6 +144,7 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
       <SavedFriendlies userId={me.id} />
       <FriendlyMatchupHero teamA={setup.teamA} teamB={setup.teamB}
         onImage={(side, imageUri, imageMimeType) => setSetup((current) => ({ ...current, [side]: { ...current[side], imageUri, imageMimeType } }))}
+        onTone={(side, tone) => setSetup((current) => ({ ...current, [side]: { ...current[side], tone } }))}
         onRename={(side, name) => setSetup(renameTeam(setup, side, name))} onMore={setActionsFor}
         errors={Object.fromEntries(sides.filter((side) => side !== squadFor).map((side) => [side, sideError(side)]))} />
       {setup.days !== null ? <Text muted style={s.hint}>{t('testMatch.playersHint', playingLimits(kind))}</Text> : null}

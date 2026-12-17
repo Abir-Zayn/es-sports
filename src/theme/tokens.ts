@@ -5,8 +5,18 @@ import { dp, sp } from './scale';
 export { palettes } from './palette';
 export type { ColorScheme, Palette } from './palette';
 
-/** Colour family for tinted avatars. */
-export type AvatarTone = 'blue' | 'yellow' | 'neutral';
+/** The colours a team can pick: sea green, lava red, electric blue and honey orange. */
+export type TeamTone = 'green' | 'red' | 'blue' | 'yellow';
+/** An avatar's colour; `neutral` means none was picked, so one is chosen for it. */
+export type AvatarTone = TeamTone | 'neutral';
+
+/** Light, base and deep stops of each avatar colour. The same in light and dark, like a team's own crest. */
+export const avatarGradients: Record<TeamTone, readonly [string, string, string]> = {
+  green: ['#6FE7C0', '#1FA37A', '#0A5645'],
+  red: ['#FF8B6A', '#E0301E', '#7C0D12'],
+  blue: ['#74BBFF', '#1F6BFF', '#0B2E9E'],
+  yellow: ['#FFD681', '#F4960F', '#A34E00'],
+};
 
 /** Spec scale is 4/8/16/24/32; `md` (12) is kept for tight in-row gaps the app already relies on. */
 export const spacing = { xs: dp(4), sm: dp(8), md: dp(12), lg: dp(16), xl: dp(24), xxl: dp(32) } as const;

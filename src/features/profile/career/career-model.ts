@@ -1,6 +1,6 @@
 import { formatDate, getLocale, translate, type Locale } from '@/i18n';
+import { toAvatarTone } from '@/lib/avatar-tone';
 import { addPerformances, emptyCareer, toBattingStats, toBowlingStats } from '@/lib/career-stats';
-import type { AvatarTone } from '@/theme';
 import type { TeamInfo } from '@/types/cricket';
 import type { BattingStats, BowlingStats, Performance, PlayerMatchPerformance } from '@/types/profile';
 
@@ -33,8 +33,6 @@ export type Career = {
 };
 
 const RECENT_LIMIT = 5;
-const tones: readonly string[] = ['blue', 'yellow', 'neutral'];
-const toTone = (tone: string): AvatarTone => (tones.includes(tone) ? (tone as AvatarTone) : 'neutral');
 const nameKey = (name: string) => name.trim().toLowerCase();
 const oversText = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`;
 
@@ -60,7 +58,7 @@ export function distinctTeams(played: readonly PlayedRow[]): TeamInfo[] {
     const key = nameKey(row.own.name);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    teams.push({ short: row.own.short, name: row.own.name, tone: toTone(row.own.tone) });
+    teams.push({ short: row.own.short, name: row.own.name, tone: toAvatarTone(row.own.tone) });
   }
   return teams;
 }

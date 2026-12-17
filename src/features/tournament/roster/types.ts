@@ -44,7 +44,6 @@ export type RosterTeam = {
   id: string; name: string; short: string; owner: TeamOwnerSlot | null; players: TournamentPlayer[];
   tone?: AvatarTone;
   logoUrl?: string | null;
-  coverUrl?: string | null;
   ownedByMe?: boolean;
   /** Knocked out by the tournament owner. The team stays listed so its results remain. */
   eliminated?: boolean;
@@ -101,15 +100,15 @@ export type RosterSetup = {
   startsOn: string;
 };
 
-export type NewTeam = { name: string; short: string };
+export type NewTeam = { name: string; short: string; tone?: AvatarTone };
 
 export type TeamPhotosInput = {
   /** A new team name, when it changed. */
   name?: string;
   logoUri: string;
-  coverUri: string;
+  /** A new colour, when it changed. */
+  tone?: AvatarTone;
   previousLogoUrl?: string | null;
-  previousCoverUrl?: string | null;
 };
 
 /** A guest player: enough to fill the squad on match day. */

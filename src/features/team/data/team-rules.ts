@@ -1,7 +1,5 @@
 import type { AvatarTone } from '@/theme';
 
-export const teamTones: readonly AvatarTone[] = ['blue', 'yellow', 'neutral'];
-
 export type NewTeamInput = { name: string; shortName: string; tone: AvatarTone; area: string };
 
 const NAME = { min: 2, max: 40 };

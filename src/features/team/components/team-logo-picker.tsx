@@ -1,6 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
 import Camera from 'lucide-react-native/icons/camera';
-import Users from 'lucide-react-native/icons/users';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,7 +7,7 @@ import { InitialsAvatar, Text } from '@/components/ui';
 import { dp, radius, spacing, typography, useTheme, useThemedStyles, type AvatarTone, type Palette } from '@/theme';
 
 type Props = {
-  /** The picked image (a local uri) or the saved logo; empty shows the short name. */
+  /** The picked image (a local uri) or the saved logo; empty shows the team's colour. */
   uri: string | null;
   shortName: string;
   tone: AvatarTone;
@@ -55,10 +54,7 @@ export function TeamLogoPicker({ uri, shortName, tone, onPick, onError, saving =
     <View style={s.wrap}>
       <Pressable accessibilityRole="button" accessibilityLabel={uri ? 'Change team picture' : 'Add team picture'}
         accessibilityState={{ busy }} onPress={() => void pick()} style={({ pressed }) => [pressed && s.pressed]}>
-        {uri || shortName ? <InitialsAvatar label={shortName || 'T'} tone={tone} imageUri={uri || undefined} size={size} /> : (
-          // Before a picture or a short name there is nothing to show yet: a team icon, not a question mark.
-          <View style={[s.empty, { width: size, height: size }]}><Users size={size * 0.4} color={colors.link} /></View>
-        )}
+        <InitialsAvatar label={shortName} tone={tone} imageUri={uri} size={size} />
         <View style={[s.badge, { borderColor: colors.background }]}>
           {busy ? <ActivityIndicator size="small" color={colors.primaryText} /> : <Camera size={dp(16)} color={colors.primaryText} />}
         </View>
@@ -71,7 +67,6 @@ export function TeamLogoPicker({ uri, shortName, tone, onPick, onError, saving =
 const styles = (c: Palette) => StyleSheet.create({
   wrap: { alignItems: 'center', gap: spacing.sm },
   pressed: { opacity: 0.8 },
-  empty: { borderRadius: radius.pill, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute', right: -dp(2), bottom: -dp(2), width: dp(32), height: dp(32), borderRadius: radius.pill,
     backgroundColor: c.primary, borderWidth: 2, alignItems: 'center', justifyContent: 'center',

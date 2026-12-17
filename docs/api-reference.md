@@ -83,7 +83,7 @@ Show the mapped text with the snackbar: `<ErrorSnackbar message={…} />` or `sh
 | `request_tournament_team` | `p_tournament, p_team` | `text` | ET001, ET023 |
 | `remove_tournament_team` | `p_tournament, p_team` | void | ET005 |
 | `rename_tournament_team` | `p_tournament, p_team, p_name` | void | |
-| `update_tournament_team_images` | `p_tournament, p_team, p_logo_url, p_cover_url` | previous URLs | |
+| `update_tournament_team_profile` | `p_tournament, p_team, p_logo_url, p_tone` (null keeps the colour) | previous logo URL | |
 | `set_tournament_team_eliminated` | `p_tournament, p_team, p_eliminated` | void | |
 | `remove_tournament_moderator` | `p_tournament, p_user` | void | |
 | `team_busy_reason` | `p_team, p_tournament` | `text` or null | |

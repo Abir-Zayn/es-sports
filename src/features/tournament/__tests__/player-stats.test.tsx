@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/theme';
 
 import { fake } from '../__fixtures__/supabase-fake';
 import {
-  average, economy, initialsOf, rankPlayers, strikeRate, tournamentEconomyMinBalls, type PlayerTotals, type RankOptions,
+  average, economy, rankPlayers, strikeRate, tournamentEconomyMinBalls, type PlayerTotals, type RankOptions,
 } from '../data/player-stats';
 import { fetchPlayerTotals } from '../data/player-stats-repository';
 import type { TournamentRecord } from '../data/tournament-repository';
@@ -28,11 +28,10 @@ const board = (mode: 'bat' | 'bowl', id: string, players: PlayerTotals[], option
 };
 
 describe('ranking players', () => {
-  it('works out strike rate, economy and initials', () => {
+  it('works out strike rate and economy', () => {
     expect(strikeRate(player('A', { runs: 45, ballsFaced: 30 }))).toBe(150);
     expect(strikeRate(player('A'))).toBeNull();
     expect(economy(player('A', { runsConceded: 21, ballsBowled: 18 }))).toBe(7);
-    expect([initialsOf('Rafi Hasan Khan'), initialsOf('Nayeem'), initialsOf('  ')]).toEqual(['RK', 'NA', '?']);
   });
 
   it('ranks most runs by runs, then fewer balls faced, and leaves out players with none', () => {
