@@ -45,6 +45,7 @@ export const enCommunity = {
   'leaderboard.periodAll': 'All time',
   'leaderboard.periodMonth': 'This month',
   'leaderboard.periodWeek': 'This week',
+  'leaderboard.periodA11y': 'Time period',
   'leaderboard.statTypeA11y': 'Stat type',
   'leaderboard.loading': 'Loading top players',
   'leaderboard.emptyTitle': 'No completed tournament matches yet',

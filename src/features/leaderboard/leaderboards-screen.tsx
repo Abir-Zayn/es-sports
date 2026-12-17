@@ -1,14 +1,18 @@
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import CloudOff from 'lucide-react-native/icons/cloud-off';
+import Trophy from 'lucide-react-native/icons/trophy';
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIconTile, AppTabs, Button, SegmentedControl, Text, type AppTab, type SegmentedOption } from '@/components/ui';
+import { AppIconTile, SegmentedControl, Text, type SegmentedOption } from '@/components/ui';
 import { RankedBoard } from '@/features/tournament/components/ranked-board';
+import { StatFilters } from '@/features/tournament/components/stat-filters';
+import { StatMessage, StatSkeleton } from '@/features/tournament/components/stat-status';
 import { tournamentErrorText } from '@/features/tournament/data/tournament-errors';
 import { useTranslation } from '@/i18n';
-import { radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 import type { StatMode } from '@/types/cricket';
 
 import { useLeaderboard, type LeaderboardPeriod } from './use-leaderboard';
@@ -24,12 +28,12 @@ export function LeaderboardsScreen() {
   const [categoryId, setCategoryId] = useState<Record<StatMode, string>>({ bat: 'runs', bowl: 'wickets' });
   const { totals, boards } = useLeaderboard(period);
 
-  const periodTabs: AppTab<LeaderboardPeriod>[] = [
+  const periodOptions: SegmentedOption<LeaderboardPeriod>[] = [
     { id: 'all', label: t('leaderboard.periodAll') },
     { id: 'month', label: t('leaderboard.periodMonth') },
     { id: 'week', label: t('leaderboard.periodWeek') },
   ];
-  const modeOptions: SegmentedOption<StatMode>[] = [
+  const modeOptions: { id: StatMode; label: string }[] = [
     { id: 'bat', label: t('profile.career.batting') },
     { id: 'bowl', label: t('profile.career.bowling') },
   ];
@@ -45,34 +49,24 @@ export function LeaderboardsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <AppIconTile icon={ChevronLeft} size={sizes.iconButton} borderRadius={radius.pill} accessibilityLabel={t('common.back')}
+        <AppIconTile icon={ChevronLeft} backgroundColor={colors.surface} elevated accessibilityLabel={t('common.back')}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
-        <Text variant="title" accessibilityRole="header">{t('leaderboard.title')}</Text>
+        <Text style={styles.title} accessibilityRole="header">{t('leaderboard.title')}</Text>
       </View>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={totals.isRefetching} onRefresh={refresh} tintColor={colors.link} />}
       >
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
-          <AppTabs tabs={periodTabs} selected={period} onSelect={setPeriod} />
-        </ScrollView>
-        <SegmentedControl options={modeOptions} selected={mode} onSelect={setMode} height={sizes.iconButton} accessibilityLabel={t('leaderboard.statTypeA11y')} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
-          <AppTabs tabs={categories.map((c) => ({ id: c.id, label: c.label }))} selected={board?.id ?? ''}
-            onSelect={(id) => setCategoryId((current) => ({ ...current, [mode]: id }))} />
-        </ScrollView>
+        <SegmentedControl options={periodOptions} selected={period} onSelect={setPeriod} height={sizes.iconButton} accessibilityLabel={t('leaderboard.periodA11y')} />
+        <StatFilters modes={modeOptions} mode={mode} onMode={setMode} modeLabel={t('leaderboard.statTypeA11y')}
+          categories={categories.map((c) => ({ id: c.id, label: c.label }))} category={board?.id ?? ''}
+          onCategory={(id) => setCategoryId((current) => ({ ...current, [mode]: id }))} />
         {totals.isPending ? (
-          <ActivityIndicator color={colors.link} accessibilityLabel={t('leaderboard.loading')} style={styles.status} />
+          <StatSkeleton label={t('leaderboard.loading')} />
         ) : totals.isError ? (
-          <View style={styles.status} accessibilityLiveRegion="polite">
-            <Text muted>{tournamentErrorText(totals.error)}</Text>
-            <Button label={t('common.retry')} variant="secondary" onPress={() => void totals.refetch()} />
-          </View>
+          <StatMessage icon={CloudOff} message={tournamentErrorText(totals.error)} action={t('common.retry')} onAction={refresh} />
         ) : (totals.data ?? []).length === 0 ? (
-          <View style={styles.status}>
-            <Text style={styles.emptyTitle}>{emptyTitle}</Text>
-            <Text muted>{t('leaderboard.emptyMessage')}</Text>
-          </View>
+          <StatMessage icon={Trophy} title={emptyTitle} message={t('leaderboard.emptyMessage')} />
         ) : board ? (
           <RankedBoard key={`${period}-${board.id}`} board={board} />
         ) : null}
@@ -85,10 +79,6 @@ const createStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
     header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
+    title: typography.headlineLg,
     content: { paddingHorizontal: sizes.gutter, paddingBottom: spacing.xl * 2, gap: spacing.lg },
-    // The chips scroll edge to edge while the rest keeps its gutter, as on the tournament stats tab.
-    chipScroll: { marginHorizontal: -sizes.gutter, flexGrow: 0 },
-    chips: { paddingHorizontal: sizes.gutter },
-    status: { gap: spacing.md, paddingVertical: spacing.xl },
-    emptyTitle: typography.labelMd,
   });

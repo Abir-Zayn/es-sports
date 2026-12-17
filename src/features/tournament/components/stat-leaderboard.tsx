@@ -1,74 +1,64 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppAvatar, Text } from '@/components/ui';
-import { dp, radius, shadows, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { InitialsAvatar, Text } from '@/components/ui';
+import { dp, radius, shadows, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 import type { StatLeader } from '@/types/cricket';
 
+/** Column headings as words that read beside their number. */
+const WORDS: Record<string, string> = { SR: 'SR', RUNS: 'Runs', BALLS: 'Balls', ECON: 'Econ', OVERS: 'Overs' };
+
+/** The second figure with its name, e.g. "SR 142.1", or the match it came from, e.g. "20 ov match". */
+export const supportingFigure = (heading: string, value: string): string =>
+  heading === 'MATCH' ? `${value} match` : `${WORDS[heading] ?? heading} ${value}`;
+
 type Props = {
-  leaders: StatLeader[]; valueHeading: string; secondaryHeading: string;
-  /** Opens a player; rows without a profile id stay plain. */
-  onPressPlayer?: (leader: StatLeader) => void;
+  leaders: StatLeader[]; unit: string; secondaryHeading: string; photos?: Record<string, string>;
+  onPressPlayer: (leader: StatLeader) => void;
 };
 
-/** Ranked list of players below the podium: rank, player and team, the supporting figure, then the ranked figure. */
-export function StatLeaderboard({ leaders, valueHeading, secondaryHeading, onPressPlayer }: Props) {
-  const { colors } = useTheme();
+/** The players below the top three, one row each: rank, player and team, then the ranked figure over the supporting one. */
+export function StatLeaderboard({ leaders, unit, secondaryHeading, photos, onPressPlayer }: Props) {
   const styles = useThemedStyles(createStyles);
   return (
-    <View style={styles.table}>
-      <View style={[styles.row, styles.head]}>
-        <Text style={[styles.headText, styles.rank]}>#</Text>
-        <Text style={[styles.headText, styles.player]}>PLAYER</Text>
-        <Text style={[styles.headText, styles.secondary]}>{secondaryHeading}</Text>
-        <Text style={[styles.headText, styles.value]}>{valueHeading}</Text>
-      </View>
-      {leaders.map((leader, i) => (
-        <Pressable
-          key={leader.id ?? `${leader.rank}-${leader.name}`}
-          disabled={!onPressPlayer || !leader.id}
-          onPress={() => onPressPlayer?.(leader)}
-          accessibilityRole={onPressPlayer && leader.id ? 'button' : undefined}
-          accessible
-          accessibilityLabel={`${leader.rank}. ${leader.name}, ${leader.team}. ${valueHeading} ${leader.value}, ${secondaryHeading} ${leader.secondary}`}
-          style={({ pressed }) => [styles.row, i < leaders.length - 1 && styles.divider, pressed && styles.pressed]}
-        >
-          <Text style={[styles.rankText, styles.rank]}>{leader.rank}</Text>
-          <View style={[styles.player, styles.playerCell]}>
-            <AppAvatar label={leader.initials} size={dp(34)} borderColor={colors.outline} borderWidth={1.5} />
-            <View style={styles.playerText}>
-              <Text style={styles.name} numberOfLines={1}>
-                {leader.name}
-              </Text>
-              <Text muted style={styles.team} numberOfLines={1}>
-                {leader.team}
-              </Text>
+    <View style={styles.list}>
+      {leaders.map((leader, i) => {
+        const supporting = supportingFigure(secondaryHeading, leader.secondary);
+        return (
+          <Pressable key={leader.id ?? `${leader.rank}-${leader.name}`} disabled={!leader.id} onPress={() => onPressPlayer(leader)}
+            accessibilityRole={leader.id ? 'button' : undefined} accessible
+            accessibilityLabel={`${leader.rank}. ${leader.name}, ${leader.team}, ${leader.value} ${unit}, ${supporting}`}
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+            <Text style={styles.rank}>{leader.rank}</Text>
+            <InitialsAvatar label={leader.initials} tone="neutral" imageUri={leader.id ? photos?.[leader.id] : null} size={dp(40)} />
+            {/* The line starts at the name, so the ranks and photos read as one column. */}
+            <View style={[styles.body, i > 0 && styles.divider]}>
+              <View style={styles.who}>
+                <Text style={styles.name} numberOfLines={1}>{leader.name}</Text>
+                <Text muted style={styles.small} numberOfLines={1}>{leader.team}</Text>
+              </View>
+              <View style={styles.figures}>
+                <Text style={styles.value}>{leader.value}</Text>
+                <Text muted style={styles.small}>{supporting}</Text>
+              </View>
             </View>
-          </View>
-          <Text style={[styles.secondaryText, styles.secondary]}>{leader.secondary}</Text>
-          <Text style={[styles.valueText, styles.value]}>{leader.value}</Text>
-        </Pressable>
-      ))}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    table: { borderRadius: radius.lg, backgroundColor: colors.surface, ...shadows.card },
-    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
-    head: { borderBottomWidth: 1, borderBottomColor: colors.border },
+    list: { borderRadius: radius.lg, backgroundColor: colors.surface, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs, ...shadows.card },
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     pressed: { opacity: 0.6 },
-    divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
-    headText: { ...typography.labelUppercase, color: colors.textMuted },
-    rank: { width: dp(28) },
-    player: { flex: 1, minWidth: 0 },
-    playerCell: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    playerText: { flex: 1, minWidth: 0, gap: spacing.xs / 2 },
-    secondary: { width: dp(48), textAlign: 'right' },
-    value: { width: dp(52), textAlign: 'right' },
-    rankText: { ...typography.labelMd, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+    body: { flex: 1, minWidth: 0, minHeight: dp(64), paddingVertical: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    who: { flex: 1, minWidth: 0, gap: dp(2) },
+    figures: { alignItems: 'flex-end' },
+    rank: { ...typography.labelMd, minWidth: dp(20), textAlign: 'center', color: colors.textMuted, fontVariant: ['tabular-nums'] },
     name: typography.bodyMd,
-    team: typography.bodySm,
-    secondaryText: { ...typography.bodySm, color: colors.textMuted, fontVariant: ['tabular-nums'] },
-    valueText: { ...typography.headlineMd, fontVariant: ['tabular-nums'] },
+    small: { ...typography.bodySm, fontVariant: ['tabular-nums'] },
+    value: { ...typography.headlineMd, fontVariant: ['tabular-nums'] },
   });

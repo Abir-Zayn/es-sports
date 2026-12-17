@@ -47,6 +47,7 @@ export const bnCommunity: Record<keyof typeof enCommunity, string> = {
   'leaderboard.periodAll': 'সব সময়',
   'leaderboard.periodMonth': 'এই মাস',
   'leaderboard.periodWeek': 'এই সপ্তাহ',
+  'leaderboard.periodA11y': 'সময়কাল',
   'leaderboard.statTypeA11y': 'পরিসংখ্যান ধরন',
   'leaderboard.loading': 'সেরা খেলোয়াড় লোড হচ্ছে',
   'leaderboard.emptyTitle': 'এখনো কোনো টুর্নামেন্ট ম্যাচ শেষ হয়নি',

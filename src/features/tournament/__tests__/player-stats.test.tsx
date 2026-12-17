@@ -11,6 +11,7 @@ import { fetchPlayerTotals } from '../data/player-stats-repository';
 import type { TournamentRecord } from '../data/tournament-repository';
 import { RealTournamentStats } from '../real/real-tournament-stats';
 
+jest.mock('@/features/profile/profile-photos', () => ({ fetchProfilePhotos: jest.fn().mockResolvedValue({}) }));
 jest.mock('@/lib/supabase', () => ({ supabase: jest.requireActual('../__fixtures__/supabase-fake').fake }));
 
 const T = 'f5c00000-0000-4000-8000-000000000001';
