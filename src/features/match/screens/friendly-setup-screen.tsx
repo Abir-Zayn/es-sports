@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, StepHeader, Text } from '@/components/ui';
@@ -42,6 +42,8 @@ export function FriendlySetupScreen() {
   const { t } = useTranslation();
   const me = useMe();
   const [setup, setSetup] = useState<FriendlyMatchSetup>(() => newFriendly(`${FRIENDLY_REF_PREFIX}${localEventId()}`, me.id, new Date()));
+  // Typing 15 passes through 1, which would otherwise cut the limit per bowler to 1 for good.
+  const wantedLimit = useRef<number | null>(null);
   const [sheet, setSheet] = useState<FriendlySheet>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [tossing, setTossing] = useState(false);
@@ -134,7 +136,7 @@ export function FriendlySetupScreen() {
     }
   }
 
-  return <View style={[s.screen, { paddingTop: insets.top }]}>
+  return <KeyboardAvoidingView style={[s.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <StepHeader title={t('friendly.title')} step={tossing ? 2 : 1} total={2} onBack={close} />
     <ScrollView contentContainerStyle={[s.content, { paddingBottom: insets.bottom + dp(120) }]} keyboardShouldPersistTaps="handled">
       <SavedFriendlies userId={me.id} />
@@ -144,7 +146,8 @@ export function FriendlySetupScreen() {
         errors={Object.fromEntries(sides.filter((side) => side !== squadFor).map((side) => [side, sideError(side)]))} />
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionFormat')}</Text>
       <FriendlyFormatCard overs={setup.overs} oversPerBowler={setup.oversPerBowler} error={shown.format}
-        onOvers={(overs) => setSetup(withOvers(setup, overs))} onOversPerBowler={(oversPerBowler) => setSetup({ ...setup, oversPerBowler })} />
+        onOvers={(overs) => setSetup(withOvers(setup, overs, wantedLimit.current))}
+        onOversPerBowler={(oversPerBowler) => { wantedLimit.current = oversPerBowler; setSetup({ ...setup, oversPerBowler }); }} />
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionScorer')}</Text>
       <ScorerAssignmentRow name={scorer ? scorer.name : t('friendly.you')} avatarUrl={scorer ? scorer.avatarUrl : me.avatarUrl} error={shown.scorer}
         detail={scorer ? t('friendly.scorerAssignedDetail') : t('friendly.scorerSelfDetail')}
@@ -170,7 +173,7 @@ export function FriendlySetupScreen() {
     <TossCoinModal visible={tossing} names={{ teamA: teamLabel(setup, 'teamA'), teamB: teamLabel(setup, 'teamB') }}
       saving={saving} error={saveError} onClose={closeToss}
       onStart={(toss) => void start(toss)} />
-  </View>;
+  </KeyboardAvoidingView>;
 }
 
 const styles = (c: Palette) => StyleSheet.create({

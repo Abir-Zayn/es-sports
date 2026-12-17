@@ -1,14 +1,15 @@
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { AppIconTile, InitialsAvatar, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
+import { useTypedNumber } from '@/lib/use-typed-number';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-import { OVERS_OPTIONS } from '../utils/friendly-rules';
+import { OVERS_MAX, OVERS_MIN, OVERS_OPTIONS } from '../utils/friendly-rules';
 import { countLabel } from '../utils/live-view';
 
 type FormatProps = {
@@ -20,18 +21,33 @@ type FormatProps = {
   onOversPerBowler: (limit: number | null) => void;
 };
 
-/** Overs as one-tap circles, then an optional limit on how many of them one player may bowl. */
+/** Overs typed, stepped or picked from one-tap circles, then an optional limit on how many of them one player may bowl. */
 export function FriendlyFormatCard({ overs, oversPerBowler: limit, error, onOvers, onOversPerBowler }: FormatProps) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const { t, locale } = useTranslation();
+  const { typing, step, inputRef, inputProps } = useTypedNumber({ value: overs, min: OVERS_MIN, max: OVERS_MAX, onChange: onOvers });
+  const oversHint = t('friendly.form.oversHint', { min: OVERS_MIN, max: OVERS_MAX });
   return <View style={s.card}>
-    <Text muted style={s.label}>{t('friendly.form.oversLabel')}</Text>
+    <View style={s.stepper}>
+      <View style={s.stepperText}>
+        <Text muted style={s.label}>{t('friendly.form.oversLabel')}</Text>
+        <Text muted style={s.caption}>{oversHint}</Text>
+      </View>
+      <View style={s.stepperControl}>
+        <AppIconTile icon={Minus} size={sizes.iconButton} borderRadius={radius.pill} backgroundColor={colors.surface} iconColor={overs > OVERS_MIN ? colors.text : colors.outline}
+          accessibilityLabel={t('friendly.form.fewerOversA11y')} onPress={overs > OVERS_MIN ? () => step(overs - 1) : undefined} />
+        <TextInput ref={inputRef} {...inputProps} textAlign="center" selectionColor={colors.primary} style={[s.value, s.input, typing && s.inputTyping]}
+          accessibilityLabel={t('friendly.form.oversValueA11y', { count: overs })} accessibilityHint={oversHint} />
+        <AppIconTile icon={Plus} size={sizes.iconButton} borderRadius={radius.pill} backgroundColor={colors.surface} iconColor={overs < OVERS_MAX ? colors.text : colors.outline}
+          accessibilityLabel={t('friendly.form.moreOversA11y')} onPress={overs < OVERS_MAX ? () => step(overs + 1) : undefined} />
+      </View>
+    </View>
     <View style={s.pills} accessibilityRole="radiogroup" accessibilityLabel={t('friendly.form.oversLabel')}>
       {OVERS_OPTIONS.map((value) => {
         const on = value === overs;
         return <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={countLabel(value, 'over', locale)}
-          onPress={() => onOvers(value)} style={({ pressed }) => [s.pill, on && s.pillOn, pressed && s.pressed]}>
+          onPress={() => step(value)} style={({ pressed }) => [s.pill, on && s.pillOn, pressed && s.pressed]}>
           <Text style={[s.pillText, on && s.pillTextOn]}>{value}</Text>
         </Pressable>;
       })}
@@ -95,6 +111,9 @@ const styles = (c: Palette) => StyleSheet.create({
   stepperText: { flex: 1, gap: dp(2) },
   stepperControl: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.xs, borderRadius: radius.pill, backgroundColor: c.surfaceRaised },
   value: { ...typography.headlineLg, minWidth: dp(32), textAlign: 'center', fontVariant: ['tabular-nums'] },
+  // The underline says the number can be typed.
+  input: { minWidth: dp(44), minHeight: dp(48), paddingVertical: 0, paddingHorizontal: spacing.xs, color: c.text, textDecorationLine: 'underline', textDecorationColor: c.outline },
+  inputTyping: { color: c.link },
   caption: typography.bodySm,
   error: { ...typography.bodySm, color: c.danger },
   row: { minHeight: dp(76), flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.lg, paddingHorizontal: spacing.lg },

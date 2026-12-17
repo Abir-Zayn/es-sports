@@ -172,6 +172,35 @@ describe('friendly match setup', () => {
     expect(jest.mocked(createFriendlyMatch).mock.calls[0][0]).toMatchObject({ overs_limit: 1, overs_per_bowler: 1 });
   });
 
+  it('lets the user type or step to any number of overs without losing the limit per bowler', async () => {
+    await show();
+    await fillForm();
+    const overs = () => screen.getByLabelText(/^Overs, \d+$/);
+    await fireEvent(screen.getByRole('switch', { name: 'Limit overs per bowler' }), 'valueChange', true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Raise the limit per bowler' }));
+    await fireEvent(overs(), 'focus');
+    await fireEvent.changeText(overs(), '');
+    await fireEvent.changeText(overs(), '1');
+    expect(screen.getByText('Each player can bowl up to 1 over.')).toBeTruthy();
+    await fireEvent.changeText(overs(), '11');
+    expect(screen.getByText('Each player can bowl up to 3 overs.')).toBeTruthy();
+    await fireEvent.changeText(overs(), '99');
+    expect(screen.getByLabelText('Overs, 50')).toBeTruthy();
+    await fireEvent.changeText(overs(), '0');
+    await fireEvent(overs(), 'blur');
+    expect(screen.getByLabelText('Overs, 1').props.value).toBe('1');
+    await fireEvent.press(screen.getByRole('radio', { name: '6 overs' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'More overs' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Proceed to Toss' }));
+    jest.spyOn(Math, 'random').mockReturnValue(0.1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Flip coin' }));
+    await screen.findByText('Karnaphuli Kings won the toss!');
+    await fireEvent.press(screen.getByRole('button', { name: 'Bat first' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Start scoring' }));
+    await waitFor(() => expect(createFriendlyMatch).toHaveBeenCalledTimes(1));
+    expect(jest.mocked(createFriendlyMatch).mock.calls[0][0]).toMatchObject({ overs_limit: 7, overs_per_bowler: 3 });
+  });
+
   it('keeps the toss open and retries the same match if saving fails', async () => {
     jest.mocked(createFriendlyMatch).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce('match-id');
     await show();

@@ -5,6 +5,10 @@ import { normalisePhone, phoneProblem } from '@/lib/phone';
 import type { FriendlyMatchSetup, FriendlyPlayer, FriendlySide, FriendlyTeamSquad } from '../types';
 import { countLabel } from './live-view';
 
+/** Overs a side: any whole number in this range, the same ceiling the database enforces. */
+export const OVERS_MIN = 1;
+export const OVERS_MAX = 50;
+/** One-tap shortcuts; any other number is typed or stepped to. */
 export const OVERS_OPTIONS = [1, 2, 3, 4, 6, 8, 10, 12, 15, 20] as const;
 /** Most players a friendly side may field, and most that can be added to its squad. */
 export const SQUAD_MAX = 16;
@@ -28,9 +32,9 @@ export function newFriendly(id: string, scorerId: string, now: Date): FriendlyMa
   };
 }
 
-/** Changes the length of the match; a limit per bowler never exceeds it. */
-export const withOvers = (setup: FriendlyMatchSetup, overs: number): FriendlyMatchSetup =>
-  ({ ...setup, overs, oversPerBowler: setup.oversPerBowler && Math.min(setup.oversPerBowler, overs) });
+/** Changes the length of the match; the limit per bowler the user asked for is kept as far as the overs allow. */
+export const withOvers = (setup: FriendlyMatchSetup, overs: number, limit = setup.oversPerBowler): FriendlyMatchSetup =>
+  ({ ...setup, overs, oversPerBowler: limit && Math.min(limit, overs) });
 
 const everyone = (setup: FriendlyMatchSetup) => [...setup.teamA.players, ...setup.teamB.players];
 const playingCount = (squad: FriendlyTeamSquad) => squad.players.filter((p) => p.playing).length;
