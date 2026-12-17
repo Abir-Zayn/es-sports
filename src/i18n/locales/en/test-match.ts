@@ -9,7 +9,7 @@ export const enTestMatch = {
   'testMatch.formatSummary': '{{oversText}} in all',
   'testMatch.format': '{{daysText}} · {{oversText}} a day',
   'testMatch.playersHint': '{{min}} to {{max}} players a side',
-  'testMatch.findHint': 'Find a player on ES Sports. Figures from a Test match stay with the match and are not added to career stats.',
+  'testMatch.findHint': 'Stats stay with this match',
   'testMatch.day': 'Day {{day}} of {{days}}',
   'testMatch.dayOvers': '{{bowled}} of {{overs}} overs today',
   'testMatch.declare': 'Declare',

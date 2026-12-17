@@ -101,10 +101,28 @@ describe('friendly match setup', () => {
     await show();
     await sideAction('Team A', 'Add Players');
     await fireEvent.changeText(screen.getByLabelText('Search players by name'), 'Rafi');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Add Rafi Hasan' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Select Rafi Hasan' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add 1 player' }));
     await sideAction('Team A', 'View Squad');
     expect(screen.getByText('Rafi Hasan')).toBeTruthy();
     expect(screen.getByTestId(`image-${avatarUrl}`, { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('adds several players at once, across searches, each with the role chosen when selected', async () => {
+    const found = (id: string, name: string) => [{ id, name, area: 'Agrabad', avatarUrl: null }];
+    jest.mocked(searchPlayers).mockResolvedValueOnce(found('user-rafi', 'Rafi Hasan')).mockResolvedValueOnce(found('user-nayeem', 'Nayeem Islam'));
+    await show();
+    await sideAction('Team A', 'Add Players');
+    await fireEvent.changeText(screen.getByLabelText('Search players by name'), 'Rafi');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Select Rafi Hasan' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Bowler' }));
+    await fireEvent.changeText(screen.getByLabelText('Search players by name'), 'Nayeem');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Select Nayeem Islam' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add 2 players' }));
+    expect(screen.getByText('2 in squad')).toBeTruthy();
+    await sideAction('Team A', 'View Squad');
+    expect(screen.getByText(/Batter/)).toBeTruthy();
+    expect(screen.getByText(/Bowler/)).toBeTruthy();
   });
 
   it('hands scoring to the selected person and sends the creator to the match view', async () => {
@@ -114,7 +132,8 @@ describe('friendly match setup', () => {
     await fillForm();
     await sideAction('Team B', 'Add Players');
     await fireEvent.changeText(screen.getByLabelText('Search players by name'), 'Rafi');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Add Rafi Hasan' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Select Rafi Hasan' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Add 1 player' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Scorer: You. Change scorer' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'Scorer Rafi Hasan' }));
     expect(screen.getByText('Gets a scoring link')).toBeTruthy();

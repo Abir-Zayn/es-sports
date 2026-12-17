@@ -67,7 +67,7 @@ export const bnMatchFriendly: Record<keyof typeof enMatchFriendly, string> = {
 
   'friendly.sheets.allRound': 'অল-রাউন্ড',
   'friendly.sheets.addToTitle': '{{team}}-এ যোগ করুন',
-  'friendly.sheets.findHint': 'ES Sports-এ খেলোয়াড় খুঁজুন। এই ম্যাচের রান ও উইকেট তাঁর প্রোফাইলে যুক্ত হবে।',
+  'friendly.sheets.findHint': 'পরিসংখ্যান তাদের প্রোফাইলে যোগ হবে',
   'friendly.sheets.addLabel': 'যোগ করুন',
   'friendly.sheets.playingRoleA11y': 'খেলার ধরন',
   'friendly.sheets.guestNote': '{{team}}-এ গেস্ট হিসেবে যোগ হবে। তাঁর পরিসংখ্যান শুধু এই ম্যাচে থাকবে।',

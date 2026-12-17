@@ -11,7 +11,7 @@ export const bnTestMatch: Record<keyof typeof enTestMatch, string> = {
   'testMatch.formatSummary': 'মোট {{oversText}}',
   'testMatch.format': '{{daysText}} · প্রতিদিন {{oversText}}',
   'testMatch.playersHint': 'প্রতি দলে {{min}} থেকে {{max}} জন',
-  'testMatch.findHint': 'ES Sports-এ একজন খেলোয়াড় খুঁজুন। টেস্ট ম্যাচের পরিসংখ্যান এই ম্যাচেই থাকে, ক্যারিয়ারে যোগ হয় না।',
+  'testMatch.findHint': 'পরিসংখ্যান শুধু এই ম্যাচেই থাকবে',
   'testMatch.day': 'দিন {{day}} / {{days}}',
   'testMatch.dayOvers': 'আজ {{overs}} ওভারের মধ্যে {{bowled}} ওভার',
   'testMatch.declare': 'ডিক্লেয়ার',

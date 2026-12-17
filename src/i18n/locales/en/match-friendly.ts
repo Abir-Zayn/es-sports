@@ -65,7 +65,7 @@ export const enMatchFriendly = {
 
   'friendly.sheets.allRound': 'All-round',
   'friendly.sheets.addToTitle': 'Add to {{team}}',
-  'friendly.sheets.findHint': 'Find a player on ES Sports. Their runs and wickets from this match go on their profile.',
+  'friendly.sheets.findHint': 'Stats go on their profile',
   'friendly.sheets.addLabel': 'Add',
   'friendly.sheets.playingRoleA11y': 'Playing role',
   'friendly.sheets.guestNote': 'Adds a guest to {{team}}. Their figures stay with this match.',

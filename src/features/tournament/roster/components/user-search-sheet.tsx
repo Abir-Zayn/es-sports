@@ -28,6 +28,10 @@ type Props = {
   onInvite?: (user: UserSummary) => void;
   /** When provided, lets the user select multiple people before confirming. */
   onInviteMany?: (users: UserSummary[]) => void;
+  /** Called when someone is selected, e.g. to note the role chosen for them. */
+  onPick?: (user: UserSummary) => void;
+  /** Shown under a selected person's name (`userId -> text`), in place of their area. */
+  pickedDetail?: Record<string, string>;
   /** Maximum number of people that can be selected in multi-select mode. */
   maxSelect?: number;
   onClose: () => void;
@@ -49,7 +53,7 @@ export function UserSearchSheet({ visible, title, onClose, ...body }: Props) {
   );
 }
 
-function SearchBody({ hint, excludeIds, bookedBy, inviting, error, onInvite, onInviteMany, maxSelect, actionLabel = 'Invite', children, suggest, search: findUsers = searchPlayers }: Omit<Props, 'visible' | 'title' | 'onClose'>) {
+function SearchBody({ hint, excludeIds, bookedBy, inviting, error, onInvite, onInviteMany, onPick, pickedDetail, maxSelect, actionLabel = 'Invite', children, suggest, search: findUsers = searchPlayers }: Omit<Props, 'visible' | 'title' | 'onClose'>) {
   const { colors } = useTheme();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -59,6 +63,7 @@ function SearchBody({ hint, excludeIds, bookedBy, inviting, error, onInvite, onI
   const atLimit = maxSelect !== undefined && picked.length >= maxSelect;
 
   function togglePick(user: UserSummary) {
+    if (!pickedIds.has(user.id)) onPick?.(user);
     setPicked((prev) => {
       if (prev.some((u) => u.id === user.id)) return prev.filter((u) => u.id !== user.id);
       if (maxSelect !== undefined && prev.length >= maxSelect) return prev;
@@ -95,12 +100,7 @@ function SearchBody({ hint, excludeIds, bookedBy, inviting, error, onInvite, onI
         <SearchField value={text} onChangeText={setText} placeholder="Search players by name" accessibilityLabel="Search players by name" autoFocus={!suggest} />
       </View>
       <ErrorSnackbar message={error} />
-      <ScrollView
-        style={styles.list}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        contentContainerStyle={styles.results}
-      >
+      <ScrollView style={styles.list} contentContainerStyle={styles.results} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {showingSuggestions ? <Text muted>Suggested players</Text> : null}
         {!showingSuggestions && (text.trim().length < 2 || query !== text.trim()) ? (
           <Text muted>Type at least two letters of their name.</Text>
@@ -124,7 +124,7 @@ function SearchBody({ hint, excludeIds, bookedBy, inviting, error, onInvite, onI
               <PersonRow
                 key={user.id}
                 user={user}
-                detail={detail}
+                detail={(isSelected && pickedDetail?.[user.id]) || detail}
                 trailing={
                   <View>
                     {isBooked ? (
