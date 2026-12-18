@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useScorer } from './scorer-provider';
 
 const paths = {
-  setup: '/scorer/[id]', pad: '/scorer/[id]/pad', shot: '/scorer/[id]/shot',
+  setup: '/scorer/[id]', intro: '/scorer/[id]/intro', pad: '/scorer/[id]/pad', shot: '/scorer/[id]/shot',
   wicket: '/scorer/[id]/wicket', over: '/scorer/[id]/over', overlay: '/scorer/[id]/overlay',
   result: '/scorer/[id]/result',
 } as const;

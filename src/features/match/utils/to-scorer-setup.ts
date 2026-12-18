@@ -27,5 +27,6 @@ export function toScorerSetup(setup: FriendlyMatchSetup, creatorId: string): Mat
     playingXi: { KK: playing(setup.teamA), CS: playing(setup.teamB) },
     strikerId: '', nonStrikerId: '', bowlerId: '', recordShots: true, oversLimit: setup.overs,
     oversPerBowler: setup.oversPerBowler, matchDays: setup.days,
+    venue: setup.location.venue.trim() || null,
   };
 }

@@ -13,6 +13,7 @@ export default function ScorerLayout() {
     <Stack screenOptions={({ route }) => ({
       headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: pageAnimation(route.params, reduceMotion),
     })}>
+      <Stack.Screen name="intro" options={{ animation: reduceMotion ? 'none' : 'fade', contentStyle: { backgroundColor: '#050B18' } }} />
       <Stack.Screen name="shot" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
     </Stack>
   </ScorerProvider>;

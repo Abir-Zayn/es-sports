@@ -37,6 +37,12 @@ export type MatchSetup = {
   oversPerBowler?: number | null;
   /** The fewest overs a player who bowls should bowl, when the tournament's owner set a minimum. */
   minOversPerBowler?: number | null;
+  /** Where the match is played; null or missing when skipped. */
+  venue?: string | null;
+  /** Tournament name when this match belongs to a tournament. */
+  tournamentName?: string | null;
+  /** ISO timestamp of when the match started, when already recorded. */
+  startedAt?: string | null;
 };
 export type Batter = ScorerPlayer & { runs: number; balls: number; fours: number; sixes: number; out: boolean };
 export type Bowler = ScorerPlayer & { balls: number; runs: number; wickets: number; maidens: number };

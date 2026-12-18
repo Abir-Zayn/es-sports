@@ -44,7 +44,7 @@ export function ScorerSetupScreen() {
       createInnings(normalized, chase ? score : undefined);
       dispatch({ type: 'setup', value: normalized });
       dispatch({ type: 'start', id: localEventId() });
-      routes.replace('pad');
+      routes.replace(chase ? 'pad' : 'intro');
     } catch (error) {
       Alert.alert(t('scoring.setup.alertTitle'), error instanceof Error ? error.message : t('scoring.setup.alertFallback'));
     }

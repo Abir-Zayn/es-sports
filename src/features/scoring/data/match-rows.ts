@@ -2,6 +2,7 @@ import { toAvatarTone } from '@/lib/avatar-tone';
 
 import { teamCodes } from '@/features/scoring/setup-defaults';
 import type { MatchSetup, ScorerTeam, TeamCode } from '../types';
+import type { TournamentIntroMeta } from './match-repository';
 import { isUuid } from './uuid';
 import { sideOf, teamOf } from './sides';
 import type { MatchInsert, MatchRow, PlayerRow, Side } from './types';
@@ -52,7 +53,7 @@ function teamFromRows(match: MatchRow, players: PlayerRow[], side: Side): Scorer
  * The setup a stored match was started with, teams and squads included. Openers are placeholders: every
  * innings start event carries its own, and replaying those sets the real ones.
  */
-export function setupFromRows(match: MatchRow, players: PlayerRow[]): MatchSetup {
+export function setupFromRows(match: MatchRow, players: PlayerRow[], tournamentMeta?: TournamentIntroMeta | null): MatchSetup {
   const xi = (side: Side) => players
     .filter((player) => player.side === side && player.in_playing_xi)
     .sort((x, y) => x.sort_order - y.sort_order)
@@ -68,5 +69,8 @@ export function setupFromRows(match: MatchRow, players: PlayerRow[]): MatchSetup
     bowlerId: playingXi.CS.at(-1) ?? '', recordShots: match.record_shots, oversLimit: match.overs_limit,
     oversPerBowler: match.overs_per_bowler ?? null, minOversPerBowler: match.min_overs_per_bowler ?? null,
     matchDays: match.match_days ?? null,
+    venue: match.venue?.trim() || tournamentMeta?.venue?.trim() || null,
+    tournamentName: tournamentMeta?.name?.trim() || null,
+    startedAt: match.started_at ?? null,
   };
 }
