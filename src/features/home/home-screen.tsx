@@ -38,7 +38,7 @@ export function HomeScreen() {
 
   // The greeting and avatar come from the player's own profile, not from Google.
   const user = {
-    tone: 'blue' as const,
+    tone: 'neutral' as const,
     unreadNotifications: unreadCount,
     name: profile.fullName.split(' ')[0],
     initials: initialsOf(profile.fullName),

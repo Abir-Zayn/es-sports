@@ -1,5 +1,6 @@
 import { isUuid } from '@/features/scoring/data/uuid';
 import { traceApi } from '@/lib/api-log';
+import { toAvatarTone } from '@/lib/avatar-tone';
 import { supabase } from '@/lib/supabase';
 import type { AvatarTone } from '@/theme';
 
@@ -8,7 +9,7 @@ import type { NewTeamInput } from './team-rules';
 
 export type TeamRole = 'owner' | 'admin' | 'player' | 'staff';
 export type TeamRecord = {
-  id: string; name: string; shortName: string; tone: AvatarTone; logoUrl: string | null; coverUrl?: string | null; area: string | null; district: string | null;
+  id: string; name: string; shortName: string; tone: AvatarTone; logoUrl: string | null; area: string | null; district: string | null;
   /** When the team reached 4 players and registered; null while it is a draft. Absent on rows that did not read it. */
   registeredAt?: string | null;
 };
@@ -20,16 +21,15 @@ export type TeamMemberRecord = {
 };
 export type MyTeam = TeamRecord & { myRole: TeamRole; /** How many members the team has. */ members?: number };
 
-const TEAM_COLUMNS = 'id, name, short_name, tone, logo_url, cover_url, area, district, registered_at';
-type TeamRow = { id: string; name: string; short_name: string; tone: string; logo_url: string | null; cover_url?: string | null; area: string | null; district: string | null; registered_at?: string | null };
+const TEAM_COLUMNS = 'id, name, short_name, tone, logo_url, area, district, registered_at';
+type TeamRow = { id: string; name: string; short_name: string; tone: string; logo_url: string | null; area: string | null; district: string | null; registered_at?: string | null };
 
-const tones: readonly string[] = ['blue', 'yellow', 'neutral'];
 const roles: readonly string[] = ['owner', 'admin', 'player', 'staff'];
 
 export function toTeam(row: TeamRow): TeamRecord {
   return {
-    id: row.id, name: row.name, shortName: row.short_name, tone: tones.includes(row.tone) ? (row.tone as AvatarTone) : 'neutral',
-    logoUrl: row.logo_url, coverUrl: row.cover_url ?? null, area: row.area, district: row.district, registeredAt: row.registered_at ?? null,
+    id: row.id, name: row.name, shortName: row.short_name, tone: toAvatarTone(row.tone),
+    logoUrl: row.logo_url, area: row.area, district: row.district, registeredAt: row.registered_at ?? null,
   };
 }
 

@@ -144,6 +144,7 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
       <SavedFriendlies userId={me.id} />
       <FriendlyMatchupHero teamA={setup.teamA} teamB={setup.teamB}
         onImage={(side, imageUri, imageMimeType) => setSetup((current) => ({ ...current, [side]: { ...current[side], imageUri, imageMimeType } }))}
+        onTone={(side, tone) => setSetup((current) => ({ ...current, [side]: { ...current[side], tone } }))}
         onRename={(side, name) => setSetup(renameTeam(setup, side, name))} onMore={setActionsFor}
         errors={Object.fromEntries(sides.filter((side) => side !== squadFor).map((side) => [side, sideError(side)]))} />
       {setup.days !== null ? <Text muted style={s.hint}>{t('testMatch.playersHint', playingLimits(kind))}</Text> : null}
@@ -165,7 +166,7 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
       <Button label={t('friendly.proceedToToss')} onPress={() => { setAttempted(true); if (Object.keys(problems).length === 0) setTossing(true); }} />
     </View>
     <FriendlySheets sheet={sheet} error={sheetError} meId={me.id} setup={setup} onClose={() => setSheet(null)}
-      onAddMember={(side, user, role) => { if (change((c) => addPlayer(c, side, { id: localEventId(), name: user.name, role, userId: user.id, avatarUrl: user.avatarUrl }))) setSheet(null); }}
+      onAddMembers={(side, members) => { if (change((c) => members.reduce((next, { user, role }) => addPlayer(next, side, { id: localEventId(), name: user.name, role, userId: user.id, avatarUrl: user.avatarUrl }), c))) setSheet(null); }}
       onAddGuest={(side, input) => { if (change((c) => addPlayer(c, side, { id: localEventId(), ...input }))) setSheet(null); }}
       onPickScorer={(id) => { setSetup({ ...setup, assignedScorerId: id === me.id ? '' : id }); setSheet(null); }} />
     <FriendlySideActionsSheet side={actionsFor} setup={setup} onClose={() => setActionsFor(null)} onSearchTeams={setTeamFor} onUnlink={unlink}

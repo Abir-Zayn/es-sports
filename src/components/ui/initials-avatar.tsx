@@ -1,16 +1,19 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { View, type ColorValue } from 'react-native';
+import { StyleSheet, View, type ColorValue } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { AppAvatar } from '@/components/ui/app-avatar';
-import { sizes, useTheme, type AvatarTone, type Palette } from '@/theme';
+import { resolveTone } from '@/lib/avatar-tone';
+import { sizes, type AvatarTone, type TeamTone } from '@/theme';
+
+import { GlossyFill } from './glossy-fill';
 
 type Props = {
-  /** Initials shown when there is no picture, or it fails to load. */
+  /** Initials or short code. Never shown: it decides the colour when none was picked. */
   label: string;
-  /** Colour family of the fallback: bright characters on a dark circle of the same colour, or a plain neutral. */
+  /** The picked colour. `neutral`, the default, means none was picked. */
   tone?: AvatarTone;
-  /** An uploaded picture. Shown instead of the initials when present. */
+  /** An uploaded picture. Shown instead of the colour when present. */
   imageUri?: string | null;
   size?: number;
   /** `square` has softly rounded corners, e.g. for a tournament logo. */
@@ -22,17 +25,12 @@ type Props = {
 };
 
 const SQUARE_RADIUS_RATIO = 0.3;
+const COLOUR_FADE_MS = 240;
 
-const TONES: Record<AvatarTone, { background: (c: Palette) => string; ink: (c: Palette) => string }> = {
-  blue: { background: (c) => c.primarySoft, ink: (c) => c.link },
-  yellow: { background: (c) => c.accentSoft, ink: (c) => c.accent },
-  neutral: { background: (c) => c.surfaceRaised, ink: (c) => c.text },
-};
-
-/** An avatar for a person, team or tournament: their picture, or initials on a tinted circle. */
+/** An avatar for a person, team or tournament: their picture, or a glossy colour when there is none or it fails to load. */
 export function InitialsAvatar({
   label,
-  tone = 'blue',
+  tone = 'neutral',
   imageUri,
   size = sizes.avatar,
   shape = 'circle',
@@ -40,35 +38,32 @@ export function InitialsAvatar({
   borderWidth = 0,
   accessibilityLabel,
 }: Props) {
-  const { colors } = useTheme();
   const [failedUri, setFailedUri] = useState<string | null>(null);
+  const shownTone = resolveTone(tone, label);
+  // The colour before the last change stays underneath while the new one fades in.
+  const [fill, setFill] = useState<{ now: TeamTone; before: TeamTone | null }>({ now: shownTone, before: null });
+  if (fill.now !== shownTone) setFill({ now: shownTone, before: fill.now });
   const borderRadius = shape === 'square' ? Math.round(size * SQUARE_RADIUS_RATIO) : size / 2;
-
-  if (imageUri && failedUri !== imageUri) {
-    const labelled = accessibilityLabel !== undefined;
-    return (
-      <View
-        accessible={labelled}
-        accessibilityLabel={accessibilityLabel}
-        accessibilityElementsHidden={!labelled}
-        importantForAccessibility={labelled ? 'yes' : 'no-hide-descendants'}
-        style={{ width: size, height: size, borderRadius, borderColor, borderWidth, overflow: 'hidden', flexShrink: 0 }}
-      >
-        <Image source={{ uri: imageUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" onError={() => setFailedUri(imageUri)} />
-      </View>
-    );
-  }
-
+  const labelled = accessibilityLabel !== undefined;
   return (
-    <AppAvatar
-      label={label}
-      size={size}
-      borderRadius={borderRadius}
-      backgroundColor={TONES[tone].background(colors)}
-      color={TONES[tone].ink(colors)}
-      borderColor={borderColor}
-      borderWidth={borderWidth}
+    <View
+      accessible={labelled}
       accessibilityLabel={accessibilityLabel}
-    />
+      accessibilityElementsHidden={!labelled}
+      importantForAccessibility={labelled ? 'yes' : 'no-hide-descendants'}
+      style={{ width: size, height: size, borderRadius, borderColor, borderWidth, flexShrink: 0 }}
+    >
+      {/* Rounded on its own, so a transparent border does not leave flat edges. */}
+      <View style={{ flex: 1, borderRadius: Math.max(0, borderRadius - borderWidth), overflow: 'hidden' }}>
+        {imageUri && failedUri !== imageUri
+          ? <Image source={{ uri: imageUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" onError={() => setFailedUri(imageUri)} />
+          : <>
+            <GlossyFill tone={fill.before ?? fill.now} />
+            {fill.before ? (
+              <Animated.View key={fill.now} entering={FadeIn.duration(COLOUR_FADE_MS)} style={StyleSheet.absoluteFill}><GlossyFill tone={fill.now} /></Animated.View>
+            ) : null}
+          </>}
+      </View>
+    </View>
   );
 }

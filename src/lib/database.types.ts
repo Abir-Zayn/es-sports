@@ -775,7 +775,6 @@ export type Database = {
       teams: {
         Row: {
           area: string | null
-          cover_url: string | null
           created_at: string
           created_by: string | null
           district: string | null
@@ -789,7 +788,6 @@ export type Database = {
         }
         Insert: {
           area?: string | null
-          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -803,7 +801,6 @@ export type Database = {
         }
         Update: {
           area?: string | null
-          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -1582,17 +1579,14 @@ export type Database = {
         Args: { p_name: string; p_team: string; p_tournament: string }
         Returns: undefined
       }
-      update_tournament_team_images: {
+      update_tournament_team_profile: {
         Args: {
-          p_cover_url: string | null
           p_logo_url: string | null
           p_team: string
+          p_tone: string | null
           p_tournament: string
         }
-        Returns: {
-          previous_cover_url: string | null
-          previous_logo_url: string | null
-        }[]
+        Returns: string | null
       }
       delete_tournament: { Args: { p_tournament: string }; Returns: undefined }
       restore_tournament: { Args: { p_tournament: string }; Returns: undefined }

@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
+import { initialsOf } from '@/lib/initials';
 import { sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { SectionPager } from '../components/section-pager';
@@ -28,7 +29,6 @@ type Props = {
   section: TournamentSectionId;
 };
 
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((word) => word[0]).join('').slice(0, 3).toUpperCase() || 'T';
 
 /** A published tournament, read from the server. The knockout tree is not built yet. */
 export function RealTournamentScreen({ id, section: first }: Props) {
@@ -71,7 +71,7 @@ export function RealTournamentScreen({ id, section: first }: Props) {
   const format = record ? `${oversLabel(record.overs)}${record.closedAt ? ' · Completed' : ''}` : '';
   return (
     <ScrollView ref={page} style={styles.screen} contentContainerStyle={styles.content}>
-      <TournamentCompactHeader short={initials(record?.name ?? '')} name={record?.name ?? 'Tournament'} tone="blue" format={format} onBack={goBack} />
+      <TournamentCompactHeader short={initialsOf(record?.name ?? '')} name={record?.name ?? 'Tournament'} tone="neutral" format={format} onBack={goBack} />
       <TournamentSectionTabs selected={section} onSelect={openSection} />
       <SectionPager index={tournamentSections.findIndex((s) => s.id === section)} count={tournamentSections.length}
         onChange={(next) => openSection(tournamentSections[next].id)} style={styles.body}>

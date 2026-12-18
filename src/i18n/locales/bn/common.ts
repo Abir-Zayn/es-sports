@@ -21,6 +21,11 @@ export const bnCommon: Record<keyof typeof enCommon, string> = {
   'common.edit': 'সম্পাদনা',
   'common.continue': 'চালিয়ে যান',
   'common.errorGeneric': 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
+  'common.tone.green': 'সি গ্রিন',
+  'common.tone.red': 'লাভা রেড',
+  'common.tone.blue': 'ইলেকট্রিক ব্লু',
+  'common.tone.yellow': 'হানি অরেঞ্জ',
+  'common.tone.label': '{{team}}-এর রং',
   'common.networkError': 'সংযোগ পাওয়া যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।',
 
   'nav.home': 'হোম',

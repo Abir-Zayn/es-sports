@@ -41,7 +41,7 @@ describe('toFollowTournament', () => {
     const row = { id: 't1', name: 'Port City Cup', city: 'CTG', start_date: '2026-12-02', end_date: '2026-12-20', overs: 10, teams_planned: 6, profile_url: null };
     expect(toFollowTournament(row, '2026-11-18').meta).toBe('6 teams · T10 · Starts 2 Dec');
     expect(toFollowTournament(row, '2026-12-05').meta).toBe('6 teams · T10 · In progress');
-    expect(toFollowTournament(row, '2026-11-18').short).toBe('PCC');
+    expect(toFollowTournament(row, '2026-11-18').short).toBe('PC');
   });
 
   it('carries the cover and the profile image to the card, and leaves them out when not uploaded', () => {

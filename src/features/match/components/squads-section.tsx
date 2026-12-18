@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppAvatar, SegmentedControl, Text, type SegmentedOption } from '@/components/ui';
+import { InitialsAvatar, SegmentedControl, Text, type SegmentedOption } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { dp, radius, spacing, typography, useThemedStyles, type Palette } from '@/theme';
@@ -37,7 +37,7 @@ export function SquadsSection({ squads }: { squads: MatchInfoData['squads'] }) {
             onPress={() => router.push({ pathname: '/player/[id]', params: { id: player.name, name: player.name, role: player.role } })}
             style={({ pressed }) => [styles.player, pressed && styles.pressed]}
           >
-            <AppAvatar label={initialsOf(player.name)} size={dp(32)} />
+            <InitialsAvatar label={initialsOf(player.name)} size={dp(32)} />
             <View style={styles.playerText}>
               <Text style={styles.playerName} numberOfLines={1}>
                 {player.name}

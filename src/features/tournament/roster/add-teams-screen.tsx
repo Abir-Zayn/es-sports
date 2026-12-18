@@ -64,12 +64,12 @@ export function AddTeamsScreen() {
   // A new team is created first, then gets its photos as an edit, so a failed upload is retried without a second team.
   function saveTeam({ short, ...photos }: TeamSheetValues) {
     if (sheet?.kind === 'team-photos') { updateTeamImages.mutate({ teamId: sheet.team.id, photos }, { onSuccess: close }); return; }
-    createTeam.mutate({ name: photos.name ?? '', short }, {
+    createTeam.mutate({ name: photos.name ?? '', short, tone: photos.tone }, {
       onSuccess: (next) => {
         const created = next.teams.find((t) => t.name.toLowerCase() === photos.name?.trim().toLowerCase());
-        if (!created || (!photos.logoUri && !photos.coverUri)) { close(); return; }
+        if (!created || !photos.logoUri) { close(); return; }
         setSheet({ kind: 'team-photos', team: created });
-        updateTeamImages.mutate({ teamId: created.id, photos: { logoUri: photos.logoUri, coverUri: photos.coverUri } }, { onSuccess: close });
+        updateTeamImages.mutate({ teamId: created.id, photos: { logoUri: photos.logoUri } }, { onSuccess: close });
       },
     });
   }

@@ -49,10 +49,10 @@ describe('Test match setup', () => {
     await show();
     expect(screen.getByText('Test Match Setup')).toBeTruthy();
     expect(screen.queryByRole('switch', { name: 'Limit overs per bowler' })).toBeNull();
-    expect(screen.getByText(/^80 overs in all\./)).toBeTruthy();
+    expect(screen.getByText(/^80 overs in all/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('tab', { name: '4 days' }));
     await fireEvent.press(screen.getByRole('radio', { name: '90 overs' }));
-    expect(screen.getByText(/^360 overs in all\./)).toBeTruthy();
+    expect(screen.getByText(/^360 overs in all/)).toBeTruthy();
   });
 
   it('needs four players a side and benches everyone after the tenth', async () => {

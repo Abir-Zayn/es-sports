@@ -1,15 +1,12 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
-export type TeamPhotoKind = 'profile' | 'cover';
-
-/** Opens the photo library for a team profile (1:1) or cover (16:9), returning a validated URI or null if cancelled. */
-export async function pickTeamImageAsset(kind: TeamPhotoKind): Promise<string | null> {
-  const isProfile = kind === 'profile';
+/** Opens the photo library for a square team photo, returning a validated URI or null if cancelled. */
+export async function pickTeamImageAsset(): Promise<string | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: isProfile || Platform.OS === 'android',
-    aspect: isProfile ? [1, 1] : [16, 9],
+    allowsEditing: true,
+    aspect: [1, 1],
     quality: 0.75,
     base64: Platform.OS === 'web',
   });

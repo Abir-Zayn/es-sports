@@ -12,7 +12,6 @@ type Props = { row: SearchRow; onPress?: () => void };
 export function ResultRow({ row, onPress }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const plain = row.tone === 'neutral';
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,8 +25,6 @@ export function ResultRow({ row, onPress }: Props) {
         imageUri={row.imageUri}
         shape={row.shape}
         size={sizes.avatar}
-        borderColor={plain ? colors.outline : undefined}
-        borderWidth={plain ? 1.5 : 0}
       />
       <View style={styles.text}>
         <Text style={styles.name}>{row.name}</Text>

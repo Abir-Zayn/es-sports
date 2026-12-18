@@ -1,15 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '@/features/auth';
+import { toAvatarTone } from '@/lib/avatar-tone';
 import { supabase } from '@/lib/supabase';
-import type { AvatarTone } from '@/theme';
 
 import { SyncPanel, type SyncTeam } from './sync-panel';
 
 type TeamRow = { id: string; name: string; short_name: string; tone: string | null; logo_url: string | null } | null;
-const tones: readonly string[] = ['blue', 'yellow', 'neutral'];
 const toTeam = (row: TeamRow): SyncTeam[] => (row ? [{
-  id: row.id, name: row.name, short: row.short_name, tone: (tones.includes(row.tone ?? '') ? row.tone : 'neutral') as AvatarTone, logoUrl: row.logo_url,
+  id: row.id, name: row.name, short: row.short_name, tone: toAvatarTone(row.tone), logoUrl: row.logo_url,
 }] : []);
 
 /** Who set up a friendly, whether it is over, and the existing teams that played it. */
