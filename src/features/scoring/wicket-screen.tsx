@@ -1,17 +1,16 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
-import { ScorerChips, ScorerChoice, ScorerFrame, ScorerHeader, ScorerNotice, ScorerSection } from './components/scorer-ui';
+import { ScorerChoice, ScorerFrame, ScorerGrid, ScorerHeader, ScorerNotice, ScorerSection } from './components/scorer-ui';
 import { FielderPicker } from './components/fielder-picker';
 import { allOutAt, applyDelivery, oversLabel } from './engine/score-delivery';
 import { localEventId, useScorer } from './scorer-provider';
 import type { DeliveryInput, Dismissal } from './types';
 import { useScorerRoutes } from './use-scorer-routes';
-import { wicketDescription } from './wicket-description';
 
 const dismissals: Dismissal[] = ['Bowled', 'Caught', 'LBW', 'Run out', 'Stumped', 'Hit wicket'];
 
@@ -29,7 +28,7 @@ export function WicketScreen() {
   const { score, dispatch, pendingShot } = useScorer();
   const routes = useScorerRoutes();
   const s = useThemedStyles(styles);
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const [outId, setOutId] = useState(score?.strikerId ?? '');
   const [dismissal, setDismissal] = useState<Dismissal>(score?.freeHit ? 'Run out' : 'Caught');
   const available = score ? Object.values(score.batters).filter((p) => !p.out && ![score.strikerId, score.nonStrikerId].includes(p.id)) : [];
@@ -52,43 +51,40 @@ export function WicketScreen() {
       Alert.alert(t('scoring.wicket.alertTitle'), error instanceof Error ? error.message : t('scoring.wicket.alertFallback'));
     }
   };
+  // Sections are headed rows of equal tiles: who, how, runs completed (run out), by whom, next batter.
   return <ScorerFrame footer={<>
-    <View style={s.preview}><Text muted style={s.previewText}>{t('scoring.wicket.scorecardPrefix')} <Text style={s.bold}>{wicketDescription(score, input, locale)}</Text></Text></View>
     <Pressable accessibilityRole="button" accessibilityLabel={t('scoring.wicket.confirm')} onPress={confirm} style={({ pressed }) => [s.confirm, pressed && s.pressed]}>
       <Text style={s.confirmText}>{t('scoring.wicket.confirm')}</Text></Pressable>
   </>}>
-    <ScorerHeader title={t('scoring.wicket.title')} subtitle={t('scoring.wicket.subtitle', { ball: oversLabel(score.balls + 1), bowler: score.bowlers[score.bowlerId].name })} onBack={routes.back} />
-    <ScorerSection title={t('scoring.wicket.whoOut')}><View style={s.batters}>
-      {[score.strikerId, score.nonStrikerId].map((id) => <View key={id} style={s.batter}>
-        <ScorerChoice label={score.batters[id].name} selected={outId === id} danger
-          detail={t('scoring.wicket.batterDetail', {
-            runs: score.batters[id].runs,
-            balls: score.batters[id].balls,
-            strike: id === score.strikerId ? t('scoring.wicket.onStrikeSuffix') : '',
-          })}
-          onPress={() => { setOutId(id); if (id !== score.strikerId) setDismissal('Run out'); }} />
-      </View>)}
-    </View></ScorerSection>
-    <ScorerSection title={t('scoring.wicket.how')}><ScorerChips>{dismissals.map((value) =>
-      <ScorerChoice key={value} label={t(DISMISSAL_KEY[value])} selected={dismissal === value}
+    <ScorerHeader centered title={t('scoring.wicket.title')} subtitle={t('scoring.wicket.subtitle', { ball: oversLabel(score.balls + 1), bowler: score.bowlers[score.bowlerId].name })} onBack={routes.back} />
+    <ScorerSection title={t('scoring.wicket.whoOut')}><ScorerGrid columns={2}>
+      {[score.strikerId, score.nonStrikerId].map((id) => <ScorerChoice key={id} label={score.batters[id].name} selected={outId === id} danger
+        detail={t('scoring.wicket.batterDetail', {
+          runs: score.batters[id].runs,
+          balls: score.batters[id].balls,
+          strike: id === score.strikerId ? t('scoring.wicket.onStrikeSuffix') : '',
+        })}
+        onPress={() => { setOutId(id); if (id !== score.strikerId) setDismissal('Run out'); }} />)}
+    </ScorerGrid></ScorerSection>
+    <ScorerSection title={t('scoring.wicket.how')}><ScorerGrid columns={3}>{dismissals.map((value) =>
+      <ScorerChoice key={value} center label={t(DISMISSAL_KEY[value])} selected={dismissal === value}
         disabled={(score.freeHit || outId !== score.strikerId) && value !== 'Run out'}
-        onPress={() => setDismissal(value)} />)}</ScorerChips></ScorerSection>
-    {score.freeHit ? <ScorerNotice>{t('scoring.wicket.freeHitOnlyRunOut')}</ScorerNotice> : null}
+        onPress={() => setDismissal(value)} />)}</ScorerGrid>
+      {score.freeHit ? <Text style={s.freeHit}>{t('scoring.wicket.freeHitOnlyRunOut')}</Text> : null}
+    </ScorerSection>
+    {dismissal === 'Run out' ? <ScorerSection title={t('scoring.wicket.runsCompleted')}><ScorerGrid columns={4}>
+      {[0, 1, 2, 3].map((n) => <ScorerChoice key={n} center label={String(n)} selected={completedRuns === n} onPress={() => setCompletedRuns(n)} />)}
+    </ScorerGrid></ScorerSection> : null}
     {needsFielder ? <ScorerSection title={t(dismissal === 'Caught' ? 'scoring.wicket.caughtBy' : dismissal === 'Stumped' ? 'scoring.wicket.stumpedBy' : 'scoring.wicket.runOutBy')}>
       <FielderPicker score={score} selected={fielderId} onSelect={setFielderId} />
     </ScorerSection> : null}
-    {dismissal === 'Run out' ? <ScorerSection title={t('scoring.wicket.runsCompleted')}><ScorerChips>
-      {[0, 1, 2, 3].map((n) => <ScorerChoice key={n} label={String(n)} selected={completedRuns === n} onPress={() => setCompletedRuns(n)} />)}
-    </ScorerChips></ScorerSection> : null}
-    {score.wickets < allOutAt(score) - 1 ? <ScorerSection title={t('scoring.wicket.nextBatter')}><ScorerChips>
+    {score.wickets < allOutAt(score) - 1 ? <ScorerSection title={t('scoring.wicket.nextBatter')}><ScorerGrid columns={2}>
       {available.map((p) => <ScorerChoice key={p.id} label={p.name} selected={nextBatterId === p.id} onPress={() => setNextBatterId(p.id)} />)}
-    </ScorerChips></ScorerSection> : <ScorerNotice>{t('scoring.wicket.endsInnings')}</ScorerNotice>}
+    </ScorerGrid></ScorerSection> : null}
   </ScorerFrame>;
 }
 const styles = (c: Palette) => StyleSheet.create({
-  batters: { flexDirection: 'row', gap: spacing.sm }, batter: { flex: 1 },
-  preview: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: c.surfaceRaised },
-  previewText: typography.bodyMd, bold: { color: c.text },
+  freeHit: { ...typography.labelSm, color: c.accent, backgroundColor: c.accentSoft, alignSelf: 'flex-start', paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, overflow: 'hidden' },
   confirm: { minHeight: sizes.control, borderRadius: radius.pill, backgroundColor: c.danger, alignItems: 'center', justifyContent: 'center' },
   confirmText: { ...typography.headlineMd, color: c.onLive }, pressed: { transform: [{ scale: 0.95 }] },
 });

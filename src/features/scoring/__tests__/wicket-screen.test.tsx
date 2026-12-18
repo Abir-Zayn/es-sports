@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@/theme';
@@ -13,7 +14,8 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 
 it('offers caught and bowled separately and lets the scorer select the catcher', async () => {
   const score = createInnings(initialSetup);
-  await render(<ThemeProvider><WicketScreen /></ThemeProvider>);
+  // The fielder list reads profile photos through React Query.
+  await render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ThemeProvider><WicketScreen /></ThemeProvider></QueryClientProvider>);
   expect(screen.getByRole('button', { name: 'Caught' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Bowled' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Caught & bowled' })).toBeNull();

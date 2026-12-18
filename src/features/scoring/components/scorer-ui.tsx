@@ -44,7 +44,7 @@ export function ScorerHeader({ title, subtitle, onBack, trailing, centered = fal
           {subtitle ? <Text muted style={[s.caption, centered && s.centerText]}>{subtitle}</Text> : null}
         </View>
       </View>
-      {trailing}
+      {trailing ?? (centered ? <View style={s.spacer} /> : null)}
     </View>
   );
 }
@@ -54,18 +54,31 @@ export function ScorerSection({ title, children }: { title: string; children: Re
   return <View style={s.section}><Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>{children}</View>;
 }
 
-export function ScorerChoice({ label, selected, onPress, disabled, detail, danger = false }: {
+export function ScorerChoice({ label, selected, onPress, disabled, detail, danger = false, center = false }: {
   label: string; selected?: boolean; onPress: () => void; disabled?: boolean; detail?: string; danger?: boolean;
+  /** Centres short labels (a dismissal, a run count) inside an equal-width grid tile. */
+  center?: boolean;
 }) {
   const s = useThemedStyles(styles);
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: !!selected, disabled: !!disabled }}
       disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [s.choice, selected && s.selected, selected && danger && s.danger, disabled && s.disabled, pressed && s.pressed]}>
+      style={({ pressed }) => [s.choice, center && s.center, selected && s.selected, selected && danger && s.danger, disabled && s.disabled, pressed && s.pressed]}>
       <Text style={s.choiceLabel}>{label}</Text>
       {detail ? <Text muted style={s.caption}>{detail}</Text> : null}
     </Pressable>
   );
+}
+
+/** Equal-width columns, so choices line up in rows instead of wrapping to ragged widths. The last row is padded. */
+export function ScorerGrid({ columns, children }: { columns: number; children: ReactNode[] }) {
+  const s = useThemedStyles(styles);
+  const cells = children.filter(Boolean);
+  const rows = Array.from({ length: Math.ceil(cells.length / columns) }, (_, r) => cells.slice(r * columns, r * columns + columns));
+  return <View style={s.grid}>{rows.map((row, r) => <View key={r} style={s.gridRow}>
+    {row.map((cell, i) => <View key={i} style={s.gridCell}>{cell}</View>)}
+    {Array.from({ length: columns - row.length }, (_, i) => <View key={`pad-${i}`} style={s.gridCell} />)}
+  </View>)}</View>;
 }
 
 export function ScorerChips({ children }: { children: ReactNode }) {
@@ -94,10 +107,13 @@ const styles = (c: Palette) => StyleSheet.create({
   sectionTitle: { ...typography.labelUppercase, color: c.textMuted },
   choice: { minHeight: dp(48), paddingVertical: spacing.md, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent', backgroundColor: c.surfaceRaised, justifyContent: 'center', gap: spacing.xs },
   choiceLabel: typography.labelMd,
+  center: { alignItems: 'center' },
   selected: { borderColor: c.primary, backgroundColor: c.primarySoft },
   danger: { borderColor: c.danger, backgroundColor: c.dangerSoft },
   disabled: { opacity: 0.4 },
   pressed: { transform: [{ scale: 0.95 }] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  grid: { gap: spacing.sm }, gridRow: { flexDirection: 'row', gap: spacing.sm }, gridCell: { flex: 1, minWidth: 0 },
+  spacer: { width: sizes.iconButton },
   notice: typography.bodySm,
 });
