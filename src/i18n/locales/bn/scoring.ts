@@ -60,7 +60,6 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.pad.recordShotsOff': 'এখন এড়িয়ে যাওয়া হচ্ছে · যেকোনো সময় আবার চালু করুন',
 
   'scoring.keypad.deadLabel': 'ডেড',
-  'scoring.keypad.undoLabel': 'আন্ডু',
   'scoring.keypad.outLabel': 'আউট',
   'scoring.keypad.undoA11y': 'শেষ কাজটি ফিরিয়ে নিন',
   'scoring.keypad.wideA11y': 'ওয়াইড',
@@ -105,8 +104,11 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.xi.confirm': 'মূল একাদশ নিশ্চিত করুন',
 
   'scoring.summary.needFrom': '{{left}} বলে {{need}} প্রয়োজন',
-  'scoring.summary.targetRrr': 'লক্ষ্য {{target}} · RRR {{rrr}}',
-  'scoring.summary.crrBalls': 'CRR {{crr}} · {{balls}} বল হয়েছে · {{left}} বাকি',
+  'scoring.summary.overs': 'ওভার',
+  'scoring.summary.crr': 'CRR',
+  'scoring.summary.rrr': 'RRR',
+  'scoring.summary.target': 'লক্ষ্য',
+  'scoring.summary.ballsLeft': 'বাকি বল',
 
   'scoring.wicket.returnNotice': 'চলমান ধাপ সম্পন্ন করতে স্কোরিংয়ে ফিরে যান।',
   'scoring.wicket.backToScoring': 'স্কোরিংয়ে ফিরে যান',

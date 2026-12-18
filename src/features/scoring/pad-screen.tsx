@@ -4,12 +4,11 @@ import { Alert, StyleSheet } from 'react-native';
 
 import { AppIconTile, Button, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
-import { typography, useThemedStyles, type Palette } from '@/theme';
+import { radius, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { CreaseSummary } from './components/crease-summary';
 import { ExtrasSheet, type ExtraKind } from './components/extras-sheet';
 import { MatchDayActions, MatchDayBar } from './components/match-day-bar';
-import { OverBalls } from './components/over-balls';
 import { ScoreSummary } from './components/score-summary';
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
 import { ScoringKeypad } from './components/scoring-keypad';
@@ -74,24 +73,25 @@ export function ScorerPadScreen() {
   return <ScorerFrame footer={<>{dayActions}{controls}</>}>
     <ScorerHeader title={t('scoring.pad.title')} subtitle={t('scoring.pad.subtitle', { title: setup.title, innings: t(`scoring.pad.innings${score.innings}`) })} onBack={leave}
       trailing={<AppIconTile icon={Radio} accessibilityLabel={t('scoring.pad.streamOverlayA11y')} onPress={() => routes.push('overlay')} />} />
-    <SyncBadge sync={sync} />
-    {setup.preset
-      ? <HandoverSection matchId={savedId} ready={!unsaved} onLeave={routes.leave} /> : null}
+    {/* Saving is silent; only a failure shows, as a tap-to-retry pill with the reason. */}
+    {sync.status === 'error' ? <SyncBadge sync={sync} /> : null}
     {sync.status === 'error' && sync.error ? <ScorerNotice>{sync.error}</ScorerNotice> : null}
     <ScoreSummary score={score} />
-    <CreaseSummary score={score} disabled={disabled} onSwap={() => dispatch({ type: 'swap', id: localEventId() })} />
-    <OverBalls deliveries={score.currentOver} number={Math.floor(score.balls / 6) + 1} />
-    {dayActions ? <MatchDayBar score={score} /> : null}
-    {!score.complete ? <SwitchRow
-      title={t('scoring.pad.recordShotsTitle')}
-      detail={t(setup.recordShots ? 'scoring.pad.recordShotsOn' : 'scoring.pad.recordShotsOff')}
-      value={setup.recordShots}
-      onChange={(value) => dispatch({ type: 'record-shots', value, id: localEventId() })} /> : null}
-    {score.freeHit ? <Text style={s.freeHit}>{t('scoring.pad.freeHitBanner')}</Text> : null}
+    {score.freeHit ? <Text style={s.freeHit} accessibilityLiveRegion="polite">{t('scoring.pad.freeHitBanner')}</Text> : null}
+    <CreaseSummary score={score} disabled={disabled} onSwap={() => dispatch({ type: 'swap', id: localEventId() })}>
+      {dayActions ? <MatchDayBar score={score} /> : null}
+      {!score.complete ? <SwitchRow flat
+        title={t('scoring.pad.recordShotsTitle')}
+        detail={t(setup.recordShots ? 'scoring.pad.recordShotsOn' : 'scoring.pad.recordShotsOff')}
+        value={setup.recordShots}
+        onChange={(value) => dispatch({ type: 'record-shots', value, id: localEventId() })} /> : null}
+      {setup.preset
+        ? <HandoverSection matchId={savedId} ready={!unsaved} onLeave={routes.leave} /> : null}
+    </CreaseSummary>
     {extra ? <ExtrasSheet key={extra} kind={extra} onClose={() => setExtra(null)} onConfirm={record} /> : null}
   </ScorerFrame>;
 }
 const styles = (c: Palette) => StyleSheet.create({
-  freeHit: { ...typography.bodyMd, color: c.accent },
+  freeHit: { ...typography.labelMd, color: c.accent, backgroundColor: c.accentSoft, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignSelf: 'center', overflow: 'hidden' },
   result: { ...typography.headlineMd, textAlign: 'center' },
 });

@@ -26,7 +26,7 @@ export function SyncBadge({ sync }: { sync: SyncInfo }) {
 }
 
 const styles = (c: Palette) => StyleSheet.create({
-  badge: { alignSelf: 'flex-end', borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: c.primarySoft, marginTop: -spacing.md, marginBottom: -spacing.sm },
+  badge: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: c.primarySoft },
   failed: { backgroundColor: c.dangerSoft },
   text: { ...typography.labelSm, color: c.link },
   failedText: { color: c.dangerSoftText },

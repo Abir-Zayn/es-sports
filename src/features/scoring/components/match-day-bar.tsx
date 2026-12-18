@@ -1,6 +1,6 @@
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -34,7 +34,8 @@ export function MatchDayBar({ score }: { score: ScoreState }) {
   const { t } = useTranslation();
   if (score.matchDays === null) return null;
   const { day, matchDays: days, dayOvers: bowled, oversLimit: overs } = score;
-  return <Card style={s.card}>
+  // Drawn inside the players card, so it has no card of its own.
+  return <View style={s.card}>
     <View style={s.head}>
       <Text accessibilityRole="header" style={s.title}>{t('testMatch.day', { day, days })}</Text>
       <Text muted style={s.caption}>{t('testMatch.dayOvers', { bowled, overs })}</Text>
@@ -42,11 +43,11 @@ export function MatchDayBar({ score }: { score: ScoreState }) {
     <View style={s.track} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[s.fill, { width: `${Math.min(100, Math.round((bowled / overs) * 100))}%` }]} />
     </View>
-  </Card>;
+  </View>;
 }
 
 const styles = (c: Palette) => StyleSheet.create({
-  card: { gap: spacing.md },
+  card: { gap: spacing.md, paddingVertical: spacing.sm },
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.xs },
   title: { ...typography.headlineMd, color: c.text },
   caption: { ...typography.bodySm, fontVariant: ['tabular-nums'] },
