@@ -27,7 +27,6 @@ export const enScoring = {
   'scoring.setup.firstInningsNotice': 'Balls are saved to your account as you score. You can resume an unfinished match from here.',
 
   'scoring.pad.title': 'Scoring',
-  'scoring.pad.subtitle': '{{title}} · {{innings}}',
   'scoring.pad.innings1': '1st innings',
   'scoring.pad.innings2': '2nd innings',
   'scoring.pad.innings3': '3rd innings',

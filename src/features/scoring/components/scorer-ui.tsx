@@ -28,17 +28,21 @@ export function ScorerFrame({ children, footer }: { children: ReactNode; footer?
   );
 }
 
-export function ScorerHeader({ title, subtitle, onBack, trailing }: {
+export function ScorerHeader({ title, subtitle, onBack, trailing, centered = false }: {
   title: string; subtitle?: string; onBack: () => void; trailing?: ReactNode;
+  /** Title and subtitle centred in a pill between the back and trailing buttons. Needs a 40pt trailing button to stay centred. */
+  centered?: boolean;
 }) {
   const s = useThemedStyles(styles);
   const { t } = useTranslation();
   return (
     <View style={s.header}>
       <AppIconTile icon={ChevronLeft} borderRadius={radius.pill} accessibilityLabel={t('common.back')} onPress={onBack} />
-      <View style={s.titleWrap}>
-        <Text accessibilityRole="header" style={s.title}>{title}</Text>
-        {subtitle ? <Text muted style={s.caption}>{subtitle}</Text> : null}
+      <View style={[s.titleWrap, centered && s.centerWrap]}>
+        <View style={centered ? s.centerPill : null}>
+          <Text accessibilityRole="header" style={[s.title, centered && s.centerTitle]}>{title}</Text>
+          {subtitle ? <Text muted style={[s.caption, centered && s.centerText]}>{subtitle}</Text> : null}
+        </View>
       </View>
       {trailing}
     </View>
@@ -80,6 +84,10 @@ const styles = (c: Palette) => StyleSheet.create({
   footer: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, gap: spacing.sm },
   header: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', minHeight: sizes.topBar },
   titleWrap: { flex: 1, gap: spacing.xs / 2 },
+  centerWrap: { alignItems: 'center' },
+  centerPill: { alignItems: 'center', gap: dp(2), paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border },
+  centerTitle: { ...typography.headlineMd, textAlign: 'center' },
+  centerText: { textAlign: 'center' },
   title: typography.headlineLg,
   caption: typography.bodySm,
   section: { gap: spacing.md },

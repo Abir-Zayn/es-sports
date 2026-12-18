@@ -71,7 +71,7 @@ export function ScorerPadScreen() {
       else setExtra(({ WD: 'wide', NB: 'no-ball', BYE: 'bye', LB: 'leg-bye' } as Record<string, ExtraKind>)[label]);
     }} />;
   return <ScorerFrame footer={<>{dayActions}{controls}</>}>
-    <ScorerHeader title={t('scoring.pad.title')} subtitle={t('scoring.pad.subtitle', { title: setup.title, innings: t(`scoring.pad.innings${score.innings}`) })} onBack={leave}
+    <ScorerHeader centered title={t('scoring.pad.title')} subtitle={t(`scoring.pad.innings${score.innings}`)} onBack={leave}
       trailing={<AppIconTile icon={Radio} accessibilityLabel={t('scoring.pad.streamOverlayA11y')} onPress={() => routes.push('overlay')} />} />
     {/* Saving is silent; only a failure shows, as a tap-to-retry pill with the reason. */}
     {sync.status === 'error' ? <SyncBadge sync={sync} /> : null}

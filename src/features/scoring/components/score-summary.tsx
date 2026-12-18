@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { InitialsAvatar, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { countLabel } from '@/features/match/utils/live-view';
 import { getLocale, translate, useTranslation, type Locale } from '@/i18n';
 import { resolveTone } from '@/lib/avatar-tone';
@@ -90,8 +90,11 @@ export function ScoreSummary({ score }: { score: ScoreState }) {
   return <View style={[s.card, { backgroundColor: deep, experimental_backgroundImage: `linear-gradient(135deg, ${deep} 25%, ${NIGHT} 100%)` }]}
     accessibilityLiveRegion="polite">
     <View style={s.row}>
-      <InitialsAvatar label={team.short} tone={team.tone} imageUri={team.avatarUri} size={dp(24)} borderColor={INK_SOFT} borderWidth={1} />
-      <Text style={s.teamName} numberOfLines={1}>{team.name}</Text>
+      {/* Both sides in setup order; the batting side is larger and bright, the other small and soft. */}
+      <View style={s.matchup}>{teamCodes.map((code, i) => <Fragment key={code}>
+        {i > 0 ? <Text style={s.versus}>{t('matchCard.versus')}</Text> : null}
+        <Text style={code === score.battingTeam ? s.batting : s.fielding} numberOfLines={1}>{score.teams[code].name}</Text>
+      </Fragment>)}</View>
       <Text style={s.soft}>{t('scoring.summary.overs')} <Text style={s.strong}>{oversLabel(score.balls)}</Text></Text>
     </View>
     <View style={s.row}>
@@ -105,7 +108,10 @@ export function ScoreSummary({ score }: { score: ScoreState }) {
 const s = StyleSheet.create({
   card: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.lg, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  teamName: { ...typography.labelMd, flex: 1, color: INK },
+  matchup: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  batting: { ...typography.headlineLg, color: INK, flexShrink: 1 },
+  fielding: { ...typography.labelMd, color: INK_SOFT, flexShrink: 1 },
+  versus: { ...typography.labelSm, color: INK_SOFT },
   score: { ...typography.displayMd, fontSize: sp(36), lineHeight: sp(42), color: INK, fontVariant: ['tabular-nums'] },
   pill: { flexShrink: 1, marginLeft: 'auto', paddingHorizontal: spacing.md, paddingVertical: dp(6), borderRadius: radius.pill, backgroundColor: 'rgba(255, 255, 255, 0.16)' },
   pillText: { ...typography.labelSm, color: INK, textAlign: 'right' },
