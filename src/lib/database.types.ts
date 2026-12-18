@@ -1254,6 +1254,99 @@ export type Database = {
           },
         ]
       }
+      player_invites: {
+        Row: {
+          claimed_at: string | null
+          claimed_by: string | null
+          code: string
+          context_name: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          guest_name: string
+          guest_phone: string | null
+          guest_role: string
+          id: string
+          match_id: string | null
+          match_player_key: string | null
+          match_side: string | null
+          scope: string
+          status: string
+          team_id: string | null
+          team_name: string
+          tournament_id: string | null
+        }
+        Insert: {
+          claimed_at?: string | null
+          claimed_by?: string | null
+          code: string
+          context_name: string
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          guest_name: string
+          guest_phone?: string | null
+          guest_role?: string
+          id?: string
+          match_id?: string | null
+          match_player_key?: string | null
+          match_side?: string | null
+          scope: string
+          status?: string
+          team_id?: string | null
+          team_name: string
+          tournament_id?: string | null
+        }
+        Update: {
+          claimed_at?: string | null
+          claimed_by?: string | null
+          code?: string
+          context_name?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          guest_name?: string
+          guest_phone?: string | null
+          guest_role?: string
+          id?: string
+          match_id?: string | null
+          match_player_key?: string | null
+          match_side?: string | null
+          scope?: string
+          status?: string
+          team_id?: string | null
+          team_name?: string
+          tournament_id?: string | null
+        }
+        Relationships: []
+      }
+      referral_claims: {
+        Row: {
+          created_at: string
+          id: string
+          invite_id: string
+          invitee_id: string
+          inviter_id: string
+          reward_status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          invite_id: string
+          invitee_id: string
+          inviter_id: string
+          reward_status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invite_id?: string
+          invitee_id?: string
+          inviter_id?: string
+          reward_status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       tournament_standings: {
@@ -1358,6 +1451,60 @@ export type Database = {
         Returns: undefined
       }
       begin_scoring_write: { Args: { p_match: string }; Returns: undefined }
+      claim_player_invite: {
+        Args: { p_code: string }
+        Returns: {
+          code: string
+          context_name: string
+          guest_name: string
+          guest_role: string
+          match_id: string | null
+          scope: string
+          team_id: string | null
+          team_name: string
+          tournament_id: string | null
+        }[]
+      }
+      create_player_invite: {
+        Args: {
+          p_context_name?: string
+          p_guest_name: string
+          p_guest_phone?: string
+          p_guest_role?: string
+          p_match_id?: string
+          p_match_player_key?: string
+          p_match_side?: string
+          p_scope: string
+          p_team_id?: string
+          p_team_name?: string
+          p_tournament_id?: string
+        }
+        Returns: {
+          code: string
+          context_name: string
+          expires_at: string
+          guest_name: string
+          guest_role: string
+          id: string
+          team_name: string
+        }[]
+      }
+      preview_player_invite: {
+        Args: { p_code: string }
+        Returns: {
+          claimed_by_me: boolean
+          code: string
+          context_name: string
+          expires_at: string
+          guest_name: string
+          guest_role: string
+          inviter_name: string
+          scope: string
+          status: string
+          team_name: string
+        }[]
+      }
+      revoke_player_invite: { Args: { p_id: string }; Returns: undefined }
       begin_team_change: { Args: { p_team: string }; Returns: string }
       begin_tournament_change: {
         Args: { p_tournament: string }

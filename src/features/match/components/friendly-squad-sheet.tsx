@@ -1,4 +1,5 @@
 import Check from 'lucide-react-native/icons/check';
+import Share2 from 'lucide-react-native/icons/share-2';
 import X from 'lucide-react-native/icons/x';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -20,10 +21,13 @@ type Props = {
   onClose: () => void;
   onTogglePlaying: (player: FriendlyPlayer) => void;
   onRemove: (player: FriendlyPlayer) => void;
+  /** Opens the Invite Ready Bottom Sheet for a guest player. */
+  onInviteGuest?: (player: FriendlyPlayer) => void;
+  invitingId?: string | null;
 };
 
 /** One side's squad in a sheet, so the card stays short: who is in it, who plays, and removing someone. */
-export function FriendlySquadSheet({ visible, title, squad, error, onClose, onTogglePlaying, onRemove }: Props) {
+export function FriendlySquadSheet({ visible, title, squad, error, onClose, onTogglePlaying, onRemove, onInviteGuest, invitingId }: Props) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const { t, locale } = useTranslation();
@@ -39,6 +43,16 @@ export function FriendlySquadSheet({ visible, title, squad, error, onClose, onTo
           <Text style={s.name} numberOfLines={1}>{p.name}</Text>
           <Text muted style={s.detail}>{roleLabel(p.role, locale)} · {p.userId ? t('friendly.squad.appUser') : t('friendly.squad.guest')}</Text>
         </View>
+        {!p.userId && onInviteGuest ? (
+          <AppIconTile
+            icon={Share2}
+            size={dp(36)}
+            iconSize={sizes.iconSmall}
+            borderRadius={radius.pill}
+            accessibilityLabel={t('playerInvites.shareGuestA11y', { name: p.name })}
+            onPress={invitingId === p.id ? undefined : () => onInviteGuest(p)}
+          />
+        ) : null}
         <Pressable accessibilityRole="switch" accessibilityState={{ checked: p.playing }} accessibilityLabel={t('friendly.squad.playingA11y', { name: p.name })}
           onPress={() => onTogglePlaying(p)} style={s.selection}>
           <View style={[s.box, p.playing && s.boxOn]}>{p.playing ? <Check size={dp(14)} color={colors.primaryText} strokeWidth={3} /> : null}</View>

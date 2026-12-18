@@ -59,7 +59,7 @@ export function FriendlySheets({ sheet, error, meId, setup, onClose, onAddMember
       <SegmentedControl options={roleOptions} selected={role} onSelect={setRole} accessibilityLabel={t('friendly.sheets.playingRoleA11y')} />
     </UserSearchSheet>
     <AddGuestSheet visible={sheet?.kind === 'guest'} locked={false} adding={false} error={error} onClose={onClose}
-      note={t('friendly.sheets.guestNote', { team: sideName })}
+      note={t('playerInvites.quickAddMatchNote', { team: sideName })}
       onAdd={(input) => onAddGuest(side, input)} />
     <Sheet visible={sheet?.kind === 'scorer'} title={t('friendly.sheets.chooseScorer')} onClose={onClose}>
       <ScorerOptions meId={meId} setup={setup} onPick={onPickScorer} />

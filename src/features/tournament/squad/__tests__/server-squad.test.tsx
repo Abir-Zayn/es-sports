@@ -142,5 +142,28 @@ describe('the squad screen', () => {
   it('shows no add button to a team owner who does not run the tournament', async () => {
     await show();
     expect(screen.queryByRole('button', { name: 'Add players' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Quick add' })).toBeTruthy();
+  });
+
+  it('quick adds a player by generating an invite code and opens the share sheet', async () => {
+    fake.rpcResult = {
+      data: [{
+        id: 'inv-1', code: 'K7M9P2QR', team_name: 'Alpha', context_name: 'Port City Cup',
+        guest_name: 'Liton Roy', guest_role: 'Batter', expires_at: '2099-01-01T00:00:00Z',
+      }],
+      error: null,
+    };
+    await show();
+    await fireEvent.press(screen.getByRole('button', { name: 'Quick add' }));
+    await fireEvent.changeText(screen.getByLabelText('Player name'), 'Liton Roy');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add & get invite link' }));
+    await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('create_player_invite', expect.objectContaining({
+      p_scope: 'tournament_squad',
+      p_tournament_id: T,
+      p_team_id: 'a',
+      p_guest_name: 'Liton Roy',
+    })));
+    expect(await screen.findByText('K7M9-P2QR')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share via apps' })).toBeTruthy();
   });
 });

@@ -4,11 +4,12 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
+import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { useTranslation } from '@/i18n';
 import { radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
+import { EnterInviteCodeCard } from './components/enter-invite-code-card';
 import { InvitationCard } from './invitation-card';
 import { invitationErrorText, toInvitationError } from './invitation-errors';
 import { acceptInvitation, cancelInvitation, declineInvitation, fetchInvitations } from './invitations-repository';
@@ -89,6 +90,11 @@ export function InvitationsScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}>
+          <Card>
+            <EnterInviteCodeCard
+              onSubmitCode={(code) => router.push({ pathname: '/claim/[token]', params: { token: code } })}
+            />
+          </Card>
           <ErrorSnackbar message={answer.isError ? invitationErrorText(answer.error) : null} />
           {list.length === 0 ? (
             <Text muted accessibilityLiveRegion="polite">
