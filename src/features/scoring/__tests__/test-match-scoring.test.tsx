@@ -74,7 +74,7 @@ describe('scoring a Test match', () => {
     const chase = () => new TestScorer().start('KK').runs(4).do({ type: 'declare' }).start('CS').runs(1).do({ type: 'declare' })
       .start('KK').do({ type: 'declare' }).start('CS');
     const view = await show(chase(), ScorerPadScreen);
-    expect(screen.getByText(/^Need 4 from/)).toBeTruthy();
+    expect(screen.getByText(/^RRR/)).toBeTruthy();
     await view.unmount();
     await show(chase().runs(6), ScorerPadScreen);
     expect(screen.getByText('Strikers won by 3 wickets')).toBeTruthy();

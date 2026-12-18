@@ -29,7 +29,6 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.setup.firstInningsNotice': 'স্কোর করার সাথে সাথে আপনার অ্যাকাউন্টে প্রতিটি বল সংরক্ষিত হয়। অসম্পূর্ণ ম্যাচ এখান থেকেই আবার শুরু করতে পারবেন।',
 
   'scoring.pad.title': 'স্কোরিং',
-  'scoring.pad.subtitle': '{{title}} · {{innings}}',
   'scoring.pad.innings1': '1ম ইনিংস',
   'scoring.pad.innings2': '2য় ইনিংস',
   'scoring.pad.innings3': '3য় ইনিংস',
