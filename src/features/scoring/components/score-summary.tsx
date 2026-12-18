@@ -79,8 +79,8 @@ export function ScoreSummary({ score }: { score: ScoreState }) {
   const totals = test && score.pastInnings.length > 0
     ? teamCodes.flatMap((code) => { const text = sideScoreText(score, code); return text ? [`${score.teams[code].short} ${text}`] : []; }).join(' · ') : null;
   const rate = score.target !== null && remaining > 0 ? ((Math.max(0, score.target - score.runs) / remaining) * 6).toFixed(2) : '0.00';
-  // The first-innings line only repeats the header, so the pill is for a chase or a Test standing.
-  const pill = !decided && (chasing || test) ? chaseLabel(score, locale) : null;
+  // Chases need no pill: RRR, target and balls left already say it. Test innings without a target keep the lead/trail line.
+  const pill = !decided && test && !chasing ? chaseLabel(score, locale) : null;
   const stats = [
     { label: t('scoring.summary.crr'), value: runRate(score.runs, score.balls) },
     ...(chasing ? [{ label: t('scoring.summary.rrr'), value: rate }, { label: t('scoring.summary.target'), value: score.target ?? 0 }] : []),
