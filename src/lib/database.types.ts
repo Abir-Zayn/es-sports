@@ -385,6 +385,7 @@ export type Database = {
           created_by: string | null
           fixture_ref: string | null
           id: string
+          match_days: number | null
           overs_limit: number
           overs_per_bowler: number | null
           record_shots: boolean
@@ -416,6 +417,7 @@ export type Database = {
           toss_winner_side: string | null
           tournament_id: string | null
           updated_at: string
+          venue: string | null
           winner_side: string | null
         }
         Insert: {
@@ -424,6 +426,7 @@ export type Database = {
           created_by?: string | null
           fixture_ref?: string | null
           id?: string
+          match_days?: number | null
           overs_limit?: number
           overs_per_bowler?: number | null
           record_shots?: boolean
@@ -455,6 +458,7 @@ export type Database = {
           toss_winner_side?: string | null
           tournament_id?: string | null
           updated_at?: string
+          venue?: string | null
           winner_side?: string | null
         }
         Update: {
@@ -463,6 +467,7 @@ export type Database = {
           created_by?: string | null
           fixture_ref?: string | null
           id?: string
+          match_days?: number | null
           overs_limit?: number
           overs_per_bowler?: number | null
           record_shots?: boolean
@@ -494,6 +499,7 @@ export type Database = {
           toss_winner_side?: string | null
           tournament_id?: string | null
           updated_at?: string
+          venue?: string | null
           winner_side?: string | null
         }
         Relationships: [

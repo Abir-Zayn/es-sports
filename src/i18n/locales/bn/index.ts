@@ -12,6 +12,7 @@ import { bnNotifications } from './notifications';
 import { bnProfile } from './profile';
 import { bnScoring } from './scoring';
 import { bnScoringHandover } from './scoring-handover';
+import { bnTestMatch } from './test-match';
 
 export const bn: TranslationDict = {
   ...bnCommon,
@@ -27,4 +28,5 @@ export const bn: TranslationDict = {
   ...bnMatchFriendly,
   ...bnScoring,
   ...bnScoringHandover,
+  ...bnTestMatch,
 };

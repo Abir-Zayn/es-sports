@@ -1,22 +1,27 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import Plus from 'lucide-react-native/icons/plus';
+import Search from 'lucide-react-native/icons/search';
+import Shield from 'lucide-react-native/icons/shield';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
+import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { searchPlayers, suggestPlayers } from '@/features/match/server/search-players';
 import { isUuid } from '@/features/scoring/data/uuid';
+import { useLastShown } from '@/lib/use-last-shown';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
+import { ActionSheet } from './components/action-sheet';
 import { AddOwnTeamSheet } from './components/add-own-team-sheet';
 import { SearchTeamsSheet } from './components/search-teams-sheet';
 import { ConfirmSheet } from './components/confirm-sheet';
-import { RegistrationSection } from './components/registration-section';
+import { DetailsSection } from './components/details-section';
 import { SquadAlertsSection } from './components/squad-alerts-section';
-import { ScheduleSection } from './components/schedule-section';
 import { StaffSection } from './components/staff-section';
 import { TeamSheet, type TeamSheetValues } from './components/team-sheet';
+import { teamActions } from './components/team-actions';
 import { TeamsSection } from './components/teams-section';
 import { UserSearchSheet } from './components/user-search-sheet';
 import { capabilitiesOf, roleIn, serverCapabilities } from './permissions';
@@ -27,7 +32,7 @@ import type { RosterTeam } from './types';
 import { rosterErrorText, useMe, useRoster } from './use-roster';
 import { useRosterActions } from './use-roster-actions';
 
-type OpenSheet = { kind: 'moderator' } | { kind: 'create-team' } | { kind: 'add-own' } | { kind: 'search' } | { kind: 'team-owner'; team: RosterTeam } | { kind: 'team-photos'; team: RosterTeam } | { kind: 'disband'; team: RosterTeam } | { kind: 'eliminate'; team: RosterTeam } | { kind: 'lock' } | null;
+type OpenSheet = { kind: 'add' } | { kind: 'team'; team: RosterTeam } | { kind: 'moderator' } | { kind: 'create-team' } | { kind: 'add-own' } | { kind: 'search' } | { kind: 'team-owner'; team: RosterTeam } | { kind: 'team-photos'; team: RosterTeam } | { kind: 'disband'; team: RosterTeam } | { kind: 'eliminate'; team: RosterTeam } | { kind: 'lock' } | null;
 
 /** Staff, teams and registration of the tournament being set up. What each person may change depends on their role. */
 export function AddTeamsScreen() {
@@ -50,6 +55,7 @@ export function AddTeamsScreen() {
     setSheet(next);
   }
   const close = () => setSheet(null);
+  const menuTeam = useLastShown(sheet?.kind === 'team' ? sheet.team : null);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/tournament/create'));
   const viewSquad = (team: RosterTeam) => router.push({ pathname: '/tournament/squad', params: { tournamentId, teamId: team.id } });
 
@@ -79,7 +85,7 @@ export function AddTeamsScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <AppIconTile icon={ChevronLeft} size={sizes.iconButton} borderRadius={radius.pill} accessibilityLabel="Back" onPress={goBack} />
+        <AppIconTile icon={ChevronLeft} size={sizes.iconButton} borderRadius={radius.pill} backgroundColor={colors.surface} elevated accessibilityLabel="Back" onPress={goBack} />
         <View style={styles.titles}>
           <Text accessibilityRole="header" style={styles.title}>
             Teams & staff
@@ -97,18 +103,19 @@ export function AddTeamsScreen() {
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}>
           <ErrorSnackbar message={actions.inlineError || (sheet === null && (inviteOwner.error || inviteModerator.error)) ? rosterErrorText(actions.inlineError ?? inviteOwner.error ?? inviteModerator.error) : null} />
-          <Card style={styles.combined}>
-          <RegistrationSection
+          <TeamsSection roster={data} caps={caps} onOpen={viewSquad} onMore={(team) => open({ kind: 'team', team })} />
+          {caps.seeSquadAlerts && data.locked ? <SquadAlertsSection events={data.audit} /> : null}
+          <DetailsSection
             roster={data}
             caps={caps}
             busy={busy}
             error={actions.registrationError ? rosterErrorText(actions.registrationError) : null}
+            onSchedule={() => router.push(data.server ? { pathname: '/tournament/schedule', params: { tournamentId } } : '/tournament/schedule')}
             onSetDeadline={(deadline) => actions.setDeadline.mutate(deadline)}
             onClose={() => actions.closeRegistration.mutate()}
             onReopen={() => actions.reopenRegistration.mutate()}
             onLock={() => open({ kind: 'lock' })}
           />
-          <View style={styles.divider} />
           <StaffSection
             roster={data}
             meId={me.id}
@@ -118,30 +125,30 @@ export function AddTeamsScreen() {
             onRemove={(member) => actions.removeModerator.mutate(member.user.id)}
             onReinvite={(member) => inviteModerator.mutate(member.user)}
           />
-          </Card>
-          {caps.seeSquadAlerts && data.locked ? <SquadAlertsSection events={data.audit} /> : null}
-          <TeamsSection
-            roster={data}
-            caps={caps}
-            busy={busy}
-            onCreate={() => open({ kind: 'create-team' })}
-            onInviteOwner={(team) => open({ kind: 'team-owner', team })}
-            onReinviteOwner={(team) => { if (team.owner?.status === 'declined') inviteOwner.mutate({ teamId: team.id, user: team.owner.user }); }}
-            onCancelInvite={(team) => actions.cancelOwner.mutate(team.id)}
-            onShareInvite={shareInvite}
-            onViewSquad={viewSquad}
-            onEditPhotos={(team) => open({ kind: 'team-photos', team })}
-            onDisband={(team) => open({ kind: 'disband', team })}
-            // Eliminating notifies the team's owner, so it is confirmed; bringing a team back is not.
-            onToggleEliminated={(team) => (team.eliminated ? eliminate.mutate({ teamId: team.id, eliminated: false }) : open({ kind: 'eliminate', team }))}
-            onAddOwn={data.server ? () => open({ kind: 'add-own' }) : undefined}
-            onSearch={data.server ? () => open({ kind: 'search' }) : undefined}
-          />
-          <ScheduleSection caps={caps} busy={busy} teamCount={data.teams.length}
-            onOpen={() => router.push(data.server ? { pathname: '/tournament/schedule', params: { tournamentId } } : '/tournament/schedule')} />
         </ScrollView>
       )}
+      {data && caps.manageTeams && data.teams.length < data.maxTeams ? (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+          {/* A draft has no server teams to search, so it goes straight to making one. */}
+          <Button label="Add team" disabled={busy} onPress={() => open({ kind: data.server ? 'add' : 'create-team' })} />
+        </View>
+      ) : null}
 
+      <ActionSheet visible={sheet?.kind === 'add'} title="Add team" onClose={close} actions={[
+        { icon: Search, label: 'Search teams', onPress: () => open({ kind: 'search' }) },
+        { icon: Shield, label: 'Add my team', onPress: () => open({ kind: 'add-own' }) },
+        { icon: Plus, label: 'Create new team', onPress: () => open({ kind: 'create-team' }) },
+      ]} />
+      <ActionSheet visible={sheet?.kind === 'team'} title={menuTeam?.name ?? ''} onClose={close} actions={menuTeam ? teamActions(menuTeam, caps, {
+        onEdit: (team) => open({ kind: 'team-photos', team }),
+        onInviteOwner: (team) => open({ kind: 'team-owner', team }),
+        onReinviteOwner: (team) => { close(); if (team.owner) inviteOwner.mutate({ teamId: team.id, user: team.owner.user }); },
+        onShareInvite: (team) => { close(); shareInvite(team); },
+        onCancelInvite: (team) => { close(); actions.cancelOwner.mutate(team.id); },
+        // Eliminating notifies the team's owner, so it is confirmed; bringing a team back is not.
+        onToggleEliminated: (team) => { if (!team.eliminated) open({ kind: 'eliminate', team }); else { close(); eliminate.mutate({ teamId: team.id, eliminated: false }); } },
+        onRemove: (team) => open({ kind: 'disband', team }),
+      }) : []} />
       <UserSearchSheet
         visible={sheet?.kind === 'moderator' || sheet?.kind === 'team-owner'}
         title={sheet?.kind === 'team-owner' ? `Owner for ${sheet.team.name}` : 'Invite moderator'}
@@ -170,7 +177,7 @@ export function AddTeamsScreen() {
         onClose={close}
       />
       <SearchTeamsSheet visible={sheet?.kind === 'search'} tournamentId={tournamentId} userId={me.id}
-        takenIds={data?.teams.map((t) => t.id) ?? []} onClose={close} />
+        takenIds={data?.teams.map((t) => t.id) ?? []} maxTeams={data?.maxTeams ?? 0} onClose={close} />
       <TeamSheet
         team={sheet?.kind === 'create-team' ? 'new' : sheet?.kind === 'team-photos' ? sheet.team : null}
         saving={createTeam.isPending || updateTeamImages.isPending}
@@ -180,7 +187,7 @@ export function AddTeamsScreen() {
       />
       <ConfirmSheet
         visible={sheet?.kind === 'disband'}
-        title="Disband team?"
+        title="Remove team?"
         message={
           sheet?.kind !== 'disband'
             ? ''
@@ -188,7 +195,7 @@ export function AddTeamsScreen() {
               ? `${sheet.team.name} will leave the tournament and any owner request still waiting is cancelled. The team itself stays with its owner; a team made here with no owner yet is deleted.`
               : `${sheet.team.name} will be removed from the tournament, along with its owner and players. This cannot be undone.`
         }
-        confirmLabel="Disband team"
+        confirmLabel="Remove team"
         busy={disband.isPending}
         error={disband.isError ? rosterErrorText(disband.error) : null}
         onConfirm={() => sheet?.kind === 'disband' && disband.mutate(sheet.team.id, { onSuccess: close })}
@@ -225,9 +232,8 @@ const createStyles = (colors: Palette) =>
     titles: { flex: 1, minWidth: 0 },
     title: typography.headlineLg,
     subtitle: typography.bodySm,
-    content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, gap: sizes.sectionGap, maxWidth: dp(600), width: '100%', alignSelf: 'center' },
-    combined: { gap: spacing.lg },
-    divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+    content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, gap: spacing.xxl, maxWidth: dp(600), width: '100%', alignSelf: 'center' },
+    footer: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, maxWidth: dp(600), width: '100%', alignSelf: 'center' },
     status: { paddingVertical: spacing.xxl },
     failed: { alignItems: 'center', gap: spacing.md, padding: spacing.xl },
     error: { color: colors.dangerSoftText },

@@ -1,6 +1,11 @@
 import { formatMatchResult } from '@/features/scoring/data/match-result';
 import { setupFromRows } from '@/features/scoring/data/match-rows';
 import { replayEvents } from '@/features/scoring/data/replay';
+import { sideInnings, sideScoreText } from '@/features/scoring/engine/innings-list';
+import { ballsLeft } from '@/features/scoring/engine/match-days';
+import { nextTarget } from '@/features/scoring/engine/match-outcome';
+import { inningsSides } from '@/features/scoring/result/innings-sides';
+import { daysLabel, standingText } from '@/features/scoring/result/standing';
 import { topPlayersOf } from '@/features/scoring/result/top-players';
 import type { BallEventRow, MatchRow, PlayerRow } from '@/features/scoring/data/types';
 import { battingFirst, otherTeam, teamCodes } from '@/features/scoring/setup-defaults';
@@ -30,13 +35,15 @@ export function headerOf(
 ): LiveMatchViewData['header'] {
   const title = translate(locale, 'match.vsTitle', { teamA: setup.teams.KK.team.name, teamB: setup.teams.CS.team.name });
   const [competition] = setup.title.split(' · ');
-  const label = setup.preset
+  const label = setup.matchDays
+    ? translate(locale, 'testMatch.name')
+    : setup.preset
     ? translate(locale, 'match.header.friendly')
     : competition && competition !== setup.title
       ? competition
       : translate(locale, 'match.header.match');
   return {
-    label: `${label} · ${countLabel(setup.oversLimit, 'over', locale)}`.toUpperCase(),
+    label: `${label} · ${setup.matchDays ? daysLabel(setup.matchDays, locale) : countLabel(setup.oversLimit, 'over', locale)}`.toUpperCase(),
     title,
     subtitle: setup.title,
     status,
@@ -44,34 +51,29 @@ export function headerOf(
   };
 }
 
-type Figures = { runs: number; wickets: number; balls: number };
-
-function side(setup: MatchSetup, code: TeamCode, figures: Figures | null, batting: boolean, locale: Locale): LiveSide {
-  const overs = figures ? oversText(figures.balls) : '';
+function side(setup: MatchSetup, code: TeamCode, score: ScoreState | null, batting: boolean, locale: Locale): LiveSide {
+  const latest = score ? sideInnings(score, code).at(-1) : undefined;
+  // A Test score covers two innings, so overs only make sense beside the one being batted.
+  const overs = latest && (!setup.matchDays || batting)
+    ? translate(locale, batting ? 'match.ovBatting' : 'match.ovShort', { overs: oversText(latest.balls) }) : '';
   return {
-    team: setup.teams[code].team,
-    score: figures ? `${figures.runs}/${figures.wickets}` : translate(locale, 'match.yetToBat'),
-    overs: figures ? translate(locale, batting ? 'match.ovBatting' : 'match.ovShort', { overs }) : '',
-    batting,
+    team: setup.teams[code].team, batting, overs,
+    score: (score && sideScoreText(score, code)) ?? translate(locale, 'match.yetToBat'),
   };
 }
 
 const batterLine = (b: Batter) => `${b.runs}${b.out ? '' : '*'} (${b.balls}) · ${b.fours}×4, ${b.sixes}×6`;
 
+/** Every innings' batters with a recorded shot, tagged with the side they batted for, first innings first. */
 function wagonBattersOf(score: ScoreState, setup: MatchSetup): WagonBatter[] {
-  const first = score.previousInnings;
-  const team = (code: TeamCode) => ({ key: code, name: setup.teams[code].team.name, short: setup.teams[code].team.short });
-  // Each innings' batters, tagged with the side they batted for, first innings first.
-  const innings = [
-    ...(first ? [{ code: first.team, batters: first.batters, shots: first.shots }] : []),
-    { code: score.battingTeam, batters: score.batters, shots: score.shots },
-  ];
-  return innings.flatMap(({ code, batters, shots }) => [...new Set(shots.map((s) => s.batterId))].flatMap((id) => {
-    const batter = batters[id];
+  return inningsSides(score).flatMap((innings) => [...new Set(innings.shots.map((s) => s.batterId))].flatMap((id) => {
+    const batter = innings.batters.find((b) => b.id === id);
     if (!batter) return [];
+    const { name, short } = setup.teams[innings.code].team;
     return [{
-      id: `${code}:${id}`, name: batter.name, line: batterLine(batter), score: `${batter.runs}${batter.out ? '' : '*'}`, team: team(code),
-      shots: shots.filter((s) => s.batterId === id).map(({ runs, angle }) => ({ runs, angle })),
+      id: `${innings.id}:${id}`, name: batter.name, line: batterLine(batter), score: `${batter.runs}${batter.out ? '' : '*'}`,
+      team: { key: innings.code, name, short },
+      shots: innings.shots.filter((s) => s.batterId === id).map(({ runs, angle }) => ({ runs, angle })),
     }];
   }));
 }
@@ -82,10 +84,12 @@ function summaryOf(setup: MatchSetup, score: ScoreState, status: LiveStatus, tos
   const result = formatMatchResult(score, locale);
   if (result) return result;
   if (status === 'completed') return translate(locale, 'match.matchComplete');
-  const balls = score.oversLimit * 6;
+  const test = score.matchDays !== null;
   const team = (code: TeamCode) => setup.teams[code].team.name;
-  if (score.innings === 2) return chaseLine(team(score.battingTeam), score.target ?? score.runs + 1, score.runs, balls - score.balls, locale);
-  if (score.complete) return chaseLine(team(score.bowlingTeam), score.runs + 1, 0, balls, locale);
+  if (score.target !== null) return chaseLine(team(score.battingTeam), score.target, score.runs, ballsLeft(score), locale);
+  const next = score.complete ? nextTarget(score) : null;
+  if (next !== null) return chaseLine(team(score.bowlingTeam), next, 0, test ? ballsLeft(score) : score.oversLimit * 6, locale);
+  if (test) return `${translate(locale, 'testMatch.day', { day: score.day, days: score.matchDays ?? 1 })} · ${standingText(score, locale)}`;
   return toss ?? translate(locale, 'match.battingFirstSummary', { team: nickname(team(score.battingTeam)), overs: score.oversLimit });
 }
 
@@ -114,12 +118,10 @@ export function buildLiveView(
       crease: null, recentOvers: [], wagonBatters: [], stream: null, topPlayers: [], ...cards,
     };
   }
-  const first = score.previousInnings;
-  const figuresOf = (code: TeamCode): Figures | null => (score.battingTeam === code ? score : first?.team === code ? first : null);
   const battingNow = (code: TeamCode) => status === 'live' && !score.complete && score.battingTeam === code;
-  const [a, b] = teamCodes.map((code) => side(setup, code, figuresOf(code), battingNow(code), locale));
-  const ballsLeft = score.oversLimit * 6 - score.balls;
-  const chasing = status === 'live' && score.innings === 2 && !score.complete && ballsLeft > 0 && score.target !== null;
+  const [a, b] = teamCodes.map((code) => side(setup, code, score, battingNow(code), locale));
+  const left = ballsLeft(score);
+  const chasing = status === 'live' && !score.complete && left > 0 && score.target !== null;
   const batter = (id: string, onStrike: boolean) => {
     const x = score.batters[id];
     return { name: x?.name ?? nameOf(id), onStrike, runs: x?.runs ?? 0, balls: x?.balls ?? 0, fours: x?.fours ?? 0, sixes: x?.sixes ?? 0 };
@@ -129,7 +131,7 @@ export function buildLiveView(
     source: 'stored', header, sides: [a, b],
     summary: summaryOf(setup, score, status, toss, locale),
     currentRunRate: runRate(score.runs, score.balls),
-    requiredRunRate: chasing ? (((score.target ?? 0) - score.runs) / ballsLeft * 6).toFixed(2) : null,
+    requiredRunRate: chasing ? (((score.target ?? 0) - score.runs) / left * 6).toFixed(2) : null,
     crease: {
       batters: [batter(score.strikerId, true), batter(score.nonStrikerId, false)],
       partnership: partnershipOf(rows, score.innings, locale),
@@ -150,7 +152,8 @@ export function stagedLiveView(setup: MatchSetup, locale: Locale = getLocale()):
   return {
     source: 'staged', header: headerOf(setup, 'scheduled', toss, locale),
     sides: [side(setup, 'KK', null, false, locale), side(setup, otherTeam('KK'), null, false, locale)],
-    summary: translate(locale, 'match.batFirstSummary', { team: nickname(batting), overs: setup.oversLimit }),
+    summary: setup.matchDays ? translate(locale, 'testMatch.battingFirst', { team: nickname(batting), daysText: daysLabel(setup.matchDays, locale) })
+      : translate(locale, 'match.batFirstSummary', { team: nickname(batting), overs: setup.oversLimit }),
     currentRunRate: '0.00', requiredRunRate: null, crease: null, recentOvers: [], wagonBatters: [], stream: null, topPlayers: [],
     innings: [], overs: [], info: stagedInfoOf(setup, locale),
   };

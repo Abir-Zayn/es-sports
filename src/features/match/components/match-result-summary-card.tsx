@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { TeamScoreRow } from '@/components/match/team-score-row';
 import { InitialsAvatar, Text } from '@/components/ui';
 import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { useTranslation } from '@/i18n';
@@ -11,14 +12,19 @@ import { TopPlayersCard } from './top-players-card';
 
 export type ResultTeamLine = { team: TeamInfo; score: string; overs: string; won: boolean };
 
-type Props = { headline: string; teams: ResultTeamLine[]; topPlayers: TopPlayer[] };
+type Props = {
+  headline: string; teams: ResultTeamLine[]; topPlayers: TopPlayer[];
+  /** One full-width row per team, for a Test score that is too long to sit between two crests. */
+  stacked?: boolean;
+};
 
 /** The finished match at a glance in DAZN hero style: responsive rounded gradient header, central scoreboard, and highlight rows. */
-export function MatchResultSummaryCard({ headline, teams, topPlayers }: Props) {
+export function MatchResultSummaryCard({ headline, teams, topPlayers, stacked = false }: Props) {
   const s = useThemedStyles(styles);
   const { colors } = useTheme();
   const { t } = useTranslation();
   const [first, second] = teams;
+  const decided = teams.some((line) => line.won);
 
   return (
     <View style={s.hero}>
@@ -41,7 +47,11 @@ export function MatchResultSummaryCard({ headline, teams, topPlayers }: Props) {
       </Svg>
 
       <View style={s.inner}>
-        {first && second ? (
+        {stacked ? (
+          <View style={s.stack}>
+            {teams.map((line) => <TeamScoreRow key={line.team.short + line.team.name} team={{ ...line.team, score: line.score, overs: '', batting: line.won || !decided }} />)}
+          </View>
+        ) : first && second ? (
           <View style={s.scoreboard}>
             <View style={s.teamCol} accessible accessibilityLabel={`${first.team.name}, ${first.score}, ${t('match.hero.oversA11y', { count: first.overs })}`}>
               <InitialsAvatar
@@ -107,6 +117,7 @@ const styles = (c: Palette) =>
       paddingHorizontal: sizes.gutter,
       gap: spacing.lg,
     },
+    stack: { gap: spacing.md },
     scoreboard: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
     teamCol: { width: dp(96), alignItems: 'center', gap: spacing.sm },
     teamName: { ...typography.labelMd, textAlign: 'center', color: c.text },

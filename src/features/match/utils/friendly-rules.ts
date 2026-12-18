@@ -5,9 +5,18 @@ import { normalisePhone, phoneProblem } from '@/lib/phone';
 import type { FriendlyMatchSetup, FriendlyPlayer, FriendlySide, FriendlyTeamSquad } from '../types';
 import { countLabel } from './live-view';
 
+/** Overs a side: any whole number in this range, the same ceiling the database enforces. */
+export const OVERS_MIN = 1;
+export const OVERS_MAX = 50;
+/** One-tap shortcuts; any other number is typed or stepped to. */
 export const OVERS_OPTIONS = [1, 2, 3, 4, 6, 8, 10, 12, 15, 20] as const;
+export const DAYS_OPTIONS = [1, 2, 3, 4] as const;
+export const DAY_OVERS_OPTIONS = [10, 15, 20, 30, 40, 50, 60, 70, 80, 90] as const;
 /** Most players a friendly side may field, and most that can be added to its squad. */
 export const SQUAD_MAX = 16;
+/** Fewest and most players a side may field. A Test needs 4 to 10; anyone beyond that is on the bench. */
+export const playingLimits = (matchType: FriendlyMatchSetup['matchType']) =>
+  (matchType === 'test' ? { min: 4, max: 10 } : { min: MIN_SIDE, max: SQUAD_MAX });
 export const sides: readonly FriendlySide[] = ['teamA', 'teamB'];
 export const otherSide = (side: FriendlySide): FriendlySide => (side === 'teamA' ? 'teamB' : 'teamA');
 
@@ -21,16 +30,17 @@ export function shortName(name: string, fallback: string): string {
 
 const team = (tone: FriendlyTeamSquad['tone']): FriendlyTeamSquad => ({ name: '', short: '', tone, players: [] });
 
-export function newFriendly(id: string, scorerId: string, now: Date): FriendlyMatchSetup {
+export function newFriendly(id: string, scorerId: string, now: Date, matchType: FriendlyMatchSetup['matchType'] = 'friendly'): FriendlyMatchSetup {
+  const test = matchType === 'test';
   return {
-    id, matchType: 'friendly', overs: 6, oversPerBowler: null, teamA: team('blue'), teamB: team('yellow'),
+    id, matchType, overs: test ? 40 : 6, days: test ? 2 : null, location: { city: '', venue: '' }, oversPerBowler: null, teamA: team('blue'), teamB: team('yellow'),
     assignedScorerId: scorerId, toss: null, status: 'draft', createdAt: now.toISOString(),
   };
 }
 
-/** Changes the length of the match; a limit per bowler never exceeds it. */
-export const withOvers = (setup: FriendlyMatchSetup, overs: number): FriendlyMatchSetup =>
-  ({ ...setup, overs, oversPerBowler: setup.oversPerBowler && Math.min(setup.oversPerBowler, overs) });
+/** Changes the length of the match; the limit per bowler the user asked for is kept as far as the overs allow. */
+export const withOvers = (setup: FriendlyMatchSetup, overs: number, limit = setup.oversPerBowler): FriendlyMatchSetup =>
+  ({ ...setup, overs, oversPerBowler: limit && Math.min(limit, overs) });
 
 const everyone = (setup: FriendlyMatchSetup) => [...setup.teamA.players, ...setup.teamB.players];
 const playingCount = (squad: FriendlyTeamSquad) => squad.players.filter((p) => p.playing).length;
@@ -43,7 +53,7 @@ export function joinProblem(setup: FriendlyMatchSetup, side: FriendlySide, who: 
   return null;
 }
 
-/** Adds a player to a squad, playing until someone benches them. Throws a message to show. */
+/** Adds a player to a squad: playing until someone benches them, or on the bench of a full side. Throws a message to show. */
 export function addPlayer(setup: FriendlyMatchSetup, side: FriendlySide, input: { id: string; name: string; role: string; userId?: string | null; phone?: string; avatarUrl?: string | null }): FriendlyMatchSetup {
   const name = input.name.trim().replace(/\s+/g, ' ');
   if (name.length < 2 || name.length > 40) throw new Error(t('friendly.rules.playerNameLength'));
@@ -54,7 +64,8 @@ export function addPlayer(setup: FriendlyMatchSetup, side: FriendlySide, input: 
   const problem = joinProblem(setup, side, { userId, phone });
   if (problem) throw new Error(problem);
   const squad = setup[side];
-  const player: FriendlyPlayer = { id: input.id, name, role: input.role, userId, phone, avatarUrl: input.avatarUrl ?? null, playing: true };
+  const player: FriendlyPlayer = { id: input.id, name, role: input.role, userId, phone, avatarUrl: input.avatarUrl ?? null,
+    playing: playingCount(squad) < playingLimits(setup.matchType).max };
   return { ...setup, [side]: { ...squad, players: [...squad.players, player] } };
 }
 
@@ -72,8 +83,9 @@ export function togglePlaying(setup: FriendlyMatchSetup, side: FriendlySide, pla
   const squad = setup[side];
   const player = squad.players.find((p) => p.id === playerId);
   if (!player) return setup;
-  if (!player.playing && playingCount(squad) >= SQUAD_MAX) {
-    throw new Error(t('friendly.rules.lineupFull', { count: SQUAD_MAX }));
+  const { max } = playingLimits(setup.matchType);
+  if (!player.playing && playingCount(squad) >= max) {
+    throw new Error(t('friendly.rules.lineupFull', { count: max }));
   }
   return { ...setup, [side]: { ...squad, players: squad.players.map((p) => (p.id === playerId ? { ...p, playing: !p.playing } : p)) } };
 }
@@ -88,12 +100,13 @@ export type FriendlyProblems = Partial<Record<'teamA' | 'teamB' | 'format' | 'sc
 /** Everything that stops the toss, by the part of the form it belongs to. Empty when the match can start. */
 export function friendlyProblems(setup: FriendlyMatchSetup, creatorId: string): FriendlyProblems {
   const problems: FriendlyProblems = {};
+  const { min } = playingLimits(setup.matchType);
   for (const side of sides) {
     const squad = setup[side];
     const name = squad.name.trim();
     const playing = playingCount(squad);
     if (name.length < 2 || name.length > 30) problems[side] = t('friendly.rules.teamNameLength');
-    else if (playing < MIN_SIDE) problems[side] = t('friendly.rules.pickPlayers', { required: MIN_SIDE, playing });
+    else if (playing < min) problems[side] = t('friendly.rules.pickPlayers', { required: min, playing });
   }
   if (!problems.teamB && setup.teamA.name.trim().toLowerCase() === setup.teamB.name.trim().toLowerCase()) {
     problems.teamB = t('friendly.rules.differentNames');

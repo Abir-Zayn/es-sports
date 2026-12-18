@@ -4,7 +4,7 @@ import { resumableFriendlies, type ResumeMatch } from '../utils/saved-friendlies
 
 export const savedFriendliesKey = (userId: string) => ['saved-friendly-setups', userId] as const;
 
-const COLUMNS = 'id, team_a_name, team_b_name, created_at, created_by';
+const COLUMNS = 'id, team_a_name, team_b_name, match_days, created_at, created_by';
 
 /** Scheduled and live friendlies this account created or is assigned to score. */
 export async function loadSavedFriendlies(userId: string, signal: AbortSignal): Promise<ResumeMatch[]> {

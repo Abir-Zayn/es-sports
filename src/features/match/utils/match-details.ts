@@ -1,15 +1,20 @@
 import type { BallEventRow, MatchRow, PlayerRow } from '@/features/scoring/data/types';
-import type { MatchSetup, TeamCode } from '@/features/scoring/types';
+import { daysLabel } from '@/features/scoring/result/standing';
+import type { InningsNumber, MatchSetup, TeamCode } from '@/features/scoring/types';
 import { formatDate, getLocale, translate, type Locale } from '@/i18n';
 
 import type { MatchInfoData, OversData, SquadPlayer } from '../types';
-import type { LiveStatus } from './live-view';
+import { countLabel, type LiveStatus } from './live-view';
 import { oversOf } from './over-rows';
 
-/** One innings' overs for the Overs tab: runs in each over (oldest first), overs with a wicket, every over newest first. */
+/**
+ * One innings' overs for the Overs tab: runs in each over (oldest first), overs with a wicket, every over newest first.
+ * `nth` names the innings: first or second of the match, or of the team in a Test.
+ */
 export function oversDataOf(
   rows: readonly BallEventRow[],
-  innings: 1 | 2,
+  innings: InningsNumber,
+  nth: 1 | 2,
   teamName: string,
   nameOf: (key: string | null) => string,
   inningsOver: boolean,
@@ -18,7 +23,7 @@ export function oversDataOf(
   const overs = oversOf(rows, innings, nameOf, inningsOver, locale);
   const chronological = [...overs].reverse();
   return {
-    inningsLabel: translate(locale, innings === 1 ? 'match.scorecard.innings1Label' : 'match.scorecard.innings2Label', { team: teamName }),
+    inningsLabel: translate(locale, nth === 1 ? 'match.scorecard.innings1Label' : 'match.scorecard.innings2Label', { team: teamName }),
     runsPerOver: chronological.map((o) => o.runs),
     wicketOvers: chronological.filter((o) => o.balls.includes('W')).map((o) => o.number),
     overs,
@@ -58,8 +63,12 @@ const decisionClause = (decision: MatchSetup['decision'], locale: Locale) =>
     decision: translate(locale, decision === 'bat' ? 'match.toss.decisionBat' : 'match.toss.decisionBowl'),
   });
 
-const formatText = ({ oversLimit: overs, playersPerSide: players }: MatchSetup, locale: Locale) => players === null
+/** "2 days · 40 overs a day" for a Test, else the overs each side bats. */
+const formatText = ({ oversLimit: overs, playersPerSide: players, matchDays }: MatchSetup, locale: Locale) => matchDays
+  ? translate(locale, 'testMatch.format', { daysText: daysLabel(matchDays, locale), oversText: countLabel(overs, 'over', locale) }) : players === null
   ? translate(locale, 'match.info.formatOvers', { overs }) : translate(locale, 'match.info.formatValue', { overs, players });
+
+const presetName = (setup: MatchSetup, locale: Locale) => translate(locale, setup.matchDays ? 'testMatch.name' : 'match.info.friendlyMatch');
 
 /** The Info tab of a saved match: the toss, format and timing, and both squads with the bench. */
 export function matchInfoOf(
@@ -74,8 +83,9 @@ export function matchInfoOf(
   const vsTitle = translate(locale, 'match.vsTitle', { teamA: setup.teams.KK.team.name, teamB: setup.teams.CS.team.name });
   const details = [
     ...(competition && competition !== setup.title ? [{ label: translate(locale, 'match.info.competition'), value: competition }] : []),
-    { label: translate(locale, 'match.info.match'), value: setup.preset ? translate(locale, 'match.info.friendlyMatch') : vsTitle },
+    { label: translate(locale, 'match.info.match'), value: setup.preset ? presetName(setup, locale) : vsTitle },
     { label: translate(locale, 'match.info.format'), value: formatText(setup, locale) },
+    ...(match.venue ? [{ label: translate(locale, 'match.info.venue'), value: match.venue }] : []),
     { label: translate(locale, 'match.info.status'), value: translate(locale, STATUS_KEYS[status]) },
     ...(result ? [{ label: translate(locale, 'match.info.result'), value: result }] : []),
     ...[[translate(locale, 'match.info.started'), when(match.started_at, locale)], [translate(locale, 'match.info.finished'), when(match.completed_at, locale)]]
@@ -112,7 +122,7 @@ export function stagedInfoOf(setup: MatchSetup, locale: Locale = getLocale()): M
   return {
     tossNote: { team: setup.teams[setup.tossWinner].team.name, decision: decisionClause(setup.decision, locale) },
     details: [
-      { label: translate(locale, 'match.info.match'), value: translate(locale, 'match.info.friendlyMatch') },
+      { label: translate(locale, 'match.info.match'), value: presetName(setup, locale) },
       { label: translate(locale, 'match.info.format'), value: formatText(setup, locale) },
       { label: translate(locale, 'match.info.status'), value: translate(locale, STATUS_KEYS.scheduled) },
     ],

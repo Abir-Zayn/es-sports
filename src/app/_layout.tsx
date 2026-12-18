@@ -95,6 +95,7 @@ function AppShell() {
             <Stack.Screen name="scorer/[id]" />
             <Stack.Screen name="handover/[id]" />
             <Stack.Screen name="match/friendly/setup" options={rise} />
+            <Stack.Screen name="match/test/setup" options={rise} />
             <Stack.Screen name="match/[id]/index" />
             <Stack.Screen name="match/[id]/info" />
             <Stack.Screen name="match/[id]/overs" />

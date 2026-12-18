@@ -1,9 +1,10 @@
 import { t } from '@/i18n';
 
 import type { Delivery, DeliveryInput, ScoreState } from '../types';
+import { countOver } from './match-days';
 
 export const oversLabel = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`;
-export const bowlerQuota = (score: ScoreState) => (score.oversPerBowler ?? score.oversLimit) * 6;
+export const bowlerQuota = (score: ScoreState) => (score.oversPerBowler ?? Infinity) * 6;
 
 /** Who may bowl the next over. If only the last bowler is under the limit, it is waived so the innings can go on. */
 export function eligibleBowlers(score: ScoreState) {
@@ -66,7 +67,8 @@ export function applyDelivery(score: ScoreState, input: DeliveryInput, id: strin
   let next: ScoreState = {
     ...score, runs: score.runs + total, balls: score.balls + Number(legal),
     wickets: score.wickets + Number(input.kind === 'wicket'),
-    freeHit: input.kind === 'no-ball' || (!legal && score.freeHit),
+    // Tests have no free hits.
+    freeHit: score.matchDays === null && (input.kind === 'no-ball' || (!legal && score.freeHit)),
     batters: { ...score.batters, [batter.id]: {
       // A no-ball is faced by the batter, but is not a legal ball in the over.
       ...batter, runs: batter.runs + batRuns, balls: batter.balls + Number(input.kind !== 'wide'),
@@ -87,9 +89,10 @@ export function applyDelivery(score: ScoreState, input: DeliveryInput, id: strin
       else next.nonStrikerId = input.nextBatterId;
     }
   }
-  next.complete = next.wickets >= allOutAt(score) || next.balls >= next.oversLimit * 6 ||
+  next.complete = next.wickets >= allOutAt(score) || (next.matchDays === null && next.balls >= next.oversLimit * 6) ||
     (next.target !== null && next.runs >= next.target);
-  if (legal && next.balls % 6 === 0) {
+  const overDone = legal && next.balls % 6 === 0;
+  if (overDone) {
     next = swapEnds(next);
     // Byes and leg byes are not the bowler's runs, so they do not spoil a maiden.
     const conceded = deliveries.reduce((sum, d) => sum + (d.kind === 'bye' || d.kind === 'leg-bye' ? 0 : d.total), 0);
@@ -104,5 +107,5 @@ export function applyDelivery(score: ScoreState, input: DeliveryInput, id: strin
     next.currentOver = [];
     next.awaitingBowler = !next.complete;
   }
-  return next;
+  return overDone || (next.complete && next.balls % 6 !== 0) ? countOver(next) : next;
 }

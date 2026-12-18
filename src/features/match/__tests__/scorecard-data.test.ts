@@ -28,6 +28,13 @@ describe('scorecard of the seeded match', () => {
     expect(first.yetToBat).toEqual(['Rashedul Islam', 'Nayeem Uddin', 'Farhan Kabir', 'Sohag Mia']);
   });
 
+  it('lists an opener who never faced a ball as batting, not missing', () => {
+    const start = seedEvents.findIndex((e) => e.kind === 'innings_start' && e.innings === 1);
+    const one = buildLiveView({ ...seedMatch, status: 'live' }, seedPlayers, seedEvents.slice(0, start + 2)).innings[0];
+    expect(one.batters.map((b) => [b.balls > 0, b.how])).toEqual([[true, 'not out'], [false, 'not out']]);
+    expect(one.yetToBat).not.toContain(one.batters[1].name);
+  });
+
   it('balances: batters plus extras make the total, and so do the partnerships and the bowlers', () => {
     expect(first.extras).toBe(2);
     expect(first.extrasDetail).toBe('(wd 1, nb 1)');

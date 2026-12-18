@@ -2,26 +2,19 @@ import { addPerformance, careerSummary, emptyCareer, type CareerTotals } from '@
 import type { PlayerCareerStatsUpdate, PlayerMatchPerformance } from '@/types/profile';
 
 import type { Batter, Bowler, ScoreState, TeamCode } from '../types';
+import { inningsList } from './innings-list';
+import { matchOutcome } from './match-outcome';
 
 /** One player's match figures, with the side they played for and the account their career belongs to. */
 export type MatchPlayerLine = PlayerMatchPerformance & { team: TeamCode; profileId: string | null };
 
-type InningsFigures = { batting: TeamCode; batters: Record<string, Batter>; bowlers: Record<string, Bowler>; atCrease: string[] };
-
-function inningsOf(score: ScoreState): InningsFigures[] {
-  const first = score.previousInnings;
-  const second = { batting: score.battingTeam, batters: score.batters, bowlers: score.bowlers, atCrease: [score.strikerId, score.nonStrikerId] };
-  return first ? [{ batting: first.team, batters: first.batters, bowlers: first.bowlers, atCrease: first.atCrease }, second] : [second];
-}
-
 /**
- * Every playing member's figures from a finished match, taken from the scorecard of both innings. A batter
+ * Every playing member's figures from a finished match, added up over every innings they played. A batter
  * counts as having batted once they faced a ball, were out, or were at the crease when the innings ended.
- * Returns an empty list until the second innings is complete.
+ * Returns an empty list until the match is decided.
  */
 export function matchPerformances(score: ScoreState): MatchPlayerLine[] {
-  if (score.innings !== 2 || !score.complete || !score.previousInnings) return [];
-  const innings = inningsOf(score);
+  if (!matchOutcome(score)) return [];
   const lines = new Map<string, MatchPlayerLine>();
   const line = (team: TeamCode, player: Batter | Bowler): MatchPlayerLine => {
     const existing = lines.get(player.id);
@@ -34,16 +27,22 @@ export function matchPerformances(score: ScoreState): MatchPlayerLine[] {
     lines.set(player.id, created);
     return created;
   };
-  for (const { batting, batters, bowlers, atCrease } of innings) {
+  for (const { team: batting, batters, bowlers, atCrease } of inningsList(score)) {
     for (const b of Object.values(batters)) {
       const batted = b.balls > 0 || b.out || atCrease.includes(b.id);
-      Object.assign(line(batting, b), {
-        batted, runs: b.runs, ballsFaced: b.balls, fours: b.fours, sixes: b.sixes, isNotOut: batted && !b.out,
+      const total = line(batting, b);
+      Object.assign(total, {
+        batted: total.batted || batted, runs: total.runs + b.runs, ballsFaced: total.ballsFaced + b.balls,
+        fours: total.fours + b.fours, sixes: total.sixes + b.sixes, isNotOut: batted && !b.out,
       });
     }
     const fielding: TeamCode = batting === 'KK' ? 'CS' : 'KK';
     for (const b of Object.values(bowlers)) {
-      Object.assign(line(fielding, b), { ballsBowled: b.balls, runsConceded: b.runs, wicketsTaken: b.wickets, maidens: b.maidens });
+      const total = line(fielding, b);
+      Object.assign(total, {
+        ballsBowled: total.ballsBowled + b.balls, runsConceded: total.runsConceded + b.runs,
+        wicketsTaken: total.wicketsTaken + b.wickets, maidens: total.maidens + b.maidens,
+      });
     }
   }
   return [...lines.values()];

@@ -6,7 +6,7 @@ import type { AvatarTone } from '@/theme';
 import type { Fixture, FixtureSide, FixtureState } from '@/types/cricket';
 
 export const MATCH_COLUMNS =
-  'id, title, status, scheduled_at, started_at, completed_at, team_a_name, team_a_short, team_a_tone, team_a_image_url, team_a_runs, team_a_wickets, team_a_balls, team_b_name, team_b_short, team_b_tone, team_b_image_url, team_b_runs, team_b_wickets, team_b_balls, overs_limit, winner_side, result_summary, created_at';
+  'id, title, status, scheduled_at, started_at, completed_at, team_a_name, team_a_short, team_a_tone, team_a_image_url, team_a_runs, team_a_wickets, team_a_balls, team_b_name, team_b_short, team_b_tone, team_b_image_url, team_b_runs, team_b_wickets, team_b_balls, overs_limit, match_days, winner_side, result_summary, created_at';
 
 export type RawMatchRow = {
   id: string;
@@ -30,6 +30,8 @@ export type RawMatchRow = {
   team_b_wickets: number | null;
   team_b_balls: number | null;
   overs_limit: number;
+  /** Days of a Test match, whose totals cover two innings a side. */
+  match_days?: number | null;
   winner_side: string | null;
   result_summary: string | null;
   created_at: string;
@@ -43,6 +45,9 @@ export const formatOvers = (balls?: number | null, limit?: number | null) => {
   }
   return limit ? String(limit) : undefined;
 };
+
+/** "150/6", or just the runs of a Test: wickets and overs over two innings read as nonsense. */
+export const totalText = (runs: number, wickets: number | null, matchDays?: number | null) => (matchDays ? String(runs) : `${runs}/${wickets ?? 0}`);
 
 export function matchRowToFixture(row: RawMatchRow, locale: Locale = getLocale()): Fixture {
   const isCompleted = row.status === 'completed';
@@ -67,11 +72,11 @@ export function matchRowToFixture(row: RawMatchRow, locale: Locale = getLocale()
   }
 
   // A forfeited match has no result, so it carries no score and no overs to read one from.
-  const scoreA = !isForfeited && row.team_a_runs != null ? `${row.team_a_runs}/${row.team_a_wickets ?? 0}` : '';
-  const oversA = isCompleted || isLive ? formatOvers(row.team_a_balls, row.overs_limit) : undefined;
+  const scoreA = !isForfeited && row.team_a_runs != null ? totalText(row.team_a_runs, row.team_a_wickets, row.match_days) : '';
+  const oversA = (isCompleted || isLive) && !row.match_days ? formatOvers(row.team_a_balls, row.overs_limit) : undefined;
 
-  const scoreB = !isForfeited && row.team_b_runs != null ? `${row.team_b_runs}/${row.team_b_wickets ?? 0}` : '';
-  const oversB = isCompleted || isLive ? formatOvers(row.team_b_balls, row.overs_limit) : undefined;
+  const scoreB = !isForfeited && row.team_b_runs != null ? totalText(row.team_b_runs, row.team_b_wickets, row.match_days) : '';
+  const oversB = (isCompleted || isLive) && !row.match_days ? formatOvers(row.team_b_balls, row.overs_limit) : undefined;
 
   const winner = row.winner_side;
   const isWinnerA = winner === 'a';

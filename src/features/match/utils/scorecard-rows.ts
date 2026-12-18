@@ -1,5 +1,5 @@
 import type { BallEventRow, PlayerRow } from '@/features/scoring/data/types';
-import type { Dismissal } from '@/features/scoring/types';
+import type { Dismissal, InningsNumber } from '@/features/scoring/types';
 import { getLocale, translate, type Locale } from '@/i18n';
 import type { TeamInfo } from '@/types/cricket';
 
@@ -43,7 +43,11 @@ export function dismissalText(how: Dismissal | null, bowler: string, fielder: st
 
 type Args = {
   rows: readonly BallEventRow[];
-  innings: 1 | 2;
+  innings: InningsNumber;
+  /** First or second innings of the match, or of the team in a Test. */
+  nth: 1 | 2;
+  /** The batting side closed this innings itself. */
+  declared: boolean;
   team: TeamInfo;
   /** The batting side's playing players in order, for who is yet to bat. */
   battingSide: PlayerRow[];
@@ -54,7 +58,7 @@ type Args = {
 };
 
 /** One innings' full scorecard, rebuilt from the ball log: batting, extras, fall of wickets, bowling, partnerships. */
-export function inningsScorecard({ rows, innings, team, battingSide, nameOf, inProgress, locale = getLocale() }: Args): Innings {
+export function inningsScorecard({ rows, innings, nth, declared, team, battingSide, nameOf, inProgress, locale = getLocale() }: Args): Innings {
   const short = (key: string | null) => nameOf(key).split(' ')[0];
   const start = rows.find((r) => r.innings === innings && r.kind === 'innings_start' && !r.voided_at);
   const order: string[] = [start?.striker_key, start?.non_striker_key].filter((k): k is string => !!k);
@@ -75,6 +79,8 @@ export function inningsScorecard({ rows, innings, team, battingSide, nameOf, inP
     if (!line) batters.set(key, (line = { name: nameOf(key), how: notOutText, notOut: true, runs: 0, balls: 0, fours: 0, sixes: 0 }));
     return line;
   };
+  // Both openers are in from the start, even one who never faces a ball.
+  for (const key of [...order]) batter(key);
   for (const r of inningsDeliveries(rows, innings)) {
     const total = r.total_runs ?? 0;
     const overNumber = Math.floor(legal / 6) + 1;
@@ -114,11 +120,11 @@ export function inningsScorecard({ rows, innings, team, battingSide, nameOf, inP
   }
   const extrasTotal = extras.wd + extras.nb + extras.b + extras.lb;
   const detail = (['wd', 'nb', 'b', 'lb'] as const).filter((k) => extras[k] > 0).map((k) => `${k} ${extras[k]}`).join(', ');
-  const total = `${runs}/${wickets}`;
+  const total = `${runs}/${wickets}${declared ? 'd' : ''}`;
   const overs = oversText(legal);
   return {
     id: `innings-${innings}`, team, score: total,
-    summary: translate(locale, inProgress ? 'match.scorecard.inningsBatting' : innings === 1 ? 'match.scorecard.innings1Summary' : 'match.scorecard.innings2Summary', { overs }),
+    summary: translate(locale, inProgress ? 'match.scorecard.inningsBatting' : nth === 1 ? 'match.scorecard.innings1Summary' : 'match.scorecard.innings2Summary', { overs }),
     batters: order.flatMap((k) => batters.get(k) ?? []),
     extras: extrasTotal, extrasDetail: detail ? `(${detail})` : '', total,
     totalOvers: `(${translate(locale, 'match.ovShort', { overs })})`,

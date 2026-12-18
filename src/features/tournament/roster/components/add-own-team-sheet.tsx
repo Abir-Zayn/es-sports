@@ -1,15 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 
-import { Button, ErrorSnackbar, InitialsAvatar, Text } from '@/components/ui';
+import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { fetchMyTeams, myTeamsKey } from '@/features/team';
 import { fetchBusyReasons } from '@/features/team/data/team-sync';
 import { isUuid } from '@/features/scoring/data/uuid';
-import { sizes, spacing, typography, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { addOwnTeam } from '../roster-source';
 import { rosterErrorText, rosterKey } from '../use-roster';
 import { Sheet } from './sheet';
+import { TeamResultRow } from './team-result-row';
 
 type Props = {
   visible: boolean;
@@ -48,36 +49,19 @@ function OwnTeams({ tournamentId, userId, takenIds, onCreateTeam, onClose }: Omi
     queryFn: () => fetchBusyReasons(choices.map((t) => t.id), tournamentId), enabled: choices.length > 0 && isUuid(tournamentId) });
   return (
     <>
-      <Text muted>Choose a team you own or administer. Its owner stays the same.</Text>
       <ErrorSnackbar message={add.isError ? rosterErrorText(add.error) : null} />
-      <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
         {teams.isPending ? <ActivityIndicator color={colors.link} accessibilityLabel="Loading your teams" />
           : teams.isError ? <Text muted>Could not load your teams. Check your connection and try again.</Text>
           : choices.length === 0 ? <Text muted>You have no other team to add.</Text>
-          : choices.map((team) => {
-            const reason = busy.data?.[team.id];
-            return (
-              <View key={team.id} style={styles.row}>
-                <InitialsAvatar label={team.shortName} tone={team.tone} imageUri={team.logoUrl ?? undefined} size={sizes.avatar} shape="square" />
-                <View style={styles.names}>
-                  <Text style={styles.name} numberOfLines={1}>{team.name}</Text>
-                  {reason ? <Text style={[styles.reason, { color: colors.dangerSoftText }]}>{reason}</Text> : null}
-                </View>
-                <Button label="Add" size="compact" disabled={add.isPending || Boolean(reason) || busy.isLoading}
-                  accessibilityLabel={reason ? `${team.name} cannot be added: ${reason}` : `Add ${team.name}`} onPress={() => add.mutate(team.id)} />
-              </View>
-            );
-          })}
+          : choices.map((team) => (
+            <TeamResultRow key={team.id} team={{ ...team, members: team.members ?? 0 }} busyReason={busy.data?.[team.id]}
+              adding={add.isPending && add.variables === team.id} disabled={add.isPending || busy.isLoading} onAdd={() => add.mutate(team.id)} />
+          ))}
       </ScrollView>
       <Button label="Create a new team" variant="secondary" onPress={onCreateTeam} />
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  list: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  names: { flex: 1, minWidth: 0, gap: 2 },
-  name: typography.bodyMd,
-  reason: typography.bodySm,
-});
+const styles = StyleSheet.create({ list: { paddingBottom: spacing.lg } });

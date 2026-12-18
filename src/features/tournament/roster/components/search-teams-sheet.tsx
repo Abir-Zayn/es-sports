@@ -1,15 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppBadge, Button, ErrorSnackbar, InitialsAvatar, SearchField, Text } from '@/components/ui';
-import { fetchTeamDirectory, teamDirectoryKey } from '@/features/team/data/team-lifecycle';
+import { Button, ErrorSnackbar, SearchField, Text } from '@/components/ui';
+import { fetchTeamDirectory, teamDirectoryKey, type DirectoryTeam } from '@/features/team/data/team-lifecycle';
 import { fetchBusyReasons } from '@/features/team/data/team-sync';
-import { dp, spacing, typography, useTheme } from '@/theme';
+import { spacing, typography, useTheme } from '@/theme';
 
 import { requestTeam } from '../roster-source';
 import { rosterErrorText, rosterKey } from '../use-roster';
 import { Sheet } from './sheet';
+import { SlotMeter } from './slot-meter';
+import { TeamResultRow, type AddOutcome } from './team-result-row';
 
 const DEBOUNCE_MS = 300;
 
@@ -19,6 +21,7 @@ type Props = {
   userId: string;
   /** Teams already in the tournament, left out of the results. */
   takenIds: string[];
+  maxTeams: number;
   onClose: () => void;
 };
 
@@ -32,12 +35,14 @@ export function SearchTeamsSheet({ visible, onClose, ...body }: Props) {
   );
 }
 
-function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 'onClose'>) {
+function TeamSearch({ tournamentId, userId, takenIds, maxTeams }: Omit<Props, 'visible' | 'onClose'>) {
   const { colors } = useTheme();
   const queryClient = useQueryClient();
   const [query, setQuery] = useState('');
   const [settled, setSettled] = useState('');
-  const [requested, setRequested] = useState<string[]>([]);
+  // Teams handled in this search stay listed, so the person sees what happened to them.
+  const [done, setDone] = useState<Record<string, AddOutcome>>({});
+  const full = takenIds.length >= maxTeams;
   useEffect(() => {
     const timer = setTimeout(() => setSettled(query.trim()), DEBOUNCE_MS);
     return () => clearTimeout(timer);
@@ -46,19 +51,24 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
   const ids = (teams.data ?? []).map((team) => team.id);
   // A team still in an unfinished tournament or friendly cannot join; joining this one does not count.
   const busy = useQuery({ queryKey: ['team-busy', tournamentId, ids.join(',')], queryFn: () => fetchBusyReasons(ids, tournamentId), enabled: ids.length > 0 });
-  const open = (teams.data ?? []).filter((team) => !takenIds.includes(team.id));
+  const open = (teams.data ?? []).filter((team) => !takenIds.includes(team.id) || done[team.id]);
   const isBusy = (team: { id: string }) => Boolean(busy.data?.[team.id]);
   // Teams that can join come first.
   const results = [...open.filter((team) => !isBusy(team)), ...open.filter(isBusy)];
   const add = useMutation({
-    mutationFn: (teamId: string) => requestTeam(tournamentId, userId, teamId),
-    onSuccess: ({ roster, outcome }, teamId) => {
+    mutationFn: (team: DirectoryTeam) => requestTeam(tournamentId, userId, team.id),
+    onSuccess: ({ roster, outcome }, team) => {
       queryClient.setQueryData(rosterKey(tournamentId), roster);
-      if (outcome === 'requested') setRequested((current) => [...current, teamId]);
+      setDone((current) => ({ ...current, [team.id]: outcome }));
+      AccessibilityInfo.announceForAccessibility(outcome === 'added' ? `${team.name} added` : `Request sent to ${team.name}`);
     },
   });
   return (
     <>
+      <View style={styles.places}>
+        <SlotMeter filled={takenIds.length} total={maxTeams} />
+        <Text style={styles.count} muted>{takenIds.length} of {maxTeams}</Text>
+      </View>
       {/* SearchField grows along its parent's main axis; a row makes that its width, not its height. */}
       <View style={styles.searchRow}>
         <SearchField value={query} onChangeText={setQuery} placeholder="Search teams" />
@@ -72,29 +82,10 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
               <Button label="Try again" size="compact" variant="secondary" onPress={() => void teams.refetch()} />
             </View>
           ) : results.length === 0 ? <View style={styles.status}><Text muted>No teams found</Text></View>
-          : results.map((team) => {
-            const reason = busy.data?.[team.id];
-            const sent = requested.includes(team.id);
-            const detail = [team.area, `${team.members} ${team.members === 1 ? 'player' : 'players'}`].filter(Boolean).join(' · ');
-            return (
-              <View key={team.id} style={styles.row}>
-                <InitialsAvatar label={team.shortName} tone={team.tone} imageUri={team.logoUrl ?? undefined} size={dp(48)} />
-                {/* The badge is all that shows; a screen reader also hears why the team is busy. */}
-                <View style={styles.names} accessible accessibilityLabel={[team.name, reason ? `busy, ${reason}` : null, detail].filter(Boolean).join(', ')}>
-                  <View style={styles.title}>
-                    <Text style={styles.name} numberOfLines={1}>{team.name}</Text>
-                    {reason ? <AppBadge label="Busy" backgroundColor={colors.dangerSoft} color={colors.dangerSoftText} /> : null}
-                  </View>
-                  <Text style={styles.detail} muted numberOfLines={1}>{detail}</Text>
-                </View>
-                {reason ? null : (
-                  <Button label={sent ? 'Requested' : 'Add'} size="compact" variant={sent ? 'secondary' : 'primary'}
-                    disabled={sent || add.isPending} loading={add.isPending && add.variables === team.id}
-                    accessibilityLabel={sent ? `Request sent to ${team.name}` : `Add ${team.name}`} onPress={() => add.mutate(team.id)} />
-                )}
-              </View>
-            );
-          })}
+          : results.map((team) => (
+            <TeamResultRow key={team.id} team={team} busyReason={busy.data?.[team.id]} outcome={done[team.id]}
+              adding={add.isPending && add.variables.id === team.id} disabled={add.isPending || full} onAdd={() => add.mutate(team)} />
+          ))}
       </ScrollView>
     </>
   );
@@ -102,11 +93,8 @@ function TeamSearch({ tournamentId, userId, takenIds }: Omit<Props, 'visible' | 
 
 const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row' },
+  places: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  count: { ...typography.labelSm, fontVariant: ['tabular-nums'] },
   list: { paddingBottom: spacing.lg },
   status: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: dp(72), paddingVertical: spacing.sm },
-  names: { flex: 1, minWidth: 0, gap: dp(4) },
-  title: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  name: { ...typography.bodyMd, flexShrink: 1 },
-  detail: typography.bodySm,
 });

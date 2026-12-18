@@ -2,7 +2,7 @@
 // owner did not accept, or whose 48-hour request expired, stays out of the team's record though its matches remain.
 import { format, parseISO } from 'date-fns';
 
-import { formatOvers } from '@/features/matches/matches-repository';
+import { formatOvers, totalText } from '@/features/matches/matches-repository';
 import { getLocale, translate, type Locale } from '@/i18n';
 import { traceApi } from '@/lib/api-log';
 import { supabase } from '@/lib/supabase';
@@ -16,7 +16,7 @@ type Side = { id: string; name: string; short_name: string; tone: string | null;
 type Played = {
   id: string; status: string; team_a_name: string; team_b_name: string; winner_side: string | null; result_summary: string | null;
   team_a_runs: number | null; team_a_wickets: number | null; team_a_balls: number | null;
-  team_b_runs: number | null; team_b_wickets: number | null; team_b_balls: number | null; overs_limit: number; completed_at: string | null;
+  team_b_runs: number | null; team_b_wickets: number | null; team_b_balls: number | null; overs_limit: number; match_days?: number | null; completed_at: string | null;
 };
 export type HistoryRow = {
   /** True for a friendly: it has no match number or tournament. */
@@ -30,7 +30,7 @@ const LIMIT = 100;
 const tones: readonly string[] = ['blue', 'yellow', 'neutral'];
 
 const MATCH_COLUMNS = 'id, status, team_a_name, team_b_name, winner_side, result_summary, '
-  + 'team_a_runs, team_a_wickets, team_a_balls, team_b_runs, team_b_wickets, team_b_balls, overs_limit, completed_at';
+  + 'team_a_runs, team_a_wickets, team_a_balls, team_b_runs, team_b_wickets, team_b_balls, overs_limit, match_days, completed_at';
 const TEAM_COLUMNS = 'id, name, short_name, tone, logo_url';
 
 /** This team's played and live matches in the competitions its owner accepted, newest first. */
@@ -68,7 +68,7 @@ async function fetchFixtures(teamId: string, tournamentIds: string[]): Promise<H
 }
 
 /**
- * Rows as history cards and the record of finished ones. A tie or no result counts as played, not won or lost.
+ * Rows as history cards and the record of finished ones. A tie, a draw or no result counts as played, not won or lost.
  * A forfeited match has no result at all, so it keeps its own marker and stays out of the record.
  */
 export function toHistory(teamId: string, teamName: string, rows: HistoryRow[], locale: Locale = getLocale()): { matches: TeamMatch[]; record: HistoryRecord } {
@@ -83,13 +83,13 @@ export function toHistory(teamId: string, teamName: string, rows: HistoryRow[], 
     const score = (s: 'a' | 'b') => {
       const runs = s === 'a' ? m.team_a_runs : m.team_b_runs;
       if (runs == null) return 'Yet to bat';
-      const wickets = (s === 'a' ? m.team_a_wickets : m.team_b_wickets) ?? 0;
-      return `${runs}/${wickets} (${formatOvers(s === 'a' ? m.team_a_balls : m.team_b_balls, m.overs_limit)})`;
+      const total = totalText(runs, s === 'a' ? m.team_a_wickets : m.team_b_wickets, m.match_days);
+      return m.match_days ? total : `${total} (${formatOvers(s === 'a' ? m.team_a_balls : m.team_b_balls, m.overs_limit)})`;
     };
     const result = m.status === 'live' ? 'live' : m.status === 'forfeited' ? 'F' : m.winner_side === side ? 'W' : m.winner_side ? 'L' : 'T';
     matches.push({
       id: m.id, result,
-      label: (row.friendly ? ['FRIENDLY', safeDay(row.match_date)]
+      label: (row.friendly ? [m.match_days ? 'TEST' : 'FRIENDLY', safeDay(row.match_date)]
         : [`MATCH ${row.number}`, row.stage === 'League' ? null : row.stage.toUpperCase(), row.tournaments?.name.toUpperCase(), safeDay(row.match_date)])
         .filter(Boolean).join(' · '),
       opponent: opponent

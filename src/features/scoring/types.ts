@@ -5,6 +5,10 @@ import type { TeamInfo } from '@/types/cricket';
  * friendly) and `CS` side b. The real names, colours and players are in `MatchSetup.teams`.
  */
 export type TeamCode = 'KK' | 'CS';
+/** A match of one innings each has two; a Test has up to four. */
+export type InningsNumber = 1 | 2 | 3 | 4;
+/** `innings` (a win by an innings and runs) and `draw` (time ran out) only happen in a Test. */
+export type ResultType = 'runs' | 'wickets' | 'tie' | 'innings' | 'draw';
 /** `profileId` links the player to an app account, so a finished match can update their career. */
 export type ScorerPlayer = { id: string; name: string; role: string; profileId?: string | null };
 export type ScorerTeam = { team: TeamInfo; players: ScorerPlayer[] };
@@ -25,7 +29,10 @@ export type MatchSetup = {
   nonStrikerId: string;
   bowlerId: string;
   recordShots: boolean;
+  /** Overs an innings, or overs a day in a Test. */
   oversLimit: number;
+  /** Days of a Test match, two innings each. Null or missing for a match of one innings each. */
+  matchDays?: number | null;
   /** The most overs one player may bowl, when the creator of a friendly set a limit. */
   oversPerBowler?: number | null;
 };
@@ -53,9 +60,9 @@ export type Delivery = DeliveryInput & {
   angle?: number;
 };
 export type OverResult = { number: number; runs: number; deliveries: Delivery[]; bowlerId: string };
-/** A finished first innings: its total, and every player's figures for the career rollup and result card. */
+/** A finished innings: its total, and every player's figures for the career rollup and result card. */
 export type InningsResult = {
-  team: TeamCode; runs: number; wickets: number; balls: number;
+  team: TeamCode; runs: number; wickets: number; balls: number; declared: boolean;
   batters: Record<string, Batter>; bowlers: Record<string, Bowler>;
   /** Scoring shots with a recorded direction. */
   shots: ShotRecord[];
@@ -64,7 +71,7 @@ export type InningsResult = {
 };
 export type ShotRecord = { batterId: string; runs: number; angle: number };
 export type ScoreState = {
-  innings: 1 | 2;
+  innings: InningsNumber;
   battingTeam: TeamCode;
   bowlingTeam: TeamCode;
   teams: Record<TeamCode, TeamInfo>;
@@ -77,7 +84,17 @@ export type ScoreState = {
   runs: number;
   wickets: number;
   balls: number;
+  /** Overs an innings, or overs a day in a Test. */
   oversLimit: number;
+  /** Days of a Test match, or null for a match of one innings each. */
+  matchDays: number | null;
+  /** The day of the Test being played, and the overs already used on it. */
+  day: number;
+  dayOvers: number;
+  /** The batting side closed this innings itself. */
+  declared: boolean;
+  /** The last day of a Test ended before the match was decided. */
+  timeUp: boolean;
   /** The most overs one player may bowl, or null for no limit. */
   oversPerBowler: number | null;
   target: number | null;
@@ -88,7 +105,8 @@ export type ScoreState = {
   lastOver: OverResult | null;
   /** Scoring shots of this innings with a recorded direction, oldest first. */
   shots: ShotRecord[];
-  previousInnings: InningsResult | null;
+  /** The innings before this one, oldest first. */
+  pastInnings: InningsResult[];
 };
 export type ShotDraft = { deliveryId: string; runs: number; batter: string; ball: string };
 export type OverlaySettings = { flashes: boolean; milestones: boolean; color: 'blue' | 'yellow' };

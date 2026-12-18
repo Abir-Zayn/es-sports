@@ -19,13 +19,13 @@ export function toScorerSetup(setup: FriendlyMatchSetup, creatorId: string): Mat
   const playing = (squad: FriendlyTeamSquad) => squad.players.filter((p) => p.playing).map((p) => p.id);
   const scorer = setup.assignedScorerId;
   return {
-    title: `Friendly · ${a} vs ${b}`,
+    title: `${setup.matchType === 'test' ? 'Test' : 'Friendly'} · ${a} vs ${b}`,
     teams: { KK: scorerTeam(setup.teamA, a), CS: scorerTeam(setup.teamB, b) },
     playersPerSide: null, preset: true,
     scorerIds: scorer && scorer !== creatorId ? [scorer] : [],
     tossWinner: setup.toss.winner === 'teamA' ? 'KK' : 'CS', decision: setup.toss.decision,
     playingXi: { KK: playing(setup.teamA), CS: playing(setup.teamB) },
     strikerId: '', nonStrikerId: '', bowlerId: '', recordShots: true, oversLimit: setup.overs,
-    oversPerBowler: setup.oversPerBowler,
+    oversPerBowler: setup.oversPerBowler, matchDays: setup.days,
   };
 }

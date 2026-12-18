@@ -10,7 +10,7 @@ import type { LiveMatch, LiveTeam, UpcomingMatch } from '@/types/cricket';
 import type { Tournament } from '../components/tournament-card';
 
 const LIVE_COLUMNS =
-  'id, title, toss_winner_side, toss_decision, overs_limit, team_a_name, team_a_short, team_a_tone, team_a_image_url, team_a_runs, team_a_wickets, team_a_balls, team_b_name, team_b_short, team_b_tone, team_b_image_url, team_b_runs, team_b_wickets, team_b_balls, tournaments(name)';
+  'id, title, toss_winner_side, toss_decision, overs_limit, match_days, team_a_name, team_a_short, team_a_tone, team_a_image_url, team_a_runs, team_a_wickets, team_a_balls, team_b_name, team_b_short, team_b_tone, team_b_image_url, team_b_runs, team_b_wickets, team_b_balls, tournaments(name)';
 const UPCOMING_COLUMNS = 'id, scheduled_at, team_a_name, team_b_name, tournaments(name, venue)';
 const TOURNAMENT_COLUMNS = 'id, name, city, start_date, end_date, overs, teams_planned, profile_url, cover_url';
 
@@ -22,7 +22,7 @@ const shortOf = (name: string) => name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').
 type Side = 'a' | 'b';
 type Innings = { name: string; short: string; tone: string; image: string | null; runs: number | null; wickets: number | null; balls: number | null };
 export type LiveRow = {
-  id: string; title: string | null; toss_winner_side: string | null; toss_decision: string | null; overs_limit: number;
+  id: string; title: string | null; toss_winner_side: string | null; toss_decision: string | null; overs_limit: number; match_days?: number | null;
   team_a_name: string; team_a_short: string; team_a_tone: string; team_a_image_url: string | null;
   team_a_runs: number | null; team_a_wickets: number | null; team_a_balls: number | null;
   team_b_name: string; team_b_short: string; team_b_tone: string; team_b_image_url: string | null;
@@ -64,7 +64,7 @@ export function toLiveMatch(row: LiveRow, locale: Locale = getLocale()): LiveMat
 
   return {
     id: row.id,
-    label: (row.tournaments?.name ?? tr('home.repo.friendlyMatch')).toUpperCase(),
+    label: (row.tournaments?.name ?? tr(row.match_days ? 'testMatch.name' : 'home.repo.friendlyMatch')).toUpperCase(),
     status,
     teams: [toTeam(first, !chasing), toTeam(second, chasing)],
     // shortcut: this over's balls need the ball log per match; the card hides the row until we load it.

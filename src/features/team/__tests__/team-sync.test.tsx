@@ -21,7 +21,7 @@ describe('a team playing a friendly', () => {
       ({ profileId: id, name: id.toUpperCase(), avatarUrl: null, role, isCaptain: false, availability });
     let n = 0;
     const squad = squadFromTeam({ id: 't', name: 'Sylhet Empire', shortName: 'SE', tone: 'blue', logoUrl: 'https://x/l.png', area: null, district: null },
-      [member('hurt', 'player', 'injured'), member('a', 'owner'), member('coach', 'staff'), member('b', 'player'), member('c', 'player')], () => `p${++n}`);
+      [member('hurt', 'player', 'injured'), member('a', 'owner'), member('coach', 'staff'), member('b', 'player'), member('c', 'player')], () => `p${++n}`, 16);
     expect(squad).toMatchObject({ teamId: 't', name: 'Sylhet Empire', short: 'SE', imageUri: 'https://x/l.png' });
     expect(squad.players.map((p) => [p.userId, p.playing])).toEqual([['a', true], ['b', true], ['c', true], ['hurt', false]]);
   });

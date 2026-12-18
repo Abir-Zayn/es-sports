@@ -55,8 +55,12 @@ function seed() {
 async function show() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
   await render(<ThemeProvider><QueryClientProvider client={client}><AddTeamsScreen /></QueryClientProvider></ThemeProvider>);
-  await screen.findByText('Tournament staff');
+  await screen.findByText('Staff');
 }
+
+const menu = async (name: string) => { await fireEvent.press(screen.getByRole('button', { name: `More for ${name}` })); };
+const choose = async (action: string) => { await fireEvent.press(await screen.findByRole('button', { name: action })); };
+const openMyTeams = async () => { await choose('Add team'); await choose('Add my team'); };
 
 describe('teams and staff of a published tournament', () => {
   beforeEach(() => { jest.clearAllMocks(); fake.reset(); seed(); });
@@ -64,22 +68,24 @@ describe('teams and staff of a published tournament', () => {
   it('shows the real tournament, not the draft, and offers only what the server can do', async () => {
     await show();
     expect(screen.getByText('Port City Cup')).toBeTruthy();
-    expect(screen.getByText('3/4 added')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Add my team' })).toBeTruthy();
+    expect(screen.getByText('3 of 4')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Create schedule' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Disband Alpha' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'View Alpha squad' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Cancel owner invite/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Alpha, No owner yet' })).toBeTruthy();
+    await menu('Charlie');
+    expect(screen.getByRole('button', { name: 'Cancel owner invite' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove from tournament' })).toBeTruthy();
     expect(screen.queryByText('Lock rosters')).toBeNull();
   });
 
   it('lets me invite an owner only for a team I own that has no request waiting', async () => {
     await show();
-    expect(screen.getByRole('button', { name: 'Invite owner for Alpha' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Invite owner for Bravo' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Invite owner for Charlie' })).toBeNull();
-    expect(screen.getByText('Owner invite sent to Nayeem')).toBeTruthy();
-    expect(screen.getByText('No team owner yet')).toBeTruthy();
+    expect(screen.getByText('Waiting for Nayeem')).toBeTruthy();
+    await menu('Alpha');
+    expect(screen.getByRole('button', { name: 'Invite owner' })).toBeTruthy();
+    for (const name of ['Bravo', 'Charlie']) {
+      await menu(name);
+      expect(screen.queryByRole('button', { name: 'Invite owner' })).toBeNull();
+    }
   });
 
   it('finds someone who already owns or plays for another team when picking an owner', async () => {
@@ -91,7 +97,8 @@ describe('teams and staff of a published tournament', () => {
       error: null,
     };
     await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'Invite owner for Alpha' }));
+    await menu('Alpha');
+    await choose('Invite owner');
     fake.results.profiles = { data: [{ id: rafi, full_name: 'Rafi Khan', area: null, avatar_url: null }], error: null };
     await fireEvent.changeText(screen.getByLabelText('Search players by name'), 'Rafi');
     expect(await screen.findByRole('button', { name: 'Invite Rafi Khan' })).toBeTruthy();
@@ -102,7 +109,8 @@ describe('teams and staff of a published tournament', () => {
   it('shows a declined invitation and sends a new request to the same person', async () => {
     fake.results.invitations = { data: [{ id: 'old', kind: 'team_owner', team_id: 'c', to_user: 'u7', from_user: 'me', status: 'declined', expires_at: '2999-01-01', profiles: profile('Nayeem') }], error: null };
     await show();
-    expect(screen.getByText('Nayeem declined the invitation')).toBeTruthy();
+    expect(screen.getByText('Nayeem declined')).toBeTruthy();
+    await menu('Charlie');
     expect(screen.getByText('Invite someone else')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Re-invite Nayeem' }));
     await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('send_team_owner_invite', { p_tournament: T, p_team: 'c', p_to: 'u7' }));
@@ -110,9 +118,10 @@ describe('teams and staff of a published tournament', () => {
 
   it('removes a team after the owner confirms', async () => {
     await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'Disband Charlie' }));
+    await menu('Charlie');
+    await choose('Remove from tournament');
     expect(await screen.findByText(/stays with its owner/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Disband team' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove team' }));
     await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('remove_tournament_team', { p_tournament: T, p_team: 'c' }));
   });
 
@@ -130,7 +139,7 @@ describe('teams and staff of a published tournament', () => {
 
   it('opens the list of my own teams, which says when there is none to add, and can start a new team', async () => {
     await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'Add my team' }));
+    await openMyTeams();
     expect(await screen.findByText('You have no other team to add.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Create a new team' }));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/team/create'));
@@ -140,16 +149,18 @@ describe('teams and staff of a published tournament', () => {
     await show();
     fake.results.team_members = { data: [{ role: 'owner', teams: team('d', 'Delta') }], error: null };
     fake.rpc.mockImplementationOnce(async () => ({ data: 'Playing in Port City Cup', error: null }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Add my team' }));
-    expect(await screen.findByRole('button', { name: 'Delta cannot be added: Playing in Port City Cup' })).toBeDisabled();
+    await openMyTeams();
+    expect(await screen.findByLabelText('Delta, cannot join, Playing in Port City Cup, 0 players')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add Delta' })).toBeNull();
   });
 
   it('adds one of my teams through the server', async () => {
     await show();
     fake.rpcResult = { data: null, error: null }; // team_busy_reason: every team is free
     fake.results.team_members = { data: [{ role: 'owner', teams: team('d', 'Delta') }, { role: 'admin', teams: team('a', 'Alpha') }, { role: 'player', teams: team('e', 'Echo') }], error: null };
-    await fireEvent.press(screen.getByRole('button', { name: 'Add my team' }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Add Delta' }));
+    await openMyTeams();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add Delta' })).toBeEnabled()); // Until the busy check is back.
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Delta' }));
     await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('add_tournament_team', { p_tournament: T, p_team: 'd' }));
     // Alpha is already in, and I am only a player in Echo.
     expect(screen.queryByRole('button', { name: 'Add Alpha' })).toBeNull();
@@ -160,8 +171,9 @@ describe('teams and staff of a published tournament', () => {
     await show();
     fake.results.team_members = { data: [{ role: 'owner', teams: team('d', 'Delta') }], error: null };
     fake.rpcResult = { data: null, error: { code: 'ET001', message: 'full' } };
-    await fireEvent.press(screen.getByRole('button', { name: 'Add my team' }));
-    await fireEvent.press(await screen.findByRole('button', { name: 'Add Delta' }));
+    await openMyTeams();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add Delta' })).toBeEnabled()); // Until the busy check is back.
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Delta' }));
     expect(await screen.findByText(/already has all its teams/)).toBeTruthy();
   });
 
@@ -187,7 +199,8 @@ describe('teams and staff of a published tournament', () => {
       await show();
       // Tapping a photo offers Change or Remove; choose Change.
       jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => buttons?.[0]?.onPress?.());
-      await fireEvent.press(screen.getByRole('button', { name: 'Edit Alpha photo' }));
+      await menu('Alpha');
+      await choose('Edit name and photos');
       expect(await screen.findByText('Edit team')).toBeTruthy();
       await fireEvent.press(screen.getByRole('button', { name: 'Change team profile photo' }));
       await fireEvent.press(screen.getByRole('button', { name: 'Change team cover photo' }));

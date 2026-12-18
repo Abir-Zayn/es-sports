@@ -33,6 +33,8 @@ export const enScoring = {
   'scoring.pad.subtitle': '{{title}} · {{innings}}',
   'scoring.pad.innings1': '1st innings',
   'scoring.pad.innings2': '2nd innings',
+  'scoring.pad.innings3': '3rd innings',
+  'scoring.pad.innings4': '4th innings',
   'scoring.pad.needSetup': 'Choose the toss and opening players first.',
   'scoring.pad.setUpMatch': 'Set up match',
   'scoring.pad.recordErrorTitle': 'Could not record ball',

@@ -56,6 +56,7 @@ export function EndOfOverScreen() {
       <OverBalls deliveries={last.deliveries} showEmpty={false} />
       <Text muted style={s.caption}>{score.battingTeam} {score.runs}/{score.wickets} ({oversLabel(score.balls)}) · <Text style={s.link}>{chaseLabel(score, locale)}</Text></Text>
     </View>
+    {score.day > 1 && score.dayOvers === 0 ? <ScorerNotice>{t('testMatch.stumps', { day: score.day - 1, next: score.day })}</ScorerNotice> : null}
     <View style={s.ends}><Text style={s.link}>⇄</Text><Text style={s.caption}>{t('scoring.over.endsChanged')} <Text style={s.bold}>{score.batters[score.strikerId].name}</Text> {t('scoring.over.onStrike')}</Text></View>
     <ScorerSection title={t('scoring.over.nextBowler', { number: last.number + 1 })}>
       <View style={s.list}>{bowlers.map((bowler) => {

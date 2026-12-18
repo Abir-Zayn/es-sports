@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
-import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import { Button, SettingsGroup, Text } from '@/components/ui';
+import { sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { INVITES_ENABLED, MAX_MODERATORS, moderatorCount, type Capabilities } from '../permissions';
 import type { Roster, StaffMember } from '../types';
@@ -18,11 +18,10 @@ type Props = {
   onReinvite?: (member: StaffMember) => void;
 };
 
-function badgeOf(member: StaffMember): { label: string; tone: 'primary' | 'muted' } {
-  if (member.role === 'owner') return { label: 'Owner', tone: 'primary' };
-  if (member.status === 'pending') return { label: 'Invited', tone: 'muted' };
-  if (member.status === 'declined') return { label: 'Declined', tone: 'muted' };
-  return { label: 'Moderator', tone: 'primary' };
+/** Their role, or where their invite stands. */
+function roleOf(member: StaffMember, meId: string): string {
+  const role = member.role === 'owner' ? 'Owner' : member.status === 'pending' ? 'Invited' : member.status === 'declined' ? 'Declined' : 'Moderator';
+  return member.user.id === meId ? `${role} · You` : role;
 }
 
 /** What the viewer may do with one staff row: the owner settles moderators, a moderator may step down. */
@@ -45,27 +44,16 @@ export function StaffSection({ roster, meId, caps, busy, onInvite, onRemove, onR
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Tournament staff
-        </Text>
-        <Text style={styles.count}>
-          {count}/{MAX_MODERATORS} moderators
-        </Text>
+        <Text accessibilityRole="header" style={styles.title}>Staff</Text>
+        {INVITES_ENABLED ? <Text style={styles.count}>{count} of {MAX_MODERATORS} moderators</Text> : null}
       </View>
-      <Text variant="caption" muted>
-        {INVITES_ENABLED ? 'Moderators can add teams and invite team owners. Only you can change the staff or disband a team.' : 'Only you can change the staff or disband a team.'}
-      </Text>
-      <View>
+      <SettingsGroup>
         {roster.staff.map((member) => {
           const action = actionOf(member, meId, caps);
           const press = action?.reinvite ? onReinvite : onRemove;
           return (
-            <PersonRow
-              key={member.user.id}
-              user={member.user}
-              detail={member.user.id === meId ? 'You' : member.user.area}
-              badge={badgeOf(member)}
-              trailing={
+            <View key={member.user.id} style={styles.person}>
+              <PersonRow user={member.user} detail={roleOf(member, meId)} trailing={
                 action && press ? (
                   <View>
                     <Button
@@ -78,11 +66,11 @@ export function StaffSection({ roster, meId, caps, busy, onInvite, onRemove, onR
                     />
                   </View>
                 ) : null
-              }
-            />
+              } />
+            </View>
           );
         })}
-      </View>
+      </SettingsGroup>
       {caps.manageStaff && INVITES_ENABLED ? (
         <Button label="Invite moderator" variant="secondary" disabled={busy || count >= MAX_MODERATORS} onPress={onInvite} />
       ) : null}
@@ -92,8 +80,9 @@ export function StaffSection({ roster, meId, caps, busy, onInvite, onRemove, onR
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    section: { gap: spacing.sm },
+    section: { gap: spacing.md },
     heading: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.md },
-    title: typography.headlineMd,
-    count: { ...typography.labelSm, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+    title: { ...typography.headlineMd, color: colors.text },
+    count: { ...typography.bodyMd, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+    person: { paddingHorizontal: sizes.cardPaddingTight },
   });

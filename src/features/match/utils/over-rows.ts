@@ -1,4 +1,5 @@
 import type { BallEventRow } from '@/features/scoring/data/types';
+import type { InningsNumber } from '@/features/scoring/types';
 import { getLocale, translate, type Locale } from '@/i18n';
 
 import type { OverSummary } from '../types';
@@ -13,7 +14,7 @@ export function ballLabel(row: Pick<BallEventRow, 'delivery_kind' | 'runs'>): st
 }
 
 /** The deliveries of one innings that still count, in the order they were bowled. */
-export function inningsDeliveries(rows: readonly BallEventRow[], innings: 1 | 2): BallEventRow[] {
+export function inningsDeliveries(rows: readonly BallEventRow[], innings: InningsNumber): BallEventRow[] {
   return rows.filter((r) => r.innings === innings && r.kind === 'delivery' && !r.voided_at).sort((x, y) => x.seq - y.seq);
 }
 
@@ -23,7 +24,7 @@ export function inningsDeliveries(rows: readonly BallEventRow[], innings: 1 | 2)
  */
 export function oversOf(
   rows: readonly BallEventRow[],
-  innings: 1 | 2,
+  innings: InningsNumber,
   nameOf: (key: string | null) => string,
   inningsOver: boolean,
   locale: Locale = getLocale(),
@@ -62,7 +63,7 @@ export function oversOf(
 }
 
 /** The current stand: runs and legal balls since the last wicket of the innings, e.g. "41 runs · 26 balls". */
-export function partnershipOf(rows: readonly BallEventRow[], innings: 1 | 2, locale: Locale = getLocale()): string {
+export function partnershipOf(rows: readonly BallEventRow[], innings: InningsNumber, locale: Locale = getLocale()): string {
   const deliveries = inningsDeliveries(rows, innings);
   const lastWicket = deliveries.map((r) => r.delivery_kind).lastIndexOf('wicket');
   const stand = deliveries.slice(lastWicket + 1);
