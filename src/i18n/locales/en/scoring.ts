@@ -58,7 +58,6 @@ export const enScoring = {
   'scoring.pad.recordShotsOff': 'Skipped for now · switch back on anytime',
 
   'scoring.keypad.deadLabel': 'DEAD',
-  'scoring.keypad.undoLabel': 'UNDO',
   'scoring.keypad.outLabel': 'OUT',
   'scoring.keypad.undoA11y': 'Undo last action',
   'scoring.keypad.wideA11y': 'Wide',
@@ -103,8 +102,11 @@ export const enScoring = {
   'scoring.xi.confirm': 'Confirm playing side',
 
   'scoring.summary.needFrom': 'Need {{need}} from {{left}}',
-  'scoring.summary.targetRrr': 'Target {{target}} · RRR {{rrr}}',
-  'scoring.summary.crrBalls': 'CRR {{crr}} · {{balls}} balls bowled · {{left}} left',
+  'scoring.summary.overs': 'Overs',
+  'scoring.summary.crr': 'CRR',
+  'scoring.summary.rrr': 'RRR',
+  'scoring.summary.target': 'Target',
+  'scoring.summary.ballsLeft': 'Balls left',
 
   'scoring.wicket.returnNotice': 'Return to scoring to complete the current step.',
   'scoring.wicket.backToScoring': 'Back to scoring',
