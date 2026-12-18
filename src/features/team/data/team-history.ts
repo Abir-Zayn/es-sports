@@ -5,8 +5,8 @@ import { format, parseISO } from 'date-fns';
 import { formatOvers, totalText } from '@/features/matches/matches-repository';
 import { getLocale, translate, type Locale } from '@/i18n';
 import { traceApi } from '@/lib/api-log';
+import { toAvatarTone } from '@/lib/avatar-tone';
 import { supabase } from '@/lib/supabase';
-import type { AvatarTone } from '@/theme';
 
 import type { TeamMatch, TeamRecord as HistoryRecord } from '../types';
 import { toTeamError } from './team-errors';
@@ -27,7 +27,6 @@ export type HistoryRow = {
 
 export const teamHistoryKey = (teamId: string) => ['team-history', teamId] as const;
 const LIMIT = 100;
-const tones: readonly string[] = ['blue', 'yellow', 'neutral'];
 
 const MATCH_COLUMNS = 'id, status, team_a_name, team_b_name, winner_side, result_summary, '
   + 'team_a_runs, team_a_wickets, team_a_balls, team_b_runs, team_b_wickets, team_b_balls, overs_limit, match_days, completed_at';
@@ -93,7 +92,7 @@ export function toHistory(teamId: string, teamName: string, rows: HistoryRow[], 
         : [`MATCH ${row.number}`, row.stage === 'League' ? null : row.stage.toUpperCase(), row.tournaments?.name.toUpperCase(), safeDay(row.match_date)])
         .filter(Boolean).join(' · '),
       opponent: opponent
-        ? { short: opponent.short_name, name: opponent.name, tone: (tones.includes(opponent.tone ?? '') ? opponent.tone : 'neutral') as AvatarTone, avatarUri: opponent.logo_url ?? undefined }
+        ? { short: opponent.short_name, name: opponent.name, tone: toAvatarTone(opponent.tone), avatarUri: opponent.logo_url ?? undefined }
         : { short: 'TBD', name: 'To be decided', tone: 'neutral' },
       scores: `${score(side)} · ${score(side === 'a' ? 'b' : 'a')}`,
       outcome: m.status === 'live' ? 'In progress'

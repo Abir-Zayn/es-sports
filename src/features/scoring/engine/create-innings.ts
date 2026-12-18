@@ -38,8 +38,9 @@ export function createInnings(setup: MatchSetup, previous?: ScoreState): ScoreSt
     strikerId: setup.strikerId, nonStrikerId: setup.nonStrikerId, bowlerId: setup.bowlerId,
     runs: 0, wickets: 0, balls: 0, oversLimit: setup.oversLimit, matchDays: setup.matchDays ?? null,
     day: previous?.day ?? 1, dayOvers: previous?.dayOvers ?? 0, declared: false, timeUp: false,
-    // Outside friendlies the usual rule holds: a fifth of the innings each.
-    oversPerBowler: setup.oversPerBowler ?? (setup.preset ? null : Math.ceil(setup.oversLimit / 5)), freeHit: false,
+    // Outside friendlies the usual rule holds: a fifth of the innings each, or the owner's minimum if that is more.
+    oversPerBowler: setup.oversPerBowler ?? (setup.preset ? null : Math.max(Math.ceil(setup.oversLimit / 5), setup.minOversPerBowler ?? 0)),
+    minOversPerBowler: setup.minOversPerBowler ?? null, freeHit: false,
     target: previous ? nextTarget(previous) : null,
     awaitingBowler: false, complete: false, currentOver: [], lastOver: null, shots: [],
     pastInnings: previous ? inningsList(previous) : [],

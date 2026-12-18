@@ -387,6 +387,7 @@ export type Database = {
           id: string
           match_days: number | null
           overs_limit: number
+          min_overs_per_bowler: number | null
           overs_per_bowler: number | null
           record_shots: boolean
           result_margin: number | null
@@ -428,6 +429,7 @@ export type Database = {
           id?: string
           match_days?: number | null
           overs_limit?: number
+          min_overs_per_bowler?: number | null
           overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
@@ -469,6 +471,7 @@ export type Database = {
           id?: string
           match_days?: number | null
           overs_limit?: number
+          min_overs_per_bowler?: number | null
           overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
@@ -772,7 +775,6 @@ export type Database = {
       teams: {
         Row: {
           area: string | null
-          cover_url: string | null
           created_at: string
           created_by: string | null
           district: string | null
@@ -786,7 +788,6 @@ export type Database = {
         }
         Insert: {
           area?: string | null
-          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -800,7 +801,6 @@ export type Database = {
         }
         Update: {
           area?: string | null
-          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -1005,6 +1005,64 @@ export type Database = {
         Update: { group_index?: number | null; round?: number; slot?: number | null; team_id?: string; tournament_id?: string }
         Relationships: []
       }
+      tournament_streams: {
+        Row: {
+          active_match_id: string | null
+          created_at: string
+          facebook_url: string | null
+          is_live: boolean
+          overlay_state: Json
+          tournament_id: string
+          updated_at: string
+          updated_by: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          active_match_id?: string | null
+          created_at?: string
+          facebook_url?: string | null
+          is_live?: boolean
+          overlay_state?: Json
+          tournament_id: string
+          updated_at?: string
+          updated_by?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          active_match_id?: string | null
+          created_at?: string
+          facebook_url?: string | null
+          is_live?: boolean
+          overlay_state?: Json
+          tournament_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_streams_active_match_id_fkey"
+            columns: ["active_match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_streams_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: true
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_streams_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_teams: {
         Row: {
           added_at: string
@@ -1068,6 +1126,7 @@ export type Database = {
           id: string
           match_format: string
           max_squad: number
+          min_overs_per_bowler: number | null
           min_squad: number
           name: string
           owner_id: string | null
@@ -1100,6 +1159,7 @@ export type Database = {
           id: string
           match_format: string
           max_squad: number
+          min_overs_per_bowler: number | null
           min_squad: number
           name: string
           owner_id?: string | null
@@ -1132,6 +1192,7 @@ export type Database = {
           id?: string
           match_format?: string
           max_squad?: number
+          min_overs_per_bowler?: number | null
           min_squad?: number
           name?: string
           owner_id?: string | null
@@ -1459,6 +1520,48 @@ export type Database = {
         Returns: undefined
       }
       close_tournament: { Args: { p_tournament: string }; Returns: undefined }
+      get_public_overlay_snapshot: { Args: { p_token: string }; Returns: Json }
+      get_tournament_stream_admin: {
+        Args: { p_match?: string; p_tournament: string }
+        Returns: Json
+      }
+      rotate_tournament_overlay_token: {
+        Args: { p_tournament: string }
+        Returns: string
+      }
+      set_tournament_overlay_state: {
+        Args: {
+          p_active_match_id: string | null
+          p_overlay_state: Json
+          p_tournament: string
+        }
+        Returns: Json
+      }
+      upsert_tournament_stream: {
+        Args: {
+          p_facebook_url: string | null
+          p_is_live: boolean
+          p_tournament: string
+          p_youtube_url: string | null
+        }
+        Returns: {
+          active_match_id: string | null
+          created_at: string
+          facebook_url: string | null
+          is_live: boolean
+          overlay_state: Json
+          tournament_id: string
+          updated_at: string
+          updated_by: string | null
+          youtube_url: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tournament_streams"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       update_tournament: {
         Args: {
           p_cover_url: string | null
@@ -1476,17 +1579,14 @@ export type Database = {
         Args: { p_name: string; p_team: string; p_tournament: string }
         Returns: undefined
       }
-      update_tournament_team_images: {
+      update_tournament_team_profile: {
         Args: {
-          p_cover_url: string | null
           p_logo_url: string | null
           p_team: string
+          p_tone: string | null
           p_tournament: string
         }
-        Returns: {
-          previous_cover_url: string | null
-          previous_logo_url: string | null
-        }[]
+        Returns: string | null
       }
       delete_tournament: { Args: { p_tournament: string }; Returns: undefined }
       restore_tournament: { Args: { p_tournament: string }; Returns: undefined }

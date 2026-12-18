@@ -23,7 +23,7 @@ const DIRECTORY_LIMIT = 100;
 export async function fetchTeamDirectory(search: string): Promise<DirectoryTeam[]> {
   const term = search.trim().replace(/[\\%_,()*]/g, ' ').trim();
   let query = supabase.from('teams')
-    .select('id, name, short_name, tone, logo_url, cover_url, area, district, registered_at, team_members(count)')
+    .select('id, name, short_name, tone, logo_url, area, district, registered_at, team_members(count)')
     .not('registered_at', 'is', null).order('name').limit(DIRECTORY_LIMIT);
   if (term) query = query.or(`name.ilike.%${term}%,short_name.ilike.%${term}%`);
   const { data, error } = await traceApi('team.directory', { term }, () => query);
@@ -59,7 +59,7 @@ export async function updateTeamDetails(teamId: string, input: NewTeamInput): Pr
 
 /** Uploads a picked image as the team's profile picture, saves it, then removes the old one. */
 export async function setTeamLogo(teamId: string, uri: string, previous: string | null): Promise<string> {
-  const url = await uploadTeamPhoto(teamId, 'profile', uri);
+  const url = await uploadTeamPhoto(teamId, uri);
   const { error } = await traceApi('team.logo', { teamId }, () => supabase.from('teams').update({ logo_url: url }).eq('id', teamId));
   if (error) {
     await removeTeamPhotos(teamId, [url]).catch(() => undefined);

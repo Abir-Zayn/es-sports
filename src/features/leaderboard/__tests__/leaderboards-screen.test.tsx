@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/theme';
 import { LeaderboardsScreen } from '../leaderboards-screen';
 import { periodStartIso } from '../use-leaderboard';
 
+jest.mock('@/features/profile/profile-photos', () => ({ fetchProfilePhotos: jest.fn().mockResolvedValue({}) }));
 jest.mock('@/lib/supabase', () => ({ supabase: jest.requireActual('@/features/tournament/__fixtures__/supabase-fake').fake }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
@@ -87,6 +88,15 @@ it('shows the top ten, then everyone behind "Show all"', async () => {
   await show();
   await fireEvent.press(await screen.findByText('Show all 12 players'));
   expect(screen.getByText('Player 11')).toBeTruthy();
+});
+
+it('names the second figure beside every ranked one, in the top three and in the rows below', async () => {
+  fake.rpcResult = { data: Array.from({ length: 4 }, (_, i) => row(`Player ${i}`, 60 - i * 3, 0)), error: null };
+  await show();
+  expect(await screen.findByLabelText('1. Player 0, Alpha XI, 60 runs, SR 200.0')).toBeTruthy();
+  expect(screen.getByLabelText('4. Player 3, Alpha XI, 51 runs, SR 170.0')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Highest score'));
+  expect(screen.getByLabelText('1. Player 0, Alpha XI, 60 runs, 20 ov match')).toBeTruthy();
 });
 
 it('shows period-specific empty messages when no tournament match finished', async () => {

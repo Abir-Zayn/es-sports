@@ -13,7 +13,7 @@ import { removeTeamPhotos, uploadTeamPhoto } from '../data/team-images';
 import { TournamentError, tournamentErrorText } from '../data/tournament-errors';
 import {
   addTournamentTeam, createTournamentTeam, renameTournamentTeam, requestTournamentTeam, removeTournamentModerator, removeTournamentTeam,
-  setTournamentTeamEliminated, updateTournamentTeamImages,
+  setTournamentTeamEliminated, updateTournamentTeamProfile,
 } from '../data/tournament-writes';
 import { RosterError } from './roster-store';
 import type { NewTeam, Roster, RosterTeam, StaffMember, TeamOwnerSlot, TeamPhotosInput, UserSummary } from './types';
@@ -58,7 +58,7 @@ export async function fetchRoster(tournamentId: string, me: UserSummary): Promis
       const slot: TeamOwnerSlot | null = owner ? { user: toUser(owner), status: 'accepted' } : invite ? { user: toUser(invite.person), status: invite.status === 'pending' ? 'pending' : 'declined', invitationId: invite.id } : null;
       return {
         id: team.id, name: team.name, short: team.shortName, tone: team.tone,
-        logoUrl: team.logoUrl, coverUrl: team.coverUrl ?? null,
+        logoUrl: team.logoUrl,
         owner: slot, players: [], ownedByMe: owner?.id === me.id, eliminated,
       };
     });
@@ -99,7 +99,7 @@ export const inviteTeamOwner = (tournamentId: string, actorId: string, teamId: s
 
 /** A new team owned by the caller, entered in the tournament. The team id is made here, so a retry cannot add two. */
 export const createTeam = (tournamentId: string, actorId: string, team: NewTeam, teamId = localEventId()) =>
-  change(tournamentId, actorId, () => createTournamentTeam(tournamentId, { id: teamId, name: team.name, shortName: team.short, tone: 'neutral' }));
+  change(tournamentId, actorId, () => createTournamentTeam(tournamentId, { id: teamId, name: team.name, shortName: team.short, tone: team.tone ?? 'neutral' }));
 
 /** Enters a team the caller already owns or administers. */
 export const addOwnTeam = (tournamentId: string, actorId: string, teamId: string) =>
@@ -132,7 +132,7 @@ export const disbandTeam = (tournamentId: string, actorId: string, teamId: strin
 export const setTeamEliminated = (tournamentId: string, actorId: string, teamId: string, eliminated: boolean) =>
   change(tournamentId, actorId, () => setTournamentTeamEliminated(tournamentId, teamId, eliminated));
 
-/** Uploads newly picked team profile/cover photos, saves them to DB, and deletes replaced or removed files from Storage. */
+/** Uploads a newly picked team photo, saves it with the colour, and deletes a replaced or removed file from Storage. */
 export async function updateTeamImages(
   tournamentId: string,
   actorId: string,
@@ -141,35 +141,23 @@ export async function updateTeamImages(
 ): Promise<Roster> {
   if (input.name !== undefined) await renameTournamentTeam(tournamentId, teamId, input.name).catch((error) => { throw toRosterError(error); });
   const uploaded: string[] = [];
-  const resolve = async (uri: string, previous: string | null | undefined, kind: 'profile' | 'cover') => {
-    if (!uri) return null;
-    if (uri === previous || uri.startsWith('https://')) return uri;
-    const url = await uploadTeamPhoto(teamId, kind, uri);
-    uploaded.push(url);
-    return url;
-  };
-  let logoUrl: string | null;
-  let coverUrl: string | null;
+  let logoUrl = input.logoUri || null;
   let sent = false;
-  let prev: { previousLogoUrl: string | null; previousCoverUrl: string | null };
+  let previous: string | null;
   try {
-    logoUrl = await resolve(input.logoUri, input.previousLogoUrl, 'profile');
-    coverUrl = await resolve(input.coverUri, input.previousCoverUrl, 'cover');
+    if (logoUrl && logoUrl !== input.previousLogoUrl && !logoUrl.startsWith('https://')) {
+      logoUrl = await uploadTeamPhoto(teamId, logoUrl);
+      uploaded.push(logoUrl);
+    }
     sent = true;
-    prev = await updateTournamentTeamImages(tournamentId, teamId, { logoUrl, coverUrl });
+    previous = await updateTournamentTeamProfile(tournamentId, teamId, { logoUrl, tone: input.tone ?? null });
   } catch (error) {
     // Keep uploaded files only when the server reply may have been lost in flight; otherwise remove orphans immediately.
     const refused = !sent || !(error instanceof TournamentError) || error.code !== null;
     if (refused) await removeTeamPhotos(teamId, uploaded, actorId);
     throw toRosterError(error);
   }
-  const stale = [
-    prev.previousLogoUrl !== logoUrl ? prev.previousLogoUrl : null,
-    input.previousLogoUrl !== logoUrl ? input.previousLogoUrl : null,
-    prev.previousCoverUrl !== coverUrl ? prev.previousCoverUrl : null,
-    input.previousCoverUrl !== coverUrl ? input.previousCoverUrl : null,
-  ];
-  await removeTeamPhotos(teamId, stale, actorId);
+  await removeTeamPhotos(teamId, [previous, input.previousLogoUrl].filter((url) => url !== logoUrl), actorId);
   return fetchRoster(tournamentId, { id: actorId, name: '', area: null, avatarUrl: null });
 }
 

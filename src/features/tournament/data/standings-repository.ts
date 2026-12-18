@@ -1,8 +1,8 @@
 // The points table of a published tournament, read from the `tournament_standings` view. The server works out
 // played, won, lost, tied, points and net run rate from finished league matches; this file only orders and labels.
 import { traceApi } from '@/lib/api-log';
+import { toAvatarTone } from '@/lib/avatar-tone';
 import { supabase } from '@/lib/supabase';
-import type { AvatarTone } from '@/theme';
 import type { PointsRow } from '@/types/cricket';
 
 import { toTournamentError } from './tournament-errors';
@@ -13,7 +13,6 @@ type StandingRow = {
   nrr: number | null;
 };
 
-const tones: readonly AvatarTone[] = ['blue', 'yellow', 'neutral'];
 /** 48 teams is the most a tournament can have. */
 const ROW_LIMIT = 48;
 
@@ -48,7 +47,7 @@ export function toPointsRow(row: StandingRow, index: number): PointsRow {
     pos: index + 1,
     team: {
       short: row.short_name ?? '--', name: row.name ?? 'Team',
-      tone: tones.find((tone) => tone === row.tone) ?? 'neutral',
+      tone: toAvatarTone(row.tone),
       ...(row.logo_url ? { avatarUri: row.logo_url } : {}),
     },
     played: row.played ?? 0, won: row.won ?? 0, lost: row.lost ?? 0, noResult: row.tied ?? 0,

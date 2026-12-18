@@ -3,8 +3,9 @@ import { format } from 'date-fns';
 import { formatOvers } from '@/features/matches/matches-repository';
 import { formatDate, getLocale, translate, type Locale } from '@/i18n';
 import { traceApi } from '@/lib/api-log';
+import { toAvatarTone } from '@/lib/avatar-tone';
+import { initialsOf } from '@/lib/initials';
 import { supabase } from '@/lib/supabase';
-import type { AvatarTone } from '@/theme';
 import type { LiveMatch, LiveTeam, UpcomingMatch } from '@/types/cricket';
 
 import type { Tournament } from '../components/tournament-card';
@@ -15,8 +16,6 @@ const UPCOMING_COLUMNS = 'id, scheduled_at, team_a_name, team_b_name, tournament
 const TOURNAMENT_COLUMNS = 'id, name, city, start_date, end_date, overs, teams_planned, profile_url, cover_url';
 
 const HOME_LIMIT = 6;
-const tones: readonly string[] = ['blue', 'yellow', 'neutral'];
-const toTone = (value: string | null | undefined): AvatarTone => (tones.includes(value ?? '') ? (value as AvatarTone) : 'neutral');
 const shortOf = (name: string) => name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 3).toUpperCase() || 'T';
 
 type Side = 'a' | 'b';
@@ -44,7 +43,7 @@ export function toLiveMatch(row: LiveRow, locale: Locale = getLocale()): LiveMat
   const chasing = second.runs != null;
 
   const toTeam = (inn: Innings, batting: boolean): LiveTeam => ({
-    short: inn.short || shortOf(inn.name), name: inn.name, tone: toTone(inn.tone), avatarUri: inn.image ?? undefined, batting,
+    short: inn.short || shortOf(inn.name), name: inn.name, tone: toAvatarTone(inn.tone), avatarUri: inn.image ?? undefined, batting,
     score: inn.runs != null ? `${inn.runs}/${inn.wickets ?? 0}` : tr('home.repo.yetToBat'),
     overs: inn.runs != null ? `(${formatOvers(inn.balls ?? 0) ?? '0'})` : '',
   });
@@ -124,7 +123,7 @@ export function toFollowTournament(row: TournamentRow, today: string, locale: Lo
   const tr = (key: Parameters<typeof translate>[1], params?: Parameters<typeof translate>[2]) => translate(locale, key, params);
   const starts = row.start_date > today ? tr('home.repo.startsOn', { date: formatDate(row.start_date, 'd MMM', locale) }) : tr('home.repo.inProgress');
   return {
-    id: row.id, short: shortOf(row.name), name: row.name, tone: 'blue', avatarUri: row.profile_url ?? undefined, coverUri: row.cover_url ?? undefined,
+    id: row.id, short: initialsOf(row.name), name: row.name, tone: 'neutral', avatarUri: row.profile_url ?? undefined, coverUri: row.cover_url ?? undefined,
     meta: [tr('home.repo.teamsCount', { count: row.teams_planned }), `T${row.overs}`, starts].join(' · '),
   };
 }

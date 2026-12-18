@@ -1,7 +1,7 @@
 import Trophy from 'lucide-react-native/icons/trophy';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { InitialsAvatar, Text } from '@/components/ui';
+import { AppAvatar, InitialsAvatar, Text } from '@/components/ui';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { timeLabel } from '../../schedule-builder/slots';
@@ -21,9 +21,10 @@ export function FinalHero({ final, champion, onOpen }: Props) {
   const side = (s: BracketSide | undefined, align: 'left' | 'right') => (
     <View style={[styles.side, align === 'right' && styles.sideRight]}>
       <View style={s && !s.won && final?.state === 'result' ? styles.faded : null}>
-        <InitialsAvatar label={s?.code ?? 'TBD'} tone={s?.team?.tone ?? 'neutral'} imageUri={s?.team?.logoUrl ?? undefined} size={dp(52)} shape="square" />
+        {s?.team ? <InitialsAvatar label={s.code} tone={s.team.tone} imageUri={s.team.logoUrl} size={dp(52)} shape="square" />
+          : <AppAvatar label={s?.code ?? 'TBD'} size={dp(52)} borderRadius={radius.md} />}
       </View>
-      {/* The logo slot already shows the code when there is no logo, so the name goes under it. */}
+      {/* The slot above is a logo, a colour or an undecided slot's code, so the name goes under it. */}
       <Text style={[styles.code, align === 'right' && styles.right, s?.won && styles.won]} numberOfLines={2}>{s?.team?.name ?? s?.name ?? 'To be decided'}</Text>
       {s?.score ? <Text style={[styles.score, s.won && styles.won]}>{s.score}</Text> : null}
     </View>

@@ -8,14 +8,14 @@ const BUCKET = 'avatars';
 const MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-/** Uploads a picked team image (profile or cover) under `teams/<teamId>/` and returns its public URL. */
-export async function uploadTeamPhoto(teamId: string, kind: 'profile' | 'cover', uri: string): Promise<string> {
+/** Uploads a picked team image under `teams/<teamId>/` and returns its public URL. */
+export async function uploadTeamPhoto(teamId: string, uri: string): Promise<string> {
   const { bytes, type } = await readImage(uri);
   if (bytes.byteLength > MAX_BYTES) throw new TournamentError('Images must be under 2 MB. Choose a smaller photo.', null);
   const contentType = type && ALLOWED_TYPES.includes(type) ? type : 'image/jpeg';
   // A fresh key per upload keeps the old file intact until the DB row updates, and avoids stale image caches.
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  const path = `teams/${teamId}/${kind}-${suffix}`;
+  const path = `teams/${teamId}/profile-${suffix}`;
   const bucket = supabase.storage.from(BUCKET);
   const { error } = await bucket.upload(path, bytes, { contentType });
   if (error) throw new TournamentError('Could not upload the image. Check your connection and try again.', null);

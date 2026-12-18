@@ -1,5 +1,6 @@
 // Ranks player totals (from `tournament_player_stats`) into leaderboard categories, for one tournament or all of them.
 // Pure: no I/O.
+import { initialsOf } from '@/lib/initials';
 import type { StatLeader, StatMode } from '@/types/cricket';
 
 /** One player's totals, as the server returns them. */
@@ -46,12 +47,6 @@ const overs = (value: number | null) => (value == null ? '—' : `${value} ov`);
 /** Best first for a "higher is better" figure; a missing figure sorts last. */
 const desc = (a: number | null, b: number | null) => (b ?? Number.NEGATIVE_INFINITY) - (a ?? Number.NEGATIVE_INFINITY);
 const asc = (a: number | null, b: number | null) => (a ?? Number.POSITIVE_INFINITY) - (b ?? Number.POSITIVE_INFINITY);
-
-export function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '?';
-  return (words.length === 1 ? words[0].slice(0, 2) : `${words[0][0]}${words[words.length - 1][0]}`).toUpperCase();
-}
 
 type Spec = {
   id: string; label: string; unit: string; valueHeading: string; secondaryHeading: string; note?: string;

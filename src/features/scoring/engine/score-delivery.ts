@@ -13,6 +13,25 @@ export function eligibleBowlers(score: ScoreState) {
   return underLimit.length > 0 ? underLimit : rested;
 }
 
+/** Overs a bowler who has started still needs to reach the minimum. */
+export const oversOwed = (score: ScoreState, bowler: { balls: number }) =>
+  bowler.balls > 0 ? Math.max(0, (score.minOversPerBowler ?? 0) - Math.floor(bowler.balls / 6)) : 0;
+
+/**
+ * The eligible bowlers who can take the next over and still leave everyone who has bowled enough overs, never two in a
+ * row, to reach the minimum. All of them when there is no minimum, or when nobody can keep it any more.
+ */
+export function bowlersKeepingMinimum(score: ScoreState) {
+  const eligible = eligibleBowlers(score);
+  const after = score.oversLimit - Math.floor(score.balls / 6) - 1;
+  const fits = eligible.filter((next) => {
+    const owed = Object.values(score.bowlers).map((b) => ({ id: b.id, overs: oversOwed(score, b.id === next.id ? { balls: b.balls + 6 } : b) }));
+    return owed.reduce((sum, b) => sum + b.overs, 0) <= after
+      && owed.every((b) => b.overs <= (b.id === next.id ? Math.floor(after / 2) : Math.ceil(after / 2)));
+  });
+  return fits.length > 0 ? fits : eligible;
+}
+
 /** Wickets that end an innings: one fewer than the side, as the last batter has no partner. */
 export const allOutAt = (score: ScoreState) => Math.max(1, score.playingXi[score.battingTeam].length - 1);
 export const swapEnds = (score: ScoreState): ScoreState => ({

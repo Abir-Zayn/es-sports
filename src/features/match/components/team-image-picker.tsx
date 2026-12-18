@@ -1,16 +1,17 @@
-import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import Camera from 'lucide-react-native/icons/camera';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ErrorSnackbar, Text } from '@/components/ui';
+import { ErrorSnackbar, InitialsAvatar, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
-import { dp, radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import { dp, radius, sizes, spacing, typography, useThemedStyles, type Palette, type TeamTone } from '@/theme';
 
 type Props = {
   label: string;
   uri?: string;
+  /** Shown while there is no picture. */
+  tone: TeamTone;
   /** Square size in px. */
   size?: number;
   onChange: (uri?: string, mimeType?: string) => void;
@@ -18,7 +19,7 @@ type Props = {
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 2 * 1024 * 1024;
 
-export function TeamImagePicker({ label, uri, size = dp(48), onChange }: Props) {
+export function TeamImagePicker({ label, uri, tone, size = dp(48), onChange }: Props) {
   const s = useThemedStyles(styles);
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
@@ -49,8 +50,8 @@ export function TeamImagePicker({ label, uri, size = dp(48), onChange }: Props) 
     <Pressable accessibilityRole="button" accessibilityLabel={t(uri ? 'friendly.image.changeA11y' : 'friendly.image.addA11y', { label })}
       onPress={() => void pick()} style={({ pressed }) => [pressed && s.pressed]}>
       <View style={[s.button, { width: size, height: size, borderRadius: radius.pill }]}>
-        {uri ? <Image source={{ uri }} style={s.image} contentFit="cover" />
-          : <Camera size={sizes.icon} color={s.icon.color} />}
+        <InitialsAvatar label={label} tone={tone} imageUri={uri} size={size} />
+        {uri ? null : <View style={s.camera}><Camera size={sizes.icon} color="#FFFFFF" /></View>}
       </View>
     </Pressable>
     {uri ? <Text onPress={() => onChange(undefined, undefined)} accessibilityRole="button" accessibilityLabel={t('friendly.image.removeA11y', { label })} style={s.remove}>{t('friendly.image.remove')}</Text> : null}
@@ -60,9 +61,8 @@ export function TeamImagePicker({ label, uri, size = dp(48), onChange }: Props) 
 
 const styles = (c: Palette) => StyleSheet.create({
   wrap: { alignItems: 'center', gap: spacing.xs },
-  button: { borderWidth: 1, borderColor: c.outline, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  image: { width: '100%', height: '100%' },
-  icon: { color: c.textMuted },
+  button: { overflow: 'hidden' },
+  camera: { position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' },
   pressed: { transform: [{ scale: 0.95 }] },
   remove: { ...typography.labelSm, color: c.textMuted },
   error: { ...typography.bodySm, color: c.danger, maxWidth: dp(160), textAlign: 'center' },

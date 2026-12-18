@@ -20,15 +20,12 @@ describe('team photo storage helpers', () => {
     globalThis.fetch = originalFetch;
   });
 
-  it('uploads profile and cover photos under teams/<teamId>/ and returns public URLs', async () => {
-    const url = await uploadTeamPhoto('team-1', 'profile', 'file:///logo.png');
+  it('uploads a photo under teams/<teamId>/ and returns public URLs', async () => {
+    const url = await uploadTeamPhoto('team-1', 'file:///logo.png');
     expect(url).toMatch(/^https:\/\/example\.supabase\.co\/storage\/v1\/object\/public\/avatars\/teams\/team-1\/profile-/);
     expect(fake.storageUploads).toHaveLength(1);
     expect(fake.storageUploads[0]).toMatchObject({ bucket: 'avatars', contentType: 'image/png' });
     expect(fake.storageUploads[0].path).toMatch(/^teams\/team-1\/profile-/);
-
-    const coverUrl = await uploadTeamPhoto('team-1', 'cover', 'file:///cover.jpg');
-    expect(coverUrl).toMatch(/\/teams\/team-1\/cover-/);
   });
 
   it('rejects files larger than 2 MB and unreadable local URIs', async () => {
@@ -37,10 +34,10 @@ describe('team photo storage helpers', () => {
       headers: { get: () => 'image/jpeg' },
       arrayBuffer: async () => new ArrayBuffer(2 * 1024 * 1024 + 1),
     })) as unknown as typeof fetch;
-    await expect(uploadTeamPhoto('team-1', 'profile', 'file:///huge.jpg')).rejects.toThrow('Images must be under 2 MB');
+    await expect(uploadTeamPhoto('team-1', 'file:///huge.jpg')).rejects.toThrow('Images must be under 2 MB');
 
     globalThis.fetch = jest.fn(async () => ({ ok: false })) as unknown as typeof fetch;
-    await expect(uploadTeamPhoto('team-1', 'cover', 'file:///bad.jpg')).rejects.toBeInstanceOf(TournamentError);
+    await expect(uploadTeamPhoto('team-1', 'file:///bad.jpg')).rejects.toBeInstanceOf(TournamentError);
   });
 
   it('removes only unique paths belonging to the team and retries once on error', async () => {

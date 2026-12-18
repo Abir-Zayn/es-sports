@@ -21,7 +21,7 @@ import { FriendlySheets, type FriendlySheet } from '../components/friendly-sheet
 import { FriendlySideActionsSheet } from '../components/friendly-side-actions-sheet';
 import { FriendlySquadSheet } from '../components/friendly-squad-sheet';
 import { SavedFriendlies } from '../components/saved-friendlies';
-import { TestFormatCard, TestVenueCard } from '../components/test-match-form';
+import { GroundCard, TestFormatCard } from '../components/test-match-form';
 import { TossCoinModal } from '../components/toss-coin-modal';
 import {
   addPlayer, friendlyProblems, newFriendly, playingLimits, removePlayer, renameTeam, sides, togglePlaying, withOvers,
@@ -144,17 +144,18 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
       <SavedFriendlies userId={me.id} />
       <FriendlyMatchupHero teamA={setup.teamA} teamB={setup.teamB}
         onImage={(side, imageUri, imageMimeType) => setSetup((current) => ({ ...current, [side]: { ...current[side], imageUri, imageMimeType } }))}
+        onTone={(side, tone) => setSetup((current) => ({ ...current, [side]: { ...current[side], tone } }))}
         onRename={(side, name) => setSetup(renameTeam(setup, side, name))} onMore={setActionsFor}
         errors={Object.fromEntries(sides.filter((side) => side !== squadFor).map((side) => [side, sideError(side)]))} />
       {setup.days !== null ? <Text muted style={s.hint}>{t('testMatch.playersHint', playingLimits(kind))}</Text> : null}
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionFormat')}</Text>
-      {setup.days !== null ? <>
-        <TestFormatCard days={setup.days} overs={setup.overs} onDays={(days) => setSetup({ ...setup, days })} onOvers={(overs) => setSetup(withOvers(setup, overs))} />
-        <Text accessibilityRole="header" muted style={s.section}>{t('testMatch.sectionVenue')}</Text>
-        <TestVenueCard userId={me.id} location={setup.location} onChange={(location) => setSetup((c) => ({ ...c, location }))} />
-      </> : <FriendlyFormatCard overs={setup.overs} oversPerBowler={setup.oversPerBowler} error={shown.format}
+      {setup.days !== null
+        ? <TestFormatCard days={setup.days} overs={setup.overs} onDays={(days) => setSetup({ ...setup, days })} onOvers={(overs) => setSetup(withOvers(setup, overs))} />
+        : <FriendlyFormatCard overs={setup.overs} oversPerBowler={setup.oversPerBowler} error={shown.format}
         onOvers={(overs) => setSetup(withOvers(setup, overs, wantedLimit.current))}
         onOversPerBowler={(oversPerBowler) => { wantedLimit.current = oversPerBowler; setSetup({ ...setup, oversPerBowler }); }} />}
+      <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionGround')}</Text>
+      <GroundCard userId={me.id} location={setup.location} onChange={(location) => setSetup((c) => ({ ...c, location }))} />
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionScorer')}</Text>
       <ScorerAssignmentRow name={scorer ? scorer.name : t('friendly.you')} avatarUrl={scorer ? scorer.avatarUrl : me.avatarUrl} error={shown.scorer}
         detail={scorer ? t('friendly.scorerAssignedDetail') : t('friendly.scorerSelfDetail')}
@@ -165,7 +166,7 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
       <Button label={t('friendly.proceedToToss')} onPress={() => { setAttempted(true); if (Object.keys(problems).length === 0) setTossing(true); }} />
     </View>
     <FriendlySheets sheet={sheet} error={sheetError} meId={me.id} setup={setup} onClose={() => setSheet(null)}
-      onAddMember={(side, user, role) => { if (change((c) => addPlayer(c, side, { id: localEventId(), name: user.name, role, userId: user.id, avatarUrl: user.avatarUrl }))) setSheet(null); }}
+      onAddMembers={(side, members) => { if (change((c) => members.reduce((next, { user, role }) => addPlayer(next, side, { id: localEventId(), name: user.name, role, userId: user.id, avatarUrl: user.avatarUrl }), c))) setSheet(null); }}
       onAddGuest={(side, input) => { if (change((c) => addPlayer(c, side, { id: localEventId(), ...input }))) setSheet(null); }}
       onPickScorer={(id) => { setSetup({ ...setup, assignedScorerId: id === me.id ? '' : id }); setSheet(null); }} />
     <FriendlySideActionsSheet side={actionsFor} setup={setup} onClose={() => setActionsFor(null)} onSearchTeams={setTeamFor} onUnlink={unlink}

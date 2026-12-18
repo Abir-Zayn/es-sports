@@ -1,4 +1,4 @@
-import { draftSchema, emptyDraft, formatDate, validateDraft } from '../draft';
+import { draftSchema, emptyDraft, formatDate, groupSummary, validateDraft } from '../draft';
 
 const valid = { ...emptyDraft, name: 'City Cup', city: 'Chattogram', venue: 'Main Ground', startDate: '2030-11-03', endDate: '2030-11-05' };
 
@@ -21,6 +21,11 @@ describe('tournament form validation', () => {
     expect(draftSchema.parse({ ...valid, teams: 48 }).teams).toBe(48);
     for (const teams of [49, 12.5]) expect(draftSchema.safeParse({ ...valid, teams }).success).toBe(false);
     expect(draftSchema.parse({ ...valid, competition: 'knockout', teams: 4 })).toMatchObject({ competition: 'league', teams: 6, groups: 1 });
+  });
+  it('says how the teams split and how many matches that makes', () => {
+    expect(groupSummary(8, 1)).toBe('Every team plays every other team: 28 matches.');
+    expect(groupSummary(8, 2)).toBe('2 groups of 4: 12 group matches.');
+    expect(groupSummary(7, 2)).toBe('2 groups of 3 or 4: 9 group matches.');
   });
   it('restores older drafts with empty cover and end date fields', () => {
     const { coverUri, endDate, profileUri, ...legacy } = emptyDraft;

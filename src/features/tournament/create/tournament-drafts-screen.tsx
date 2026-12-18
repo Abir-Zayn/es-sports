@@ -75,7 +75,7 @@ export function TournamentDraftsScreen() {
                 name={draftName}
                 imageUri={draft.profileUri || draft.coverUri}
                 detail={[draft.city, draftDates].filter(Boolean).join(' · ') || 'No place or dates yet'}
-                badge={{ label: 'Draft', bg: colors.primarySoft, ink: colors.link }}
+                status={{ kind: 'draft', label: 'Draft' }}
                 format={`${oversLabel(draft.overs)} · ${draft.teams} teams`}
                 openLabel={`Continue setup for ${draftName}`}
                 onPress={openSetup}

@@ -19,6 +19,11 @@ export const enCommon = {
   'common.edit': 'Edit',
   'common.continue': 'Continue',
   'common.errorGeneric': 'Something went wrong. Please try again.',
+  'common.tone.green': 'Sea green',
+  'common.tone.red': 'Lava red',
+  'common.tone.blue': 'Electric blue',
+  'common.tone.yellow': 'Honey orange',
+  'common.tone.label': '{{team}} colour',
   'common.networkError': 'Couldn’t connect. Check your connection and try again.',
 
   'nav.home': 'Home',

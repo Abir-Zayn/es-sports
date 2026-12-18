@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppTabs, Button, ErrorSnackbar, Text, TextField } from '@/components/ui';
+import { Button, ErrorSnackbar, Text, TextField, ToneSwatches } from '@/components/ui';
 import { Sheet } from '@/features/tournament/roster';
-import { spacing, useThemedStyles, type AvatarTone, type Palette } from '@/theme';
+import { resolveTone } from '@/lib/avatar-tone';
+import { spacing, useThemedStyles, type Palette } from '@/theme';
 
 import { cleanShortName, teamProblem, type NewTeamInput } from '../data/team-rules';
 import type { TeamRecord } from '../data/team-repository';
-
-const toneTabs: { id: AvatarTone; label: string }[] = [{ id: 'blue', label: 'Blue' }, { id: 'yellow', label: 'Yellow' }, { id: 'neutral', label: 'Grey' }];
 
 type Props = { team: TeamRecord | null; busy: boolean; error: string | null; onSave: (input: NewTeamInput) => void; onClose: () => void };
 
@@ -41,7 +40,7 @@ function EditBody({ team, busy, error, onSave }: Omit<Props, 'onClose' | 'team'>
         maxLength={4} autoCapitalize="characters" />
       <View style={s.group}>
         <Text variant="caption" muted>Team colour</Text>
-        <AppTabs tabs={toneTabs} selected={input.tone} onSelect={(tone) => change({ tone })} />
+        <ToneSwatches selected={resolveTone(input.tone, team.shortName)} onSelect={(tone) => change({ tone })} accessibilityLabel="Team colour" />
       </View>
       <TextField label="Area (optional)" value={input.area} onChangeText={(area) => change({ area })} maxLength={60} />
       <ErrorSnackbar message={shown} />

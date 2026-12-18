@@ -1,7 +1,7 @@
 import Check from 'lucide-react-native/icons/check';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppBadge, AppTabs, Button, InitialsAvatar, Text } from '@/components/ui';
+import { AppAvatar, AppBadge, AppTabs, Button, InitialsAvatar, Text } from '@/components/ui';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { timeLabel } from '../../schedule-builder/slots';
@@ -56,7 +56,8 @@ function MatchCard({ match: m, canDecide, onOpen, pending, onDecide }: Decide & 
         {m.sides.map((s, i) => (
           <View key={i} style={styles.side}>
             <View style={decided && !s.won ? styles.faded : null}>
-              <InitialsAvatar label={s.code} tone={s.team?.tone ?? 'neutral'} imageUri={s.team?.logoUrl ?? undefined} size={dp(32)} shape="square" />
+              {s.team ? <InitialsAvatar label={s.code} tone={s.team.tone} imageUri={s.team.logoUrl} size={dp(32)} shape="square" />
+                : <AppAvatar label={s.code} size={dp(32)} borderRadius={radius.md} />}
             </View>
             <Text numberOfLines={1} style={[styles.name, !s.team && styles.tbd, decided && !s.won && styles.loser, s.won && styles.winner]}>{s.name}</Text>
             {s.score ? <Text style={[styles.score, s.won ? styles.winner : styles.loser]}>{s.score}</Text> : null}

@@ -21,6 +21,7 @@ export function draftToPayload(id: string, draft: TournamentDraft) {
     ball: draft.ball,
     side_format: draft.sideFormat,
     players_per_side: draft.playersPerSide,
+    min_overs_per_bowler: draft.minOversPerBowler,
     // Drafts saved before the bench switch carry preset squad sizes; with the bench off, a squad is one side.
     min_squad: draft.hasBench ? draft.minSquad : draft.playersPerSide,
     max_squad: draft.hasBench ? draft.maxSquad : draft.playersPerSide,
@@ -116,10 +117,6 @@ export async function updateTournament(tournamentId: string, edit: TournamentEdi
   if (error) throw toTournamentError(error);
 }
 
-export type TeamPhotoUrls = { logoUrl: string | null; coverUrl: string | null };
-export type PreviousTeamPhotos = { previousLogoUrl: string | null; previousCoverUrl: string | null };
-
-/** Updates a team's profile and cover photo URLs and returns the previous URLs so stale storage files can be removed. */
 /** Renames a team in the tournament. Its owner may always; staff only while it has no owner. */
 export async function renameTournamentTeam(tournamentId: string, teamId: string, name: string): Promise<void> {
   const { error } = await traceApi('tournament.renameTeam', { tournamentId, teamId }, () =>
@@ -128,23 +125,15 @@ export async function renameTournamentTeam(tournamentId: string, teamId: string,
   if (error) throw toTournamentError(error);
 }
 
-export async function updateTournamentTeamImages(
+/** Saves a team's photo and, when given, its colour. Returns the previous photo so its stale file can be removed. */
+export async function updateTournamentTeamProfile(
   tournamentId: string,
   teamId: string,
-  photos: TeamPhotoUrls,
-): Promise<PreviousTeamPhotos> {
-  const { data, error } = await traceApi('tournament.updateTeamImages', { tournamentId, teamId }, () =>
-    supabase.rpc('update_tournament_team_images', {
-      p_tournament: tournamentId,
-      p_team: teamId,
-      p_logo_url: photos.logoUrl,
-      p_cover_url: photos.coverUrl,
-    }),
+  profile: { logoUrl: string | null; tone: AvatarTone | null },
+): Promise<string | null> {
+  const { data, error } = await traceApi('tournament.updateTeamProfile', { tournamentId, teamId }, () =>
+    supabase.rpc('update_tournament_team_profile', { p_tournament: tournamentId, p_team: teamId, p_logo_url: profile.logoUrl, p_tone: profile.tone }),
   );
   if (error) throw toTournamentError(error);
-  const row = Array.isArray(data) ? data[0] : data;
-  return {
-    previousLogoUrl: row?.previous_logo_url ?? null,
-    previousCoverUrl: row?.previous_cover_url ?? null,
-  };
+  return data ?? null;
 }

@@ -1,4 +1,4 @@
-import type { AvatarTone } from '@/theme';
+import { toAvatarTone } from '@/lib/avatar-tone';
 
 import { teamCodes } from '@/features/scoring/setup-defaults';
 import type { MatchSetup, ScorerTeam, TeamCode } from '../types';
@@ -35,15 +35,13 @@ export function buildMatchRows(
   return { match, players, scorers };
 }
 
-const TONES: readonly AvatarTone[] = ['blue', 'yellow', 'neutral'];
-const tone = (value: string): AvatarTone => (TONES as readonly string[]).includes(value) ? value as AvatarTone : 'neutral';
 
 function teamFromRows(match: MatchRow, players: PlayerRow[], side: Side): ScorerTeam {
   const [name, short, colour] = side === 'a'
     ? [match.team_a_name, match.team_a_short, match.team_a_tone]
     : [match.team_b_name, match.team_b_short, match.team_b_tone];
   return {
-    team: { name, short, tone: tone(colour), ...((side === 'a' ? match.team_a_image_url : match.team_b_image_url)
+    team: { name, short, tone: toAvatarTone(colour), ...((side === 'a' ? match.team_a_image_url : match.team_b_image_url)
       ? { avatarUri: (side === 'a' ? match.team_a_image_url : match.team_b_image_url) ?? undefined } : {}) },
     players: players.filter((p) => p.side === side).sort((x, y) => x.sort_order - y.sort_order)
       .map((p) => ({ id: p.key, name: p.name, role: p.role ?? '', profileId: p.profile_id })),
@@ -68,6 +66,7 @@ export function setupFromRows(match: MatchRow, players: PlayerRow[]): MatchSetup
     tossWinner: teamOf(match.toss_winner_side ?? 'a'), decision: match.toss_decision ?? 'bat',
     playingXi, strikerId: playingXi.KK[0] ?? '', nonStrikerId: playingXi.KK[1] ?? '',
     bowlerId: playingXi.CS.at(-1) ?? '', recordShots: match.record_shots, oversLimit: match.overs_limit,
-    oversPerBowler: match.overs_per_bowler ?? null, matchDays: match.match_days ?? null,
+    oversPerBowler: match.overs_per_bowler ?? null, minOversPerBowler: match.min_overs_per_bowler ?? null,
+    matchDays: match.match_days ?? null,
   };
 }

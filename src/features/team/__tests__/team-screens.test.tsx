@@ -51,11 +51,12 @@ describe('create team screen', () => {
     await show(<CreateTeamScreen />);
     await fireEvent.changeText(screen.getByLabelText('Team name'), 'Chattogram Strikers');
     expect(screen.getByLabelText('Short name').props.value).toBe('CS');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Team colour: Lava red' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
     await waitFor(() => expect(mockRpc).toHaveBeenCalledTimes(1));
     const [name, args] = mockRpc.mock.calls[0];
     expect(name).toBe('create_team');
-    expect(args).toMatchObject({ p_name: 'Chattogram Strikers', p_short_name: 'CS', p_tone: 'blue' });
+    expect(args).toMatchObject({ p_name: 'Chattogram Strikers', p_short_name: 'CS', p_tone: 'red' });
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/team/[id]/manage', params: { id: args.p_id } }));
   });
 
@@ -95,19 +96,6 @@ describe('team routes', () => {
     await show(<Route />);
     expect(await screen.findByText('Real Strikers')).toBeTruthy();
     expect(screen.getByText('RST')).toBeTruthy();
-  });
-
-  it('shows the team cover photo on the overview when cover_url is set', async () => {
-    mockParams = { id: REAL };
-    mockTeamReads.mockImplementation((table: string) => ({
-      select: () => ({
-        eq: () => (table === 'teams'
-          ? { maybeSingle: async () => ({ data: { ...team, logo_url: 'https://example.com/logo.jpg', cover_url: 'https://example.com/cover.jpg' }, error: null }) }
-          : Promise.resolve({ data: [], error: null })),
-      }),
-    }));
-    await show(<Route />);
-    expect(await screen.findByLabelText('Real Strikers cover')).toBeTruthy();
   });
 
   it('says so when a real team does not exist', async () => {

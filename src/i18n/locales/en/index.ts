@@ -11,6 +11,7 @@ import { enNotifications } from './notifications';
 import { enProfile } from './profile';
 import { enScoring } from './scoring';
 import { enScoringHandover } from './scoring-handover';
+import { enStreaming } from './streaming';
 import { enTestMatch } from './test-match';
 
 export const en = {
@@ -27,6 +28,7 @@ export const en = {
   ...enMatchFriendly,
   ...enScoring,
   ...enScoringHandover,
+  ...enStreaming,
   ...enTestMatch,
 } as const;
 

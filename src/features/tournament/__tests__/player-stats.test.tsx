@@ -5,12 +5,13 @@ import { ThemeProvider } from '@/theme';
 
 import { fake } from '../__fixtures__/supabase-fake';
 import {
-  average, economy, initialsOf, rankPlayers, strikeRate, tournamentEconomyMinBalls, type PlayerTotals, type RankOptions,
+  average, economy, rankPlayers, strikeRate, tournamentEconomyMinBalls, type PlayerTotals, type RankOptions,
 } from '../data/player-stats';
 import { fetchPlayerTotals } from '../data/player-stats-repository';
 import type { TournamentRecord } from '../data/tournament-repository';
 import { RealTournamentStats } from '../real/real-tournament-stats';
 
+jest.mock('@/features/profile/profile-photos', () => ({ fetchProfilePhotos: jest.fn().mockResolvedValue({}) }));
 jest.mock('@/lib/supabase', () => ({ supabase: jest.requireActual('../__fixtures__/supabase-fake').fake }));
 
 const T = 'f5c00000-0000-4000-8000-000000000001';
@@ -27,11 +28,10 @@ const board = (mode: 'bat' | 'bowl', id: string, players: PlayerTotals[], option
 };
 
 describe('ranking players', () => {
-  it('works out strike rate, economy and initials', () => {
+  it('works out strike rate and economy', () => {
     expect(strikeRate(player('A', { runs: 45, ballsFaced: 30 }))).toBe(150);
     expect(strikeRate(player('A'))).toBeNull();
     expect(economy(player('A', { runsConceded: 21, ballsBowled: 18 }))).toBe(7);
-    expect([initialsOf('Rafi Hasan Khan'), initialsOf('Nayeem'), initialsOf('  ')]).toEqual(['RK', 'NA', '?']);
   });
 
   it('ranks most runs by runs, then fewer balls faced, and leaves out players with none', () => {
@@ -104,7 +104,7 @@ describe('ranking players', () => {
 describe('the stats tab of a published tournament', () => {
   const tournament: TournamentRecord = {
     id: T, ownerId: 'o', name: 'Port City Cup', city: 'Ctg', venue: 'Main Ground', startDate: '2999-11-10', endDate: '2999-11-12',
-    matchFormat: 'T20', overs: 20, competition: 'league', teamsPlanned: 4, groupsPlanned: 1, advancePerGroup: null, ball: 'Tennis', sideFormat: 'gully_6', playersPerSide: 6,
+    matchFormat: 'T20', overs: 20, minOversPerBowler: null, competition: 'league', teamsPlanned: 4, groupsPlanned: 1, advancePerGroup: null, ball: 'Tennis', sideFormat: 'gully_6', playersPerSide: 6,
     minSquad: 8, maxSquad: 10, registrationOpens: '', registrationDeadline: '', profileUrl: null,
   };
   const row = (name: string, runs: number, wickets: number) => ({

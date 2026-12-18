@@ -1,8 +1,8 @@
 import { parseISO } from 'date-fns';
 
 import { formatDate, getLocale, translate, type Locale } from '@/i18n';
+import { toAvatarTone } from '@/lib/avatar-tone';
 import { supabase } from '@/lib/supabase';
-import type { AvatarTone } from '@/theme';
 import type { Fixture, FixtureSide, FixtureState } from '@/types/cricket';
 
 export const MATCH_COLUMNS =
@@ -82,8 +82,8 @@ export function matchRowToFixture(row: RawMatchRow, locale: Locale = getLocale()
   const isWinnerA = winner === 'a';
   const isWinnerB = winner === 'b';
 
-  const toneA = (row.team_a_tone === 'yellow' || row.team_a_tone === 'neutral' ? row.team_a_tone : 'blue') as AvatarTone;
-  const toneB = (row.team_b_tone === 'blue' || row.team_b_tone === 'neutral' ? row.team_b_tone : 'yellow') as AvatarTone;
+  const toneA = toAvatarTone(row.team_a_tone, 'blue');
+  const toneB = toAvatarTone(row.team_b_tone, 'yellow');
 
   const sideA: FixtureSide = {
     team: {

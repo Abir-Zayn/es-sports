@@ -5,5 +5,5 @@ export {
 } from './data/team-repository';
 export { availabilityLabel, teamMembersKey } from './data/team-management';
 export { teamErrorText, TeamError } from './data/team-errors';
-export { cleanShortName, suggestShortName, teamProblem, teamTones, type NewTeamInput } from './data/team-rules';
+export { cleanShortName, suggestShortName, teamProblem, type NewTeamInput } from './data/team-rules';
 export { useOpenTeam } from './use-team-routes';

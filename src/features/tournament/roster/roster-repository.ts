@@ -62,7 +62,7 @@ export async function createTeam(tournamentId: string, actorId: string, team: Ne
   await wait();
   const roster = current(tournamentId);
   fail(createTeamProblem(roster, roleIn(roster, actorId), team));
-  const created = { id: newId('team'), name: team.name.trim(), short: team.short, owner: null, players: [] };
+  const created = { id: newId('team'), name: team.name.trim(), short: team.short, tone: team.tone, owner: null, players: [] };
   return commit({ ...roster, teams: [...roster.teams, created] });
 }
 
@@ -115,7 +115,7 @@ export async function setTeamEliminated(tournamentId: string, actorId: string, t
   return commit({ ...roster, teams: roster.teams.map((t) => (t.id === teamId ? { ...t, eliminated } : t)) });
 }
 
-/** Replaces or clears a team's profile and cover images in the in-memory roster. */
+/** Replaces or clears a team's profile image and colour in the in-memory roster. */
 export async function updateTeamImages(
   tournamentId: string,
   actorId: string,
@@ -130,7 +130,7 @@ export async function updateTeamImages(
   fail(allowed ? null : 'Only tournament staff or the team owner can update team photos.');
   return commit({
     ...roster,
-    teams: roster.teams.map((t) => (t.id === teamId ? { ...t, name: input.name ?? t.name, logoUrl: input.logoUri || null, coverUrl: input.coverUri || null } : t)),
+    teams: roster.teams.map((t) => (t.id === teamId ? { ...t, name: input.name ?? t.name, tone: input.tone ?? t.tone, logoUrl: input.logoUri || null } : t)),
   });
 }
 

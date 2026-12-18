@@ -35,6 +35,8 @@ export type MatchSetup = {
   matchDays?: number | null;
   /** The most overs one player may bowl, when the creator of a friendly set a limit. */
   oversPerBowler?: number | null;
+  /** The fewest overs a player who bowls should bowl, when the tournament's owner set a minimum. */
+  minOversPerBowler?: number | null;
 };
 export type Batter = ScorerPlayer & { runs: number; balls: number; fours: number; sixes: number; out: boolean };
 export type Bowler = ScorerPlayer & { balls: number; runs: number; wickets: number; maidens: number };
@@ -97,6 +99,8 @@ export type ScoreState = {
   timeUp: boolean;
   /** The most overs one player may bowl, or null for no limit. */
   oversPerBowler: number | null;
+  /** The fewest overs a player who bowls should bowl, or null for no minimum. */
+  minOversPerBowler: number | null;
   target: number | null;
   freeHit: boolean;
   awaitingBowler: boolean;

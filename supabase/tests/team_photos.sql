@@ -1,4 +1,4 @@
--- Verification for team profile/cover photos (migration 20261119160000).
+-- Verification for team photos and colours (migrations 20261119160000 and 20261217100000).
 --
 -- Fixture accounts: 1 tournament owner, 2 tournament moderator, 3 team owner, 4 unrelated stranger.
 
@@ -14,8 +14,8 @@ select id, 'Team Photos' from auth.users where email like 'team-photos-test-%' o
 
 do $$
 begin
-  if has_function_privilege('anon', 'public.update_tournament_team_images(uuid, uuid, text, text)', 'execute')
-    or not has_function_privilege('authenticated', 'public.update_tournament_team_images(uuid, uuid, text, text)', 'execute')
+  if has_function_privilege('anon', 'public.update_tournament_team_profile(uuid, uuid, text, text)', 'execute')
+    or not has_function_privilege('authenticated', 'public.update_tournament_team_profile(uuid, uuid, text, text)', 'execute')
     or has_function_privilege('anon', 'public.can_manage_team_media(text)', 'execute')
     or not has_function_privilege('authenticated', 'public.can_manage_team_media(text)', 'execute') then
     raise exception 'FAIL grants: functions must be authenticated only';
@@ -60,7 +60,6 @@ declare
   team_c uuid := 'f9b00000-0000-4000-8000-00000000000c';
   as_user text := '{"sub":"f9a00000-0000-4000-8000-00000000000%s","role":"authenticated"}';
   prev_logo text;
-  prev_cover text;
   code text;
 begin
   -- Unrelated user is refused (42501) and cannot manage media.
@@ -69,37 +68,41 @@ begin
     raise exception 'FAIL media: stranger or bad uuid allowed';
   end if;
   begin
-    perform public.update_tournament_team_images(t, team_a, 'https://example.com/a1.jpg', null);
+    perform public.update_tournament_team_profile(t, team_a, 'https://example.com/a1.jpg', null);
   exception when others then code := sqlstate;
   end;
   if code is distinct from '42501' then raise exception 'FAIL auth: stranger gave %', code; end if;
 
-  -- Tournament owner sets profile + cover and syncs linked match image.
+  -- Tournament owner sets photo + colour and syncs the linked match.
   perform set_config('request.jwt.claims', format(as_user, 1), true);
   if not public.can_manage_team_media(team_a::text) then raise exception 'FAIL media: owner denied'; end if;
-  select previous_logo_url, previous_cover_url into prev_logo, prev_cover
-    from public.update_tournament_team_images(t, team_a, 'https://example.com/a1.jpg', 'https://example.com/c1.jpg');
-  if prev_logo is not null or prev_cover is not null then raise exception 'FAIL initial prev must be null'; end if;
+  prev_logo := public.update_tournament_team_profile(t, team_a, 'https://example.com/a1.jpg', 'green');
+  if prev_logo is not null then raise exception 'FAIL initial prev must be null'; end if;
   if (select team_a_image_url from public.matches where id = 'f9d00000-0000-4000-8000-000000000001')
     is distinct from 'https://example.com/a1.jpg' then
     raise exception 'FAIL match sync: team_a_image_url not updated';
   end if;
 
+  if (select tone from public.teams where id = team_a) <> 'green'
+    or (select team_a_tone || '/' || team_b_tone from public.matches where id = 'f9d00000-0000-4000-8000-000000000001') <> 'green/neutral' then
+    raise exception 'FAIL colour: not saved on the team and its side only';
+  end if;
+
   -- Moderator replaces profile photo and receives previous URLs.
   perform set_config('request.jwt.claims', format(as_user, 2), true);
   if not public.can_manage_team_media(team_a::text) then raise exception 'FAIL media: moderator denied'; end if;
-  select previous_logo_url, previous_cover_url into prev_logo, prev_cover
-    from public.update_tournament_team_images(t, team_a, 'https://example.com/a2.jpg', 'https://example.com/c1.jpg');
-  if prev_logo is distinct from 'https://example.com/a1.jpg' or prev_cover is distinct from 'https://example.com/c1.jpg' then
-    raise exception 'FAIL replace prev: % / %', prev_logo, prev_cover;
+  prev_logo := public.update_tournament_team_profile(t, team_a, 'https://example.com/a2.jpg');
+  if prev_logo is distinct from 'https://example.com/a1.jpg' then
+    raise exception 'FAIL replace prev: %', prev_logo;
   end if;
 
-  -- Team owner clears both photos and standings exposes logo_url.
+  if (select tone from public.teams where id = team_a) <> 'green' then raise exception 'FAIL colour: lost without one given'; end if;
+
+  -- Team owner clears the photo and standings exposes logo_url.
   perform set_config('request.jwt.claims', format(as_user, 3), true);
-  select previous_logo_url, previous_cover_url into prev_logo, prev_cover
-    from public.update_tournament_team_images(t, team_a, null, null);
-  if prev_logo is distinct from 'https://example.com/a2.jpg' or prev_cover is distinct from 'https://example.com/c1.jpg' then
-    raise exception 'FAIL clear prev: % / %', prev_logo, prev_cover;
+  prev_logo := public.update_tournament_team_profile(t, team_a, null, null);
+  if prev_logo is distinct from 'https://example.com/a2.jpg' then
+    raise exception 'FAIL clear prev: %', prev_logo;
   end if;
   if (select logo_url from public.tournament_standings where tournament_id = t and team_id = team_a) is not null then
     raise exception 'FAIL standings logo_url should be null after clear';
@@ -109,18 +112,40 @@ begin
   perform set_config('request.jwt.claims', format(as_user, 1), true);
   code := null;
   begin
-    perform public.update_tournament_team_images(t, team_a, 'http://bad.example/a.jpg', null);
+    perform public.update_tournament_team_profile(t, team_a, 'http://bad.example/a.jpg', null);
   exception when others then code := sqlstate;
   end;
   if code is distinct from '22023' then raise exception 'FAIL http url gave %', code; end if;
 
   code := null;
   begin
-    perform public.update_tournament_team_images(t, team_c, 'https://example.com/out.jpg', null);
+    perform public.update_tournament_team_profile(t, team_c, 'https://example.com/out.jpg', null);
   exception when others then code := sqlstate;
   end;
   if code is distinct from 'P0002' then raise exception 'FAIL outside team gave %', code; end if;
+
+  code := null;
+  begin
+    perform public.update_tournament_team_profile(t, team_a, null, 'purple');
+  exception when others then code := sqlstate;
+  end;
+  if code is distinct from '23514' then raise exception 'FAIL unknown colour gave %', code; end if;
+
+  -- Installed app versions: the old call still saves the photo, and the dropped column reads as no cover.
+  select previous_cover_url into prev_logo
+    from public.update_tournament_team_images(t, team_a, 'https://example.com/a3.jpg', 'https://example.com/c1.jpg');
+  if prev_logo is not null or (select logo_url from public.teams where id = team_a) is distinct from 'https://example.com/a3.jpg'
+    or (select x.cover_url from public.teams x where x.id = team_a) is not null then
+    raise exception 'FAIL installed app: old photo call or cover_url';
+  end if;
 end $$;
 
 reset role;
+
+do $$
+begin
+  if exists (select from information_schema.columns where table_schema = 'public' and table_name = 'teams' and column_name = 'cover_url') then
+    raise exception 'FAIL cover: teams.cover_url still exists';
+  end if;
+end $$;
 rollback;

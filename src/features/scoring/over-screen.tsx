@@ -9,7 +9,7 @@ import { dp, radius, shadows, sizes, spacing, typography, useThemedStyles, type 
 import { OverBalls } from './components/over-balls';
 import { chaseLabel } from './components/score-summary';
 import { ScorerFrame, ScorerNotice, ScorerSection } from './components/scorer-ui';
-import { bowlerQuota, chooseBowler, eligibleBowlers, oversLabel } from './engine/score-delivery';
+import { bowlerQuota, bowlersKeepingMinimum, chooseBowler, eligibleBowlers, oversLabel, oversOwed } from './engine/score-delivery';
 import { localEventId, useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 
@@ -19,7 +19,9 @@ export function EndOfOverScreen() {
   const s = useThemedStyles(styles);
   const { t, locale } = useTranslation();
   const eligible = score ? eligibleBowlers(score) : [];
-  const suggested = eligible.find((b) => b.balls > 0 && b.role.includes('rounder')) ?? eligible[0];
+  // With a minimum set, whoever still owes overs is suggested first.
+  const keeping = score ? bowlersKeepingMinimum(score) : [];
+  const suggested = keeping.find((b) => score && oversOwed(score, b) > 0) ?? keeping.find((b) => b.balls > 0 && b.role.includes('rounder')) ?? keeping[0];
   const [bowlerId, setBowlerId] = useState(suggested?.id ?? '');
   const [showAll, setShowAll] = useState(false);
   if (!score?.lastOver || !score.awaitingBowler) return <ScorerFrame>
@@ -27,7 +29,7 @@ export function EndOfOverScreen() {
     <Button label={t('scoring.wicket.backToScoring')} onPress={() => routes.replace('pad')} />
   </ScorerFrame>;
   const last = score.lastOver;
-  const start = () => {
+  const begin = () => {
     try {
       chooseBowler(score, bowlerId);
       dispatch({ type: 'bowler', playerId: bowlerId, id: localEventId() });
@@ -35,6 +37,17 @@ export function EndOfOverScreen() {
     } catch (error) {
       Alert.alert(t('scoring.over.alertTitle'), error instanceof Error ? error.message : t('scoring.over.alertFallback'));
     }
+  };
+  const start = () => {
+    // Someone who may not bowl at all gets the usual refusal from `begin`.
+    if (keeping.some((b) => b.id === bowlerId) || !eligible.some((b) => b.id === bowlerId)) { begin(); return; }
+    // Allowed, as a bowler can be injured or the captain may have no choice, but never by accident.
+    const short = Object.values(score.bowlers).filter((b) => b.id !== bowlerId && oversOwed(score, b) > 0).map((b) => b.name);
+    const name = score.bowlers[bowlerId].name;
+    Alert.alert(t('scoring.over.shortTitle'), t('scoring.over.shortMessage', { min: score.minOversPerBowler ?? 0, name, short: short.join(', ') || name }), [
+      { text: t('scoring.over.shortCancel'), style: 'cancel' },
+      { text: t('scoring.over.shortConfirm'), onPress: begin },
+    ]);
   };
   const bowlers = Object.values(score.bowlers)
     .filter((b) => showAll || b.balls > 0 || /Bowler|rounder/.test(b.role))
@@ -65,8 +78,9 @@ export function EndOfOverScreen() {
         const disabled = !eligible.some((b) => b.id === bowler.id);
         const selected = bowlerId === bowler.id;
         const left = Math.ceil((bowlerQuota(score) - bowler.balls) / 6);
-        const statusA11y = previous ? t('scoring.over.justBowled') : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : t('scoring.over.oversLeftA11y', { count: left });
-        const statusShort = previous ? t('scoring.over.justBowled') : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : left === 1 ? t('scoring.over.overLeftOne', { count: left }) : t('scoring.over.oversLeftShort', { count: left });
+        const owed = oversOwed(score, bowler);
+        const statusA11y = previous ? t('scoring.over.justBowled') : owed > 0 ? t('scoring.over.owedA11y', { count: owed }) : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : t('scoring.over.oversLeftA11y', { count: left });
+        const statusShort = previous ? t('scoring.over.justBowled') : owed > 0 ? t('scoring.over.owedShort', { count: owed }) : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : left === 1 ? t('scoring.over.overLeftOne', { count: left }) : t('scoring.over.oversLeftShort', { count: left });
         return <Pressable key={bowler.id} accessibilityRole="radio" accessibilityState={{ checked: selected, disabled }}
           accessibilityLabel={t('scoring.over.bowlerA11y', { name: bowler.name, status: statusA11y })}
           disabled={disabled} onPress={() => setBowlerId(bowler.id)}

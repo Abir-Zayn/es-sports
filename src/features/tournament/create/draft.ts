@@ -11,6 +11,10 @@ export const competitionFormats = [
 ] as const;
 /** Overs per side: any whole number in this range. */
 export const OVERS = { min: 4, max: 50, default: 20 } as const;
+/** Nobody bowls two overs in a row, so one bowler can bowl at most half of them. */
+export const mostOversPerBowler = (overs: number): number => Math.floor(overs / 2);
+/** Where the minimum starts when it is turned on: a quarter of the overs, so 5 of 20. */
+export const defaultMinOvers = (overs: number): number => Math.ceil(overs / 4);
 export const oversLabel = (overs: number): string => `${overs} overs`;
 /** Drafts saved before custom overs held one of three formats. */
 const legacyOvers: Record<string, number> = { T10: 10, T20: 20, ODI: 50 };
@@ -36,6 +40,16 @@ export function fitTeams(teams: number, groups: number): number {
   return Math.min(max, Math.max(min, teams));
 }
 
+/** What the teams and groups add up to, e.g. "2 groups of 4. 12 group matches." Teams spread over the groups as evenly as they can. */
+export function groupSummary(teams: number, groups: number): string {
+  const size = Math.floor(teams / groups);
+  const larger = teams % groups;
+  const games = (n: number) => (n * (n - 1)) / 2;
+  const matches = larger * games(size + 1) + (groups - larger) * games(size);
+  if (groups === 1) return `Every team plays every other team: ${matches} matches.`;
+  return `${groups} groups of ${larger > 0 ? `${size} or ${size + 1}` : size}: ${matches} group matches.`;
+}
+
 /** Older drafts may hold a knockout format or fewer than 6 teams; every draft is now a round robin of 6 to 48. */
 function upgradeDraft(raw: unknown): unknown {
   const upgraded = upgradeLegacyDraft(raw);
@@ -54,6 +68,8 @@ export const draftSchema = z.preprocess(upgradeDraft, z.object({
   coverUri: z.string().max(3_000_000).default(''),
   profileUri: z.string().max(3_000_000).default(''),
   overs: z.number().int().min(OVERS.min).max(OVERS.max).default(OVERS.default),
+  /** The fewest overs a player who bowls should bowl; null for no minimum. */
+  minOversPerBowler: z.number().int().min(1).max(OVERS.max / 2).nullable().default(null),
   competition: z.enum(['league-knockout', 'league', 'knockout']).default('league'),
   teams: z.number().int().min(TEAMS.min).max(TEAMS.max),
   groups: z.number().int().min(GROUPS.min).max(GROUPS.max).default(GROUPS.min),
@@ -72,7 +88,7 @@ export type TournamentDraft = z.output<typeof draftSchema>;
 export type DraftErrors = Partial<Record<keyof TournamentDraft, string>>;
 export const emptyDraft: TournamentDraft = {
   version: 1, name: '', city: '', venue: '', startDate: '', endDate: '', coverUri: '', profileUri: '',
-  overs: OVERS.default, competition: 'league', teams: TEAMS.default, groups: GROUPS.min, ball: 'Tennis',
+  overs: OVERS.default, minOversPerBowler: null, competition: 'league', teams: TEAMS.default, groups: GROUPS.min, ball: 'Tennis',
   sideFormat: 'custom', playersPerSide: 11, minSquad: 11, maxSquad: 11, hasBench: false, registrationOpens: '', registrationDeadline: '',
 };
 

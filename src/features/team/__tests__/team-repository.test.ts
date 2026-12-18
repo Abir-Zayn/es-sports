@@ -73,21 +73,20 @@ describe('reading teams', () => {
   it('maps a team row and returns null when there is none', async () => {
     mockEq.mockReturnValueOnce({ maybeSingle: mockMaybeSingle });
     mockMaybeSingle.mockResolvedValueOnce({ data: { ...row, creator: { full_name: ' Rana ' } }, error: null });
-    await expect(fetchTeam(T1)).resolves.toEqual({ id: 't1', name: 'Strikers', shortName: 'HSS', tone: 'blue', logoUrl: null, coverUrl: null, area: null, district: null, registeredAt: null, creatorName: 'Rana' });
+    await expect(fetchTeam(T1)).resolves.toEqual({ id: 't1', name: 'Strikers', shortName: 'HSS', tone: 'blue', logoUrl: null, area: null, district: null, registeredAt: null, creatorName: 'Rana' });
     mockEq.mockReturnValueOnce({ maybeSingle: mockMaybeSingle });
     mockMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
     await expect(fetchTeam('a0000000-0000-4000-8000-00000000dead')).resolves.toBeNull();
   });
 
-  it('maps logo_url and cover_url when present', async () => {
+  it('maps logo_url when present', async () => {
     mockEq.mockReturnValueOnce({ maybeSingle: mockMaybeSingle });
     mockMaybeSingle.mockResolvedValueOnce({
-      data: { ...row, logo_url: 'https://example.com/logo.jpg', cover_url: 'https://example.com/cover.jpg' },
+      data: { ...row, logo_url: 'https://example.com/logo.jpg' },
       error: null,
     });
     await expect(fetchTeam(T1)).resolves.toMatchObject({
       logoUrl: 'https://example.com/logo.jpg',
-      coverUrl: 'https://example.com/cover.jpg',
     });
   });
 

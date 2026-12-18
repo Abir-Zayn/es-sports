@@ -8,3 +8,11 @@ process.env.EXPO_PUBLIC_SUPABASE_KEY ??= 'sb_publishable_test';
 jest.mock('react-native-reanimated', () => require('./src/features/match/__fixtures__/reanimated-stub'));
 // Same runtime, imported directly: under Jest there is only one thread, so the call runs where it is.
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (run, ...args) => run(...args) }));
+
+// WebView is native. Under Jest it is a plain View that carries the loaded URL, so tests can check what would play.
+jest.mock('react-native-webview', () => {
+  const { createElement } = require('react');
+  const { View } = require('react-native');
+  const WebView = ({ source }) => createElement(View, { testID: 'stream-webview', accessibilityHint: source?.uri });
+  return { __esModule: true, WebView, default: WebView };
+});

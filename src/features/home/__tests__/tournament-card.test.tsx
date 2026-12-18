@@ -17,9 +17,9 @@ describe('tournament card', () => {
     expect(tree).toContain('https://x/p.jpg');
   });
 
-  it('keeps the brand artwork and initials when neither image was uploaded', async () => {
+  it('keeps the brand artwork and shows a colour, not initials, when neither image was uploaded', async () => {
     const tree = await show(base);
     expect(tree).not.toContain('https://x/');
-    expect(screen.getByText('BPL', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText('BPL', { includeHiddenElements: true })).toBeNull();
   });
 });

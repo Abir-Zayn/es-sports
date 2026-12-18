@@ -49,7 +49,7 @@ export function useSearchResults(query: string, tab: SearchTab) {
     })) : [],
     tournaments: on('tournaments') ? (tournaments.data ?? []).map((tournament) => ({
       id: tournament.id, short: initialsOf(tournament.name), name: tournament.name, meta: tournament.city ?? tournamentBadge,
-      badge: tournamentBadge, tone: 'blue', shape: 'square', imageUri: tournament.profile_url,
+      badge: tournamentBadge, tone: 'neutral', shape: 'square', imageUri: tournament.profile_url,
     })) : [],
   };
   const order: SearchGroupId[] = ['teams', 'players', 'tournaments'];
