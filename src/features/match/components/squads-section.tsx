@@ -14,9 +14,10 @@ export function SquadsSection({ squads }: { squads: MatchInfoData['squads'] }) {
   const router = useRouter();
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation();
-  const [selected, setSelected] = useState(squads[0].team.short);
-  const squad = squads.find((s) => s.team.short === selected) ?? squads[0];
-  const options: SegmentedOption<string>[] = squads.map((s) => ({ id: s.team.short, label: s.team.name }));
+  // By position: two teams can share a short code, which would make both tabs show the same squad.
+  const [selected, setSelected] = useState('0');
+  const squad = squads[Number(selected)] ?? squads[0];
+  const options: SegmentedOption<string>[] = squads.map((s, i) => ({ id: String(i), label: s.team.name }));
 
   return (
     <View style={styles.section}>

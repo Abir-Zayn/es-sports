@@ -96,9 +96,9 @@ describe('scoring a Test match', () => {
     await show(new TestScorer({ oversLimit: 30 }).start('KK').overs(3, 6).do({ type: 'declare' }).start('CS').runs(6).allOut(), ScorerSetupScreen);
     expect(screen.getByText('Kings lead by 102 runs')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Start innings 3' })).toBeTruthy();
-    expect(screen.getByText(/^A\d Player and A\d Player open/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Choose Striker: A\d Player$/ })).toBeTruthy();
     await fireEvent(screen.getByRole('switch', { name: 'Enforce the follow-on' }), 'valueChange', true);
-    expect(await screen.findByText(/^B\d Player and B\d Player open/)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Choose Striker: B\d Player$/ })).toBeTruthy();
   });
 
   it('summarises both innings of each side and leaves careers alone', async () => {

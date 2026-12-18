@@ -24,17 +24,20 @@ const show = async () => render(<ThemeProvider><ScorerSetupScreen /></ThemeProvi
 
 beforeEach(() => { mockSetup = initialSetup; mockFixtureRef = ''; mockDispatch.mockClear(); mockReplace.mockClear(); });
 
-it('numbers the steps and shows the toss as a face-off, the sides as ready, and who opens above Start', async () => {
+it('numbers the steps and shows the toss as a face-off, the sides as ready, and the openers under each side', async () => {
   await show();
   expect(screen.getByText('Toss')).toBeTruthy();
   expect(screen.getByText('Playing XI')).toBeTruthy();
   expect(screen.getByText('Openers & opening bowler')).toBeTruthy();
-  expect(screen.getByText('Scoring options')).toBeTruthy();
   expect(screen.getByRole('radio', { name: `${kings} won the toss`, selected: true })).toBeTruthy();
   expect(screen.getByText(`${kings} will bat first`)).toBeTruthy();
   expect(screen.getAllByText('Ready')).toHaveLength(2);
-  const opener = playerName(initialSetup, 'KK-0');
-  expect(screen.getByText(`${opener} and ${playerName(initialSetup, 'KK-1')} open · ${playerName(initialSetup, 'CS-10')} bowls first`)).toBeTruthy();
+  expect(screen.getByRole('button', { name: `Choose Striker: ${playerName(initialSetup, 'KK-0')}` })).toBeTruthy();
+  expect(screen.getByRole('button', { name: `Choose Bowler: ${playerName(initialSetup, 'CS-10')}` })).toBeTruthy();
+  expect(screen.getByText('Batting')).toBeTruthy();
+  expect(screen.getByText('Bowling')).toBeTruthy();
+  // The toss is chosen on this screen, so no side is marked as its winner.
+  expect(screen.queryByText(/Won toss/)).toBeNull();
 });
 
 it('changes the toss and the decision, which decides who bats first', async () => {
@@ -50,7 +53,7 @@ it('changes the toss and the decision, which decides who bats first', async () =
 
 it('swaps the striker and non-striker in one tap, and starts the match', async () => {
   await show();
-  await fireEvent.press(screen.getByText('Swap striker and non-striker'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Swap striker and non-striker' }));
   expect([mockSetup.strikerId, mockSetup.nonStrikerId]).toEqual(['KK-1', 'KK-0']);
   await fireEvent.press(screen.getByText('Start match'));
   expect(mockDispatch).toHaveBeenCalledWith({ type: 'start', id: 'event' });
@@ -62,4 +65,17 @@ it('leaves out the playing XI step in a tournament, whose sides were picked at t
   await show();
   expect(screen.queryByText('Playing XI')).toBeNull();
   expect(screen.getByText('Openers & opening bowler')).toBeTruthy();
+});
+
+it('keeps a friendly whose toss is done to the openers: no steps, no toss sentence, the toss winner marked', async () => {
+  mockSetup = { ...initialSetup, preset: true, tossWinner: 'CS', decision: 'bowl' };
+  await show();
+  expect(screen.getByText('Openers')).toBeTruthy();
+  expect(screen.queryByText('Toss')).toBeNull();
+  expect(screen.queryByText('Openers & opening bowler')).toBeNull();
+  expect(screen.queryByText(/won the toss and chose/)).toBeNull();
+  expect(screen.getByText('Bowling · Won toss')).toBeTruthy();
+  expect(screen.getByText('Batting')).toBeTruthy();
+  expect(screen.getByRole('header', { name: kings })).toBeTruthy();
+  expect(screen.getByText('For the wagon wheel')).toBeTruthy();
 });

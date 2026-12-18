@@ -1,6 +1,6 @@
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect } from 'react-native-svg';
 
-/** The coloured artwork for the + menu choices, ported from assets/logo/{cricket-cup,friendly-match,test-match}.svg. */
+/** Coloured artwork ported from assets/logo: the + menu choices, and the bat and ball used beside players. */
 type Props = { size?: number };
 
 export function CupIcon({ size = 36 }: Props) {
@@ -40,6 +40,39 @@ export function TestIcon({ size = 36 }: Props) {
       <Circle cx="12" cy="12" r="9" fill="#B91C1C" stroke="#7F1D1D" strokeWidth={1.5} />
       <Path d="M5.5 7.5Q12 11 16.5 18.5" stroke="#FFFFFF" strokeWidth={1.4} strokeLinecap="round" strokeDasharray="2 2.2" />
       <Path d="M7.5 5.5Q14 9 18.5 16.5" stroke="#FFFFFF" strokeWidth={1.4} strokeLinecap="round" strokeDasharray="2 2.2" />
+    </Svg>
+  );
+}
+
+/** A cricket bat, ported from assets/logo/bat-logo.svg. */
+export function BatIcon({ size = 24 }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 297 297">
+      <Path fill="#A56849" d="M48.315,203.357l1.376,6.88c1.409,7.042-0.796,14.321-5.874,19.399l-38.95,38.949c-6.259,6.259-6.473,16.253-0.677,22.79l70.541-70.54l-26.321-26.321C47.777,197.383,47.722,200.39,48.315,203.357z" />
+      <Path fill="#935733" d="M259.783,5.651c-7.534-7.534-19.749-7.534-27.283,0L54.189,183.958c-2.939,2.939-4.907,6.616-5.778,10.556l26.321,26.321L274.852,20.719L259.783,5.651z" />
+      <Path fill="#935733" d="M4.191,291.376c0.223,0.251,0.436,0.508,0.677,0.749c6.5,6.5,17.039,6.5,23.539,0l38.95-38.949c5.078-5.078,12.358-7.282,19.4-5.873l6.88,1.376c2.967,0.594,5.974,0.538,8.843-0.096l-27.747-27.748L4.191,291.376z" />
+      <Path fill="#794C2B" d="M291.347,64.498c7.534-7.534,7.534-19.749,0-27.283l-16.495-16.495L74.732,220.835l27.747,27.748c3.94-0.871,7.618-2.839,10.556-5.778L291.347,64.498z" />
+    </Svg>
+  );
+}
+
+const SEAM_STITCH = { stroke: '#FFECB3', strokeWidth: 5, strokeDasharray: '23 12' } as const;
+
+/** A red cricket ball with its seam, ported from assets/logo/ball-logo.svg. */
+export function CricketBallIcon({ size = 24 }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="56 56 400 400">
+      <Defs>
+        <ClipPath id="ball"><Circle cx="256" cy="256" r="200" /></ClipPath>
+      </Defs>
+      <Circle cx="256" cy="256" r="200" fill="#E53935" />
+      <G clipPath="url(#ball)">
+        {[204.5, 218.5, 293.5, 307.5].map((x) => <Line key={x} x1={x} y1="64" x2={x} y2="448" {...SEAM_STITCH} />)}
+        <Rect x="241.255" y="49.366" width="29.49" height="413.494" fill="#C62828" />
+        <Line x1="241.255" y1="56" x2="241.255" y2="456" {...SEAM_STITCH} />
+        <Line x1="270.745" y1="56" x2="270.745" y2="456" {...SEAM_STITCH} />
+      </G>
+      <Circle cx="256" cy="256" r="193" fill="none" stroke="#424242" strokeWidth={14} />
     </Svg>
   );
 }
