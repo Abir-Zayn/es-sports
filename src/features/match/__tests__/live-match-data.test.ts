@@ -47,7 +47,7 @@ describe('live view of the seeded completed match', () => {
   });
 
   it('names only the player of the match, with their team', () => {
-    expect(view.topPlayers.map((p) => p.title)).toEqual(['PLAYER OF THE MATCH']);
+    expect(view.topPlayers.map((p) => p.title)).toEqual(['Player of the match']);
     for (const p of view.topPlayers) expect(['Halishahar Strikers', 'Agrabad Tigers']).toContain(p.team.name);
   });
 });

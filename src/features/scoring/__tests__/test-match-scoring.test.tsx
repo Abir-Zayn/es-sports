@@ -108,8 +108,11 @@ describe('scoring a Test match', () => {
     expect(screen.getByText('Kings won by 13 runs')).toBeTruthy();
     expect(screen.getByText('10 & 6')).toBeTruthy();
     expect(screen.getByText('2 & 1')).toBeTruthy();
-    expect(screen.getAllByText('Kings · 2nd innings')).toHaveLength(2);
+    // The summary compares the innings in pairs, so the 2nd innings is named in the worm, the wickets and the stands.
+    expect(screen.getAllByText('Kings · 2nd innings')).toHaveLength(3);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Innings' }));
+    expect(screen.getAllByText('Kings · 2nd innings')).toHaveLength(1);
     expect(screen.queryByRole('tab', { name: 'Careers' })).toBeNull();
-    expect(screen.getByText('PLAYER OF THE MATCH')).toBeTruthy();
+    expect(screen.getByText('Player of the match')).toBeTruthy();
   });
 });

@@ -108,10 +108,17 @@ describe('scoring a friendly to the end', () => {
     await render(<Played />, { wrapper });
     expect(await screen.findByText('Match summary')).toBeTruthy();
     expect(screen.getAllByText('Kings won by 10 runs').length).toBeGreaterThan(0);
-    expect(screen.getByLabelText('PLAYER OF THE MATCH: King 4, 3/0 (0.3), Kings')).toBeTruthy();
+    expect(screen.getByLabelText('Player of the match: King 4, 3/0 (0.3), Kings')).toBeTruthy();
     expect(screen.queryByLabelText(/^BEST (BATTER|BOWLER)/)).toBeNull();
+    // The summary tab compares the sides: the worm, the fall of wickets and the stands.
+    expect(screen.getByLabelText('Kings: 10/0. Strikers: 0/3')).toBeTruthy();
+    expect(screen.getByLabelText('Striker, 3-0 after 0.3 overs')).toBeTruthy();
+    expect(screen.getByLabelText('1st wicket, King & King, 10 runs')).toBeTruthy();
+    expect(screen.queryByLabelText(/^King 1, 10 runs off/)).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Shot map' }));
     expect(screen.getByLabelText('Off side: 4 runs from 1 shots, 40 percent')).toBeTruthy();
     expect(screen.getByLabelText('Straight / V: 6 runs from 1 shots, 60 percent')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Careers' }));
     expect(screen.getByLabelText('King 1: highest 10*, 1 matches, 0 wickets, average -')).toBeTruthy();
   });
 
@@ -122,10 +129,12 @@ describe('scoring a friendly to the end', () => {
       return <MatchResultScreen />;
     }
     await render(<Played />, { wrapper });
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Innings' }));
     // One batting card per team, so each run is credited to its batter and side.
     expect(await screen.findByLabelText('King 1, 10 runs off 6 balls, 1 fours, 1 sixes, not out')).toBeTruthy();
     expect(screen.getByLabelText('Striker 1, 0 runs off 1 balls, 0 fours, 0 sixes')).toBeTruthy();
 
+    await fireEvent.press(screen.getByRole('tab', { name: 'Shot map' }));
     // The shot map opens on the side that batted first, with a count on each filter.
     expect(screen.getByLabelText('Shot map: 2 shots for Kings')).toBeTruthy();
     expect(screen.getByRole('tab', { name: '4s · 1' })).toBeTruthy();

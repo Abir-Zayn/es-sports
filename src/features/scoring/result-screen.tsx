@@ -1,14 +1,12 @@
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import Info from 'lucide-react-native/icons/info';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
 import { MatchResultSummaryCard } from '@/features/match/components/match-result-summary-card';
 import { UnderlineTabs, type UnderlineTabItem } from '@/features/match/components/match-tabs';
 import { careerOf, useLedger } from '@/features/profile/career-ledger';
 import { addPerformances, emptyCareer } from '@/lib/career-stats';
-import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, radius, shadows, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
 import { sideOf } from './data/sides';
@@ -19,9 +17,12 @@ import { oversLabel } from './engine/score-delivery';
 import { useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 import { BattingTables } from './result/batting-tables';
-import { InningsBreakdown } from './result/innings-breakdown';
 import { inningsSides } from './result/innings-sides';
 import { topPlayersOf } from './result/top-players';
+import { summaryInnings } from './result/summary-data';
+import { WormChart } from './result/worm-chart';
+import { WicketsCompare } from './result/wickets-compare';
+import { PartnershipsCompare } from './result/partnerships-compare';
 import { teamOf, wagonBattersOf } from './result/shot-map-data';
 import { ShotMapCard } from '@/features/match/components/shot-map/shot-map-card';
 import { computeResult, formatMatchResult } from './data/match-result';
@@ -29,22 +30,22 @@ import { useTranslation } from '@/i18n';
 
 type SummaryTab = 'all' | 'standings' | 'wagon' | 'careers';
 
-/** The post-match summary screen: DAZN-style hero scoreboard, underline tabs, innings table, shot map, and career updates. */
+/** The post-match summary: result card, then tabs: the worm, fall of wickets and partnerships; batting cards; shot map; careers. */
 export function MatchResultScreen() {
-  const { score, savedId } = useScorer();
+  const { score, savedId, setup, audit } = useScorer();
   const routes = useScorerRoutes();
-  const { colors } = useTheme();
   const s = useThemedStyles(styles);
   const { t, locale } = useTranslation();
   const ledger = useLedger();
   const [tab, setTab] = useState<SummaryTab>('all');
   const result = useMemo(() => (score ? computeResult(score) : null), [score]);
   const lines = useMemo(() => (score ? matchPerformances(score) : []), [score]);
+  const summary = useMemo(() => (score ? summaryInnings(score, setup, audit, locale) : []), [score, setup, audit, locale]);
 
   if (!score || !result) {
     return (
       <ScorerFrame>
-        <ScorerHeader title={t('scoring.result.title')} onBack={routes.back} />
+        <ScorerHeader centered title={t('scoring.result.title')} onBack={routes.back} />
         <ScorerNotice>{t('scoring.result.waitSecondInnings')}</ScorerNotice>
         <Button label={t('scoring.wicket.backToScoring')} onPress={() => routes.replace('pad')} />
       </ScorerFrame>
@@ -65,50 +66,36 @@ export function MatchResultScreen() {
     ? addPerformances(emptyCareer, careerOf(ledger.filter((m) => m.matchId !== savedId), line.profileId).performances)
     : emptyCareer);
   const careers = rollupCareerStats(lines.filter((l) => l.profileId), before);
-  const showStandings = tab === 'all' || tab === 'standings';
-  const showWagon = tab === 'all' || tab === 'wagon';
   // Figures of a Test are not career figures, so there is nothing to show under Careers.
-  const showCareers = !test && (tab === 'all' || tab === 'careers');
+  const showCareers = !test && tab === 'careers';
 
   return (
     <ScorerFrame footer={<Button label={t('common.done')} onPress={routes.leave} />}>
-      <View style={s.topRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={routes.back}
-          style={({ pressed }) => [s.backBtn, pressed && s.pressed]}>
-          <ChevronLeft size={sizes.icon} color={colors.text} strokeWidth={2.2} />
-        </Pressable>
-        <Text accessibilityRole="header" style={s.topTitle} numberOfLines={1}>{t('scoring.result.title')}</Text>
-        <View style={s.topSpacer} />
-      </View>
+      <ScorerHeader centered title={t('scoring.result.title')} onBack={routes.back} />
+      <MatchResultSummaryCard headline={formatMatchResult(score, locale) ?? result.result_summary} topPlayers={topPlayersOf(score, locale)}
+        stacked={test}
+        teams={order.map((code) => ({
+          team: score.teams[code], score: sideScoreText(score, code) ?? t('testMatch.didNotBat'), won: result.winner_side === sideOf[code],
+          overs: oversLabel(sideInnings(score, code).reduce((sum, i) => sum + i.balls, 0)),
+        }))} />
       <View style={s.bleedTabs}>
-        <MatchResultSummaryCard headline={formatMatchResult(score, locale) ?? result.result_summary} topPlayers={topPlayersOf(score, locale)}
-          stacked={test}
-          teams={order.map((code) => ({
-            team: score.teams[code], score: sideScoreText(score, code) ?? t('testMatch.didNotBat'), won: result.winner_side === sideOf[code],
-            overs: oversLabel(sideInnings(score, code).reduce((sum, i) => sum + i.balls, 0)),
-          }))} />
         <UnderlineTabs tabs={summaryTabs} selected={tab} onSelect={setTab} />
       </View>
-      {showStandings ? (
-        <View style={s.section}>
-          <View style={s.sectionHead}>
-            <Text accessibilityRole="header" style={s.sectionTitle}>{t('scoring.result.inningsBreakdown')}</Text>
-            <Info size={sizes.iconSmall} color={colors.textMuted} strokeWidth={2} />
-          </View>
-          <InningsBreakdown sides={innings} teams={score.teams} />
-          <BattingTables sides={innings} teams={score.teams} />
-        </View>
+      {tab === 'all' ? (
+        <>
+          <WormChart innings={summary} teams={score.teams} />
+          <WicketsCompare innings={summary} teams={score.teams} />
+          <PartnershipsCompare innings={summary} teams={score.teams} />
+        </>
       ) : null}
-      {showWagon ? (
+      {tab === 'standings' ? <BattingTables sides={innings} teams={score.teams} /> : null}
+      {tab === 'wagon' ? (
         <ShotMapCard batters={wagonBattersOf(innings, score.teams)} teams={order.map((code) => teamOf(code, score.teams))}
           empty={(message) => <ScorerNotice>{message}</ScorerNotice>} />
       ) : null}
       {showCareers ? (
         <View style={s.section}>
-          <View style={s.sectionHead}>
-            <Text accessibilityRole="header" style={s.sectionTitle}>{t('scoring.result.careerUpdated')}</Text>
-            <Info size={sizes.iconSmall} color={colors.textMuted} strokeWidth={2} />
-          </View>
+          <Text accessibilityRole="header" style={s.sectionTitle}>{t('scoring.result.careerUpdated')}</Text>
           {careers.length > 0 ? (
             <View style={s.tableFlat}>
               <View style={[s.tableRow, s.tableHead]}>
@@ -144,14 +131,8 @@ export function MatchResultScreen() {
 }
 
 const styles = (c: Palette) => StyleSheet.create({
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: sizes.topBar },
-  backBtn: { width: dp(48), height: dp(48), borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginLeft: -spacing.md },
-  pressed: { transform: [{ scale: 0.95 }] },
-  topTitle: { ...typography.headlineLg, flex: 1, textAlign: 'center', color: c.text },
-  topSpacer: { width: dp(36) },
   bleedTabs: { marginHorizontal: -sizes.gutter },
   section: { gap: spacing.md },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sectionTitle: { ...typography.headlineMd, color: c.text },
   tableFlat: { backgroundColor: c.surface, borderRadius: radius.lg, paddingHorizontal: sizes.cardPaddingTight, ...shadows.card },
   tableRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, gap: spacing.sm },

@@ -1,11 +1,10 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { TeamScoreRow } from '@/components/match/team-score-row';
-import { InitialsAvatar, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { useTranslation } from '@/i18n';
-import { dp, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { radius, shadows, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 import type { TeamInfo } from '@/types/cricket';
 
 import { TopPlayersCard } from './top-players-card';
@@ -14,121 +13,35 @@ export type ResultTeamLine = { team: TeamInfo; score: string; overs: string; won
 
 type Props = {
   headline: string; teams: ResultTeamLine[]; topPlayers: TopPlayer[];
-  /** One full-width row per team, for a Test score that is too long to sit between two crests. */
+  /** A Test adds up innings, so its overs are left out of the row. */
   stacked?: boolean;
 };
 
-/** The finished match at a glance in DAZN hero style: responsive rounded gradient header, central scoreboard, and highlight rows. */
+/** The finished match in one card: the result first, then each side's score, then the player of the match. */
 export function MatchResultSummaryCard({ headline, teams, topPlayers, stacked = false }: Props) {
   const s = useThemedStyles(styles);
-  const { colors } = useTheme();
   const { t } = useTranslation();
-  const [first, second] = teams;
   const decided = teams.some((line) => line.won);
 
   return (
-    <View style={s.hero}>
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      >
-        <Defs>
-          <LinearGradient id="matchSummaryHeroGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-            <Stop offset="0%" stopColor={colors.primarySoft} stopOpacity="1" />
-            <Stop offset="55%" stopColor={colors.surfaceRaised} stopOpacity="0.95" />
-            <Stop offset="100%" stopColor={colors.background} stopOpacity="0.95" />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100" height="100" fill="url(#matchSummaryHeroGrad)" />
-      </Svg>
-
-      <View style={s.inner}>
-        {stacked ? (
-          <View style={s.stack}>
-            {teams.map((line) => <TeamScoreRow key={line.team.short + line.team.name} team={{ ...line.team, score: line.score, overs: '', batting: line.won || !decided }} />)}
+    <View style={s.card}>
+      <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={s.headline}>{headline}</Text>
+      <View style={s.teams}>
+        {teams.map((line) => (
+          <View key={line.team.short + line.team.name} accessible
+            accessibilityLabel={stacked ? `${line.team.name}, ${line.score}` : `${line.team.name}, ${line.score}, ${t('match.hero.oversA11y', { count: line.overs })}`}>
+            <TeamScoreRow team={{ ...line.team, score: line.score, overs: stacked ? '' : t('match.ovShort', { overs: line.overs }), batting: line.won || !decided }} />
           </View>
-        ) : first && second ? (
-          <View style={s.scoreboard}>
-            <View style={s.teamCol} accessible accessibilityLabel={`${first.team.name}, ${first.score}, ${t('match.hero.oversA11y', { count: first.overs })}`}>
-              <InitialsAvatar
-                label={first.team.short}
-                tone={first.team.tone}
-                imageUri={first.team.avatarUri}
-                size={dp(52)}
-                borderColor={first.won ? colors.primary : 'transparent'}
-                borderWidth={2}
-              />
-              <Text style={[s.teamName, first.won && s.winner]} numberOfLines={2}>
-                {first.team.name}
-              </Text>
-            </View>
-
-            <View style={s.centerCol}>
-              <Text muted style={s.oversLine}>
-                {t('match.ovShort', { overs: first.overs })} · {t('match.ovShort', { overs: second.overs })}
-              </Text>
-              <View style={s.scoreRow}>
-                <Text style={[s.scoreBig, !first.won && second.won && s.scoreDim]}>{first.score}</Text>
-                <Text style={s.scoreDash}>–</Text>
-                <Text style={[s.scoreBig, !second.won && first.won && s.scoreDim]}>{second.score}</Text>
-              </View>
-              <Text muted style={s.statusTag}>FT</Text>
-            </View>
-
-            <View style={s.teamCol} accessible accessibilityLabel={`${second.team.name}, ${second.score}, ${t('match.hero.oversA11y', { count: second.overs })}`}>
-              <InitialsAvatar
-                label={second.team.short}
-                tone={second.team.tone}
-                imageUri={second.team.avatarUri}
-                size={dp(52)}
-                borderColor={second.won ? colors.primary : 'transparent'}
-                borderWidth={2}
-              />
-              <Text style={[s.teamName, second.won && s.winner]} numberOfLines={2}>
-                {second.team.name}
-              </Text>
-            </View>
-          </View>
-        ) : null}
-
-        <View style={s.summaryBlock} accessibilityRole="header" accessibilityLiveRegion="polite">
-          <Text style={s.headline}>{headline}</Text>
-        </View>
-
-        <TopPlayersCard players={topPlayers} />
+        ))}
       </View>
+      <TopPlayersCard players={topPlayers} />
     </View>
   );
 }
 
 const styles = (c: Palette) =>
   StyleSheet.create({
-    hero: {
-      width: '100%',
-      overflow: 'hidden',
-      position: 'relative',
-    },
-    inner: {
-      paddingVertical: spacing.lg,
-      paddingHorizontal: sizes.gutter,
-      gap: spacing.lg,
-    },
-    stack: { gap: spacing.md },
-    scoreboard: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-    teamCol: { width: dp(96), alignItems: 'center', gap: spacing.sm },
-    teamName: { ...typography.labelMd, textAlign: 'center', color: c.text },
-    winner: { ...typography.headlineMd, color: c.text },
-    centerCol: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: dp(2), gap: spacing.xs },
-    oversLine: { ...typography.bodySm, fontVariant: ['tabular-nums'] },
-    scoreRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    scoreBig: { ...typography.numeralStat, color: c.text },
-    scoreDim: { color: c.textMuted },
-    scoreDash: { ...typography.displayMd, color: c.textMuted },
-    statusTag: typography.labelUppercase,
-    summaryBlock: { alignItems: 'center' },
-    headline: { ...typography.headlineMd, color: c.textMuted, textAlign: 'center' },
+    card: { backgroundColor: c.surface, borderRadius: radius.lg, padding: sizes.cardPaddingTight, gap: spacing.lg, ...shadows.card },
+    headline: { ...typography.headlineLg, color: c.text },
+    teams: { gap: spacing.md },
   });
