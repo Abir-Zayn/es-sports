@@ -180,3 +180,6 @@ graphify-out/
 
 # Separate web repo (essportsbd.com, own git history) checked out inside this folder
 /es-sports-web/
+
+# Serena (local code-navigation tool) project config
+.serena/
