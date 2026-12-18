@@ -77,8 +77,12 @@ describe('squad builder', () => {
     expect(await screen.findByText('Sumon Das')).toBeTruthy();
     expect(screen.getByText('Guest')).toBeTruthy();
     expect(screen.getByText('1/12 players')).toBeTruthy();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Share via apps' }));
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
-    expect(share.mock.calls[0][0]).toEqual({ message: expect.stringMatching(/^Owner Me added you to the Bayazid Blasters squad for HSF Premier League 2026! .*claim\//) });
+    expect(share.mock.calls[0][0]).toEqual({
+      title: 'Join Bayazid Blasters on ES Sports',
+      message: expect.stringMatching(/Owner Me invited you to join Bayazid Blasters in HSF Premier League 2026 on ES Sports.*https:\/\/essportsbd\.com\/join\?code=/s),
+    });
   });
 
   it('after the lock, asks why a player is removed and warns the organisers are alerted', async () => {

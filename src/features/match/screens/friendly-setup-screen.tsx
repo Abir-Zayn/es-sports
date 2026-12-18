@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, StepHeader, Text } from '@/components/ui';
+import { InviteShareSheet } from '@/features/invitations';
 import { createFriendlyMatch, FriendlySetupExpiredError } from '@/features/scoring/data/friendly-create';
 import { buildMatchRows, FRIENDLY_REF_PREFIX } from '@/features/scoring/data/match-rows';
 import { localEventId } from '@/features/scoring/local-id';
@@ -31,6 +32,7 @@ import { sweepOrphanTeamImagesDaily } from '../server/team-image-sweep';
 import { uploadTeamImage } from '../server/team-images';
 import { squadFromTeam, withTeam } from '../utils/existing-team';
 import { toScorerSetup } from '../utils/to-scorer-setup';
+import { useFriendlyGuestInvite } from '../utils/use-friendly-guest-invite';
 import type { FriendlyMatchSetup, FriendlySide, FriendlyTossResult } from '../types';
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : tGlobal('friendly.fallbackError'));
@@ -61,6 +63,7 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
   const [actionsFor, setActionsFor] = useState<FriendlySide | null>(null);
   const [squadFor, setSquadFor] = useState<FriendlySide | null>(null);
   const squadShown = useLastShown(squadFor);
+  const guestInvite = useFriendlyGuestInvite(me.name);
   const problems = friendlyProblems(setup, me.id);
   const shown = attempted ? problems : {};
   const inSquad = (userId: string) => sides.some((side) => setup[side].players.some((p) => p.userId === userId));
@@ -90,6 +93,7 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
     setTossing(false);
     setSaveError(null);
     matchId.current = localEventId();
+    guestInvite.resetInvites();
   }
 
   async function start(toss: FriendlyTossResult) {
@@ -167,14 +171,24 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
     </View>
     <FriendlySheets sheet={sheet} error={sheetError} meId={me.id} setup={setup} onClose={() => setSheet(null)}
       onAddMembers={(side, members) => { if (change((c) => members.reduce((next, { user, role }) => addPlayer(next, side, { id: localEventId(), name: user.name, role, userId: user.id, avatarUrl: user.avatarUrl }), c))) setSheet(null); }}
-      onAddGuest={(side, input) => { if (change((c) => addPlayer(c, side, { id: localEventId(), ...input }))) setSheet(null); }}
+      onAddGuest={(side, input) => {
+        const guestId = localEventId();
+        if (change((c) => addPlayer(c, side, { id: guestId, ...input }))) {
+          setSheet(null);
+          void guestInvite.openInvite(matchId.current, setup, side, {
+            id: guestId, name: input.name.trim(), role: input.role, userId: null, phone: input.phone.trim() || null, playing: true,
+          });
+        }
+      }}
       onPickScorer={(id) => { setSetup({ ...setup, assignedScorerId: id === me.id ? '' : id }); setSheet(null); }} />
     <FriendlySideActionsSheet side={actionsFor} setup={setup} onClose={() => setActionsFor(null)} onSearchTeams={setTeamFor} onUnlink={unlink}
       onFind={(side) => open({ kind: 'find', side })} onQuickAdd={(side) => open({ kind: 'guest', side })} addMe={addMe} onSquad={setSquadFor} />
     {squadShown ? <FriendlySquadSheet visible={squadFor !== null} title={t('friendly.team.squadTitle', { title: teamLabel(setup, squadShown) })} squad={setup[squadShown]}
-      error={sideError(squadShown)} onClose={() => setSquadFor(null)}
+      error={sideError(squadShown)} onClose={() => setSquadFor(null)} invitingId={guestInvite.invitingId}
+      onInviteGuest={(p) => { setSquadFor(null); void guestInvite.openInvite(matchId.current, setup, squadShown, p); }}
       onTogglePlaying={(p) => { try { setSetup(togglePlaying(setup, squadShown, p.id)); setNotice(null); } catch (error) { setNotice({ side: squadShown, message: errorText(error) }); } }}
       onRemove={(p) => setSetup(removePlayer(setup, squadShown, p.id))} /> : null}
+    <InviteShareSheet invite={guestInvite.activeInvite} onClose={guestInvite.closeInvite} />
     <ExistingTeamSheet visible={teamFor !== null} meId={me.id} otherTeamId={teamFor ? setup[teamFor === 'teamA' ? 'teamB' : 'teamA'].teamId : undefined}
       onClose={() => setTeamFor(null)}
       onPick={(team, members) => { if (teamFor) setSetup((c) => withTeam(c, teamFor, squadFromTeam(team, members, localEventId, playingLimits(kind).max))); setTeamFor(null); }} />

@@ -11,6 +11,7 @@ import { AnimatedSplash } from '@/components/splash/animated-splash';
 import { SnackbarHost } from '@/components/ui';
 import { accountState, isAccountActive, isSessionRevokedError } from '@/features/account';
 import { AuthProvider, signOut, useAuth } from '@/features/auth';
+import { PostAuthInvitePrompt } from '@/features/invitations';
 import { usePushNotifications } from '@/features/notifications';
 import { ProfileProvider } from '@/features/profile/profile-provider';
 import { useOutboxRecovery } from '@/features/scoring/use-outbox-recovery';
@@ -76,6 +77,7 @@ function AppShell() {
           <Stack.Screen name="terms" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="language" />
+          <Stack.Screen name="claim/[token]" />
           <Stack.Screen name="reset-password" />
           <Stack.Screen name="forgot-password" />
           <Stack.Protected guard={!session}>
@@ -113,7 +115,6 @@ function AppShell() {
             <Stack.Screen name="tournament/add-teams" />
             <Stack.Screen name="tournament/edit" />
             <Stack.Screen name="tournament/squad" />
-            <Stack.Screen name="claim/[token]" />
             <Stack.Screen name="tournament/schedule" />
             <Stack.Screen name="invitations" />
             <Stack.Screen name="notifications" />
@@ -135,6 +136,7 @@ function AppShell() {
         <AnimatedSplash ready={appReady} onShown={hideNativeSplash} onDone={endSplash} />
       )}
       {splashDone && appReady && active ? <AutoOpenWhatsNew /> : null}
+      {splashDone && appReady && active ? <PostAuthInvitePrompt /> : null}
       <SnackbarHost />
     </ProfileProvider>
   );

@@ -8,6 +8,7 @@ import { enLegal } from './legal';
 import { enMatch } from './match';
 import { enMatchFriendly } from './match-friendly';
 import { enNotifications } from './notifications';
+import { enPlayerInvites } from './player-invites';
 import { enProfile } from './profile';
 import { enScoring } from './scoring';
 import { enScoringHandover } from './scoring-handover';
@@ -24,6 +25,7 @@ export const en = {
   ...enCommunity,
   ...enHallOfFame,
   ...enNotifications,
+  ...enPlayerInvites,
   ...enMatch,
   ...enMatchFriendly,
   ...enScoring,

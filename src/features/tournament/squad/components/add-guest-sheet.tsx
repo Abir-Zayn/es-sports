@@ -18,6 +18,8 @@ type Props = {
   onClose: () => void;
   /** What happens after adding, under the fields. */
   note?: string;
+  /** Custom primary button label. */
+  submitLabel?: string;
 };
 
 const GUEST_NOTE = 'You can share a link with them next. When they join, they claim this profile and keep its stats.';
@@ -32,7 +34,7 @@ export function AddGuestSheet({ visible, onClose, ...form }: Props) {
   );
 }
 
-function GuestForm({ locked, adding, error, onAdd, note = GUEST_NOTE }: Omit<Props, 'visible' | 'onClose'>) {
+function GuestForm({ locked, adding, error, onAdd, note = GUEST_NOTE, submitLabel = 'Add to squad' }: Omit<Props, 'visible' | 'onClose'>) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<PlayerRole>('Batter');
@@ -48,7 +50,7 @@ function GuestForm({ locked, adding, error, onAdd, note = GUEST_NOTE }: Omit<Pro
         {note}
       </Text>
       <ErrorSnackbar message={error} />
-      <Button label="Add to squad" loading={adding} onPress={() => onAdd({ name, phone, role }, reason)} />
+      <Button label={submitLabel} loading={adding} onPress={() => onAdd({ name, phone, role }, reason)} />
     </>
   );
 }

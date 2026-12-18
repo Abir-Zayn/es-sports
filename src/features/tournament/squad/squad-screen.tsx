@@ -5,12 +5,12 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIconTile, Button, Card, Text } from '@/components/ui';
+import { InviteShareSheet, type InviteSharePayload } from '@/features/invitations';
 import { isUuid } from '@/features/scoring/data/uuid';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { UserSearchSheet } from '../roster/components/user-search-sheet';
 import { registrationStatus } from '../roster/registration';
-import { guestInviteMessage, shareText } from '../roster/share-invite';
 import { canManageSquad } from '../roster/squad-rules';
 import type { PlayerRole, Roster, RosterTeam, TournamentPlayer } from '../roster/types';
 import { rosterErrorText, useMe, useRoster } from '../roster/use-roster';
@@ -75,6 +75,7 @@ function SquadBody({ roster, team, meId }: { roster: Roster; team: RosterTeam; m
   const styles = useThemedStyles(createStyles);
   const actions = useSquadActions(roster.tournamentId, team.id, meId);
   const [sheet, setSheet] = useState<OpenSheet>(null);
+  const [shareInvite, setShareInvite] = useState<InviteSharePayload | null>(null);
   const [role, setRole] = useState<PlayerRole>('Batter');
   const [reason, setReason] = useState('');
   const canManage = canManageSquad(roster, team, meId);
@@ -92,7 +93,13 @@ function SquadBody({ roster, team, meId }: { roster: Roster; team: RosterTeam; m
   function share(player: TournamentPlayer) {
     if (!player.claimToken) return;
     const ownerName = team.owner?.user.name ?? 'Your team owner';
-    void shareText(guestInviteMessage({ ownerName, teamName: team.name, tournamentName: roster.tournamentName, token: player.claimToken }));
+    setShareInvite({
+      code: player.claimToken,
+      inviterName: ownerName,
+      guestName: player.name,
+      teamName: team.name,
+      contextName: roster.tournamentName,
+    });
   }
 
   return (
@@ -168,6 +175,7 @@ function SquadBody({ roster, team, meId }: { roster: Roster; team: RosterTeam; m
         onRemove={(why) => sheet?.kind === 'remove' && remove.mutate({ playerId: sheet.player.id, reason: why }, { onSuccess: close })}
         onClose={close}
       />
+      <InviteShareSheet invite={shareInvite} onClose={() => setShareInvite(null)} />
     </>
   );
 }

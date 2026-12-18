@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { useState } from 'react';
@@ -7,14 +7,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
+import { InviteShareSheet, playerInviteErrorText, type InviteSharePayload } from '@/features/invitations';
 import { searchPlayers, suggestPlayers } from '@/features/match/server/search-players';
+import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
 import { tournamentErrorText } from '../../data/tournament-errors';
 import { UserSearchSheet } from '../../roster/components/user-search-sheet';
-import { rosterKey } from '../../roster/use-roster';
+import { AddGuestSheet } from '../components/add-guest-sheet';
 import { CandidateRow } from './candidate-row';
-import { addServerSquadPlayers, canEditSquad, fetchServerSquad, saveServerSquad, serverSquadKey, squadSaveProblem, type ServerSquad } from './squad-server';
+import { PendingInvitesCard } from './pending-invites-card';
+import { canEditSquad, fetchServerSquad, serverSquadKey, squadSaveProblem, type ServerSquad } from './squad-server';
+import { useServerSquadActions } from './use-server-squad-actions';
 
 type Props = { tournamentId: string; teamId: string };
 
@@ -28,7 +32,9 @@ export function ServerSquadScreen({ tournamentId, teamId }: Props) {
   const styles = useThemedStyles(createStyles);
   const meId = useAuth().session?.user.id ?? '';
   const squad = useQuery({
-    queryKey: serverSquadKey(tournamentId, teamId), queryFn: () => fetchServerSquad(tournamentId, teamId, meId), enabled: Boolean(meId),
+    queryKey: serverSquadKey(tournamentId, teamId),
+    queryFn: () => fetchServerSquad(tournamentId, teamId, meId),
+    enabled: Boolean(meId),
   });
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   return (
@@ -48,43 +54,40 @@ export function ServerSquadScreen({ tournamentId, teamId }: Props) {
           {squad.isError ? <Button label="Try again" variant="secondary" onPress={() => void squad.refetch()} /> : null}
         </View>
       ) : (
-        <SquadPicker squad={squad.data} tournamentId={tournamentId} teamId={teamId} />
+        <SquadPicker squad={squad.data} tournamentId={tournamentId} teamId={teamId} meId={meId} />
       )}
     </View>
   );
 }
 
-function SquadPicker({ squad, tournamentId, teamId }: { squad: ServerSquad; tournamentId: string; teamId: string }) {
+function SquadPicker({ squad, tournamentId, teamId, meId }: { squad: ServerSquad; tournamentId: string; teamId: string; meId: string }) {
   const insets = useSafeAreaInsets();
   const styles = useThemedStyles(createStyles);
-  const queryClient = useQueryClient();
-  // Null until the manager changes something; the saved squad shows until then.
+  const { t } = useTranslation();
+  const inviterName = squad.candidates.find((c) => c.profileId === meId)?.name ?? '';
   const [draft, setDraft] = useState<string[] | null>(null);
   const selected = draft ?? squad.selectedIds;
   const editable = canEditSquad(squad.myRole, squad.isOrganiser);
   const [finding, setFinding] = useState(false);
+  const [quickAdding, setQuickAdding] = useState(false);
+  const [shareInvite, setShareInvite] = useState<InviteSharePayload | null>(null);
   const dirty = draft !== null && !sameIds(draft, squad.selectedIds);
   const problem = squadSaveProblem(squad, selected);
-  const save = useMutation({
-    mutationFn: () => saveServerSquad(tournamentId, teamId, selected),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: serverSquadKey(tournamentId, teamId) });
-      void queryClient.invalidateQueries({ queryKey: rosterKey(tournamentId) });
-      setDraft(null);
-    },
-  });
-  // The organiser adds anyone on ES Sports straight to the team and squad; no invite is sent.
-  const add = useMutation({
-    mutationFn: (profileIds: string[]) => addServerSquadPlayers(tournamentId, teamId, profileIds),
-    onSuccess: async (_, profileIds) => {
-      setDraft((current) => (current ? [...current, ...profileIds.filter((id) => !current.includes(id))] : null));
+  const { pendingInvites, save, add, quickInvite, revoke } = useServerSquadActions({
+    tournamentId,
+    teamId,
+    editable,
+    onSaved: () => setDraft(null),
+    onAddedPlayers: (ids) => {
+      setDraft((cur) => (cur ? [...cur, ...ids.filter((id) => !cur.includes(id))] : null));
       setFinding(false);
-      await queryClient.invalidateQueries({ queryKey: serverSquadKey(tournamentId, teamId) });
-      void queryClient.invalidateQueries({ queryKey: rosterKey(tournamentId) });
     },
-    onError: async () => {
-      await queryClient.invalidateQueries({ queryKey: serverSquadKey(tournamentId, teamId) });
-      void queryClient.invalidateQueries({ queryKey: rosterKey(tournamentId) });
+    onInvited: (created) => {
+      setQuickAdding(false);
+      setShareInvite({
+        code: created.code, inviterName, guestName: created.guestName,
+        teamName: created.teamName, contextName: created.contextName,
+      });
     },
   });
   const toggle = (id: string) => {
@@ -106,8 +109,22 @@ function SquadPicker({ squad, tournamentId, teamId }: { squad: ServerSquad; tour
         {editable && pastDeadline ? <Text variant="caption" muted>Registration has closed. Changes still save, and the organisers are told.</Text> : null}
         {editable ? null : <Text variant="caption" muted>Only the team owner or an admin can change the squad.</Text>}
       </Card>
-      {squad.isOrganiser ? (
-        <Button label="Add players" disabled={full || save.isPending} onPress={() => { add.reset(); setFinding(true); }} />
+      {editable ? (
+        <View style={styles.addRow}>
+          {squad.isOrganiser ? (
+            <View style={styles.flex}>
+              <Button label="Add players" disabled={full || save.isPending} onPress={() => { add.reset(); setFinding(true); }} />
+            </View>
+          ) : null}
+          <View style={styles.flex}>
+            <Button
+              label={t('playerInvites.quickAdd')}
+              variant={squad.isOrganiser ? 'secondary' : 'primary'}
+              disabled={full || save.isPending}
+              onPress={() => { quickInvite.reset(); setQuickAdding(true); }}
+            />
+          </View>
+        </View>
       ) : null}
       {squadMembers.length === 0 ? (
         <Text muted>{squad.isOrganiser ? 'No players in the squad yet. Add players above.' : 'No players in the squad yet.'}</Text>
@@ -125,11 +142,19 @@ function SquadPicker({ squad, tournamentId, teamId }: { squad: ServerSquad; tour
           ))}
         </Card>
       )}
+      {editable ? (
+        <PendingInvitesCard
+          invites={pendingInvites.data ?? []}
+          revokingId={revoke.isPending ? (revoke.variables ?? null) : null}
+          onShare={(inv) => setShareInvite({ code: inv.code, inviterName, guestName: inv.guestName, teamName: inv.teamName, contextName: inv.contextName })}
+          onRevoke={(inv) => revoke.mutate(inv.id)}
+        />
+      ) : null}
       {problem && dirty ? <Text accessibilityRole="alert" style={styles.error}>{problem}</Text> : null}
-      <ErrorSnackbar message={save.isError ? tournamentErrorText(save.error) : null} />
+      <ErrorSnackbar message={save.isError ? tournamentErrorText(save.error) : revoke.isError ? playerInviteErrorText(revoke.error) : null} />
       {editable ? (
         <View style={styles.actions}>
-          <Button label="Save squad" loading={save.isPending} disabled={!dirty || Boolean(problem)} onPress={() => save.mutate()} />
+          <Button label="Save squad" loading={save.isPending} disabled={!dirty || Boolean(problem)} onPress={() => save.mutate(selected)} />
           {dirty ? <Button label="Undo changes" variant="secondary" disabled={save.isPending} onPress={() => { save.reset(); setDraft(null); }} /> : null}
         </View>
       ) : null}
@@ -148,6 +173,17 @@ function SquadPicker({ squad, tournamentId, teamId }: { squad: ServerSquad; tour
         onInviteMany={(users) => add.mutate(users.map((u) => u.id))}
         onClose={() => setFinding(false)}
       />
+      <AddGuestSheet
+        visible={quickAdding}
+        locked={false}
+        adding={quickInvite.isPending}
+        error={quickInvite.isError ? playerInviteErrorText(quickInvite.error) : null}
+        note={t('playerInvites.quickAddTournamentNote')}
+        submitLabel={t('playerInvites.addAndInvite')}
+        onAdd={(input) => quickInvite.mutate(input)}
+        onClose={() => setQuickAdding(false)}
+      />
+      <InviteShareSheet invite={shareInvite} onClose={() => setShareInvite(null)} />
     </ScrollView>
   );
 }
@@ -163,6 +199,8 @@ const createStyles = (colors: Palette) =>
     status: { paddingVertical: spacing.xxl },
     failed: { alignItems: 'center', gap: spacing.md, padding: spacing.xl },
     summary: { gap: spacing.sm },
+    addRow: { flexDirection: 'row', gap: spacing.sm },
+    flex: { flex: 1 },
     list: { paddingHorizontal: sizes.cardPaddingTight },
     count: { ...typography.headlineMd, fontVariant: ['tabular-nums'] },
     actions: { gap: spacing.sm },
