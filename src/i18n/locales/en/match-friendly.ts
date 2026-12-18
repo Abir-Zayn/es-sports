@@ -1,6 +1,7 @@
 export const enMatchFriendly = {
   'friendly.title': 'Friendly Match Setup',
   'friendly.sectionFormat': 'Format',
+  'friendly.sectionGround': 'Ground (optional)',
   'friendly.sectionScorer': 'Scorer',
   'friendly.teamA': 'Team A',
   'friendly.teamB': 'Team B',

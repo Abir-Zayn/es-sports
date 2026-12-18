@@ -1,15 +1,11 @@
 import { draftSchema, emptyDraft, validateDraft } from '../draft';
 import { draftToPayload } from '../../data/tournament-writes';
-import { describeRules, squadRulesProblem } from '../squad-formats';
+import { squadRulesProblem } from '../squad-formats';
 
 const valid = { ...emptyDraft, name: 'City Cup', city: 'Chattogram', venue: 'Main Ground', startDate: '2030-11-03', endDate: '2030-11-05' };
 const today = '2030-11-01';
 
 describe('side formats', () => {
-  it('describes the sizes', () => {
-    expect(describeRules({ playersPerSide: 8, minSquad: 10, maxSquad: 12 })).toBe('8 a side · squads of 10 to 12');
-  });
-
   it('accepts sizes that fit together and explains those that do not', () => {
     expect(squadRulesProblem({ playersPerSide: 7, minSquad: 9, maxSquad: 11 })).toBeNull();
     expect(squadRulesProblem({ playersPerSide: 5, minSquad: 8, maxSquad: 10 })).toMatch(/6 to 11 players a side/);

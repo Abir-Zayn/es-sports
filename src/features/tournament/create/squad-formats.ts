@@ -18,8 +18,3 @@ export function squadRulesProblem({ playersPerSide, minSquad, maxSquad }: SquadR
   if (maxSquad > squadMax) return `Squads are limited to ${squadMax} players.`;
   return null;
 }
-
-/** "6 a side · squads of 8 to 10". */
-export function describeRules({ playersPerSide, minSquad, maxSquad }: SquadRules): string {
-  return `${playersPerSide} a side · squads of ${minSquad} to ${maxSquad}`;
-}

@@ -35,8 +35,8 @@ export function TestFormatCard({ days, overs, onDays, onOvers }: FormatProps) {
 
 type VenueProps = { userId: string; location: SavedLocation; onChange: (location: SavedLocation) => void };
 
-/** Where the Test is played, from the same shared grounds tournaments use. */
-export function TestVenueCard({ userId, location: { city, venue }, onChange }: VenueProps) {
+/** Where the match is played (optional), from the same shared grounds tournaments use. */
+export function GroundCard({ userId, location: { city, venue }, onChange }: VenueProps) {
   const client = useQueryClient();
   const saved = useQuery({ queryKey: savedLocationsKey(userId), queryFn: () => loadSavedLocations(userId), enabled: Boolean(userId) });
   const pick = (location: SavedLocation) => {

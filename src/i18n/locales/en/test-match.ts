@@ -1,7 +1,6 @@
 export const enTestMatch = {
   'testMatch.title': 'Test Match Setup',
   'testMatch.name': 'Test match',
-  'testMatch.sectionVenue': 'Venue (optional)',
   'testMatch.daysLabel': 'Days',
   'testMatch.dayOne': '{{count}} day',
   'testMatch.dayMany': '{{count}} days',

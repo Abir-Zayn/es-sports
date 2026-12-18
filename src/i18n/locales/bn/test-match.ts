@@ -3,7 +3,6 @@ import type { enTestMatch } from '../en/test-match';
 export const bnTestMatch: Record<keyof typeof enTestMatch, string> = {
   'testMatch.title': 'টেস্ট ম্যাচ সেটআপ',
   'testMatch.name': 'টেস্ট ম্যাচ',
-  'testMatch.sectionVenue': 'ভেন্যু (ঐচ্ছিক)',
   'testMatch.daysLabel': 'দিন',
   'testMatch.dayOne': '{{count}} দিন',
   'testMatch.dayMany': '{{count}} দিন',
