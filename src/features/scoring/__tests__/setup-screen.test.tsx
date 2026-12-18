@@ -54,7 +54,7 @@ it('swaps the striker and non-striker in one tap, and starts the match', async (
   expect([mockSetup.strikerId, mockSetup.nonStrikerId]).toEqual(['KK-1', 'KK-0']);
   await fireEvent.press(screen.getByText('Start match'));
   expect(mockDispatch).toHaveBeenCalledWith({ type: 'start', id: 'event' });
-  expect(mockReplace).toHaveBeenCalledWith('pad');
+  expect(mockReplace).toHaveBeenCalledWith('intro');
 });
 
 it('leaves out the playing XI step in a tournament, whose sides were picked at the start', async () => {

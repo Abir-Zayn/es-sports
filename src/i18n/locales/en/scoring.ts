@@ -191,4 +191,14 @@ export const enScoring = {
   'scoring.over.yetToBowl': 'Yet to bowl',
   'scoring.over.showBowlers': 'Show bowlers',
   'scoring.over.showAllXi': 'Choose from all playing XI',
+
+  'scoring.intro.friendlyMatch': 'Friendly Match',
+  'scoring.intro.testMatch': 'Test Match',
+  'scoring.intro.tournamentMatch': 'Tournament Match',
+  'scoring.intro.matchDate': 'Match Date',
+  'scoring.intro.location': 'Location',
+  'scoring.intro.overs': 'Overs',
+  'scoring.intro.stage': 'Stage',
+  'scoring.intro.vs': 'VS',
+  'scoring.intro.startScoring': 'Start Scoring',
 } as const;

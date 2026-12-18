@@ -3,7 +3,7 @@ import { t } from '@/i18n';
 import { MIN_SIDE } from '../engine/create-innings';
 import { newSession, type ScorerSession } from '../session-reducer';
 import { computeResult } from './match-result';
-import { canScoreMatch, fetchEvents, fetchPlayers, findMatch, isUuid } from './match-repository';
+import { canScoreMatch, fetchEvents, fetchPlayers, fetchTournamentIntroMeta, findMatch, isUuid } from './match-repository';
 import { FRIENDLY_REF_PREFIX, setupFromRows } from './match-rows';
 import { outboxes } from './outboxes';
 import { replayEvents } from './replay';
@@ -46,14 +46,20 @@ export async function loadScorer(routeId: string, userId: string): Promise<Loade
   if (!(await canScoreMatch(match.id))) throw new Error(t('scoring.errors.onlyAssignedScorer'));
   const outbox = outboxes.outboxFor(userId, match.id, match.fixture_ref ?? routeId);
   await outbox.flush();
-  const [players, events] = await Promise.all([fetchPlayers(match.id), fetchEvents(match.id)]);
+  const [players, events, tournamentMeta] = await Promise.all([
+    fetchPlayers(match.id),
+    fetchEvents(match.id),
+    match.tournament_id && typeof fetchTournamentIntroMeta === 'function'
+      ? fetchTournamentIntroMeta(match.tournament_id)
+      : Promise.resolve(null),
+  ]);
   if (match.status === 'scheduled' && (match.fixture_ref ?? '').startsWith(FRIENDLY_REF_PREFIX)) {
     const a = players.filter((player) => player.side === 'a' && player.in_playing_xi).length;
     const b = players.filter((player) => player.side === 'b' && player.in_playing_xi).length;
     if (a < MIN_SIDE || b < MIN_SIDE) throw new Error(t('scoring.errors.setupIncomplete'));
   }
   outbox.rebase(events.map((event) => event.id), match.score_head ?? null);
-  const session = replayEvents({ ...newSession(), setup: setupFromRows(match, players) }, events);
+  const session = replayEvents({ ...newSession(), setup: setupFromRows(match, players, tournamentMeta) }, events);
   const stored = match.status === 'completed' && session.score ? resultKey(computeResult(session.score)) : null;
   return {
     userId, matchId: match.id, fixtureRef: match.fixture_ref ?? routeId, session,

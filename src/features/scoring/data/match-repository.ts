@@ -52,6 +52,24 @@ export async function fetchPlayers(matchId: string): Promise<PlayerRow[]> {
   return data;
 }
 
+export type TournamentIntroMeta = { name: string | null; venue: string | null };
+
+/** Best-effort lookup of tournament name and ground for the match-start graphic. Never blocks scoring. */
+export async function fetchTournamentIntroMeta(tournamentId: string): Promise<TournamentIntroMeta | null> {
+  try {
+    const { data, error } = await supabase
+      .from('tournaments')
+      .select('name, venue, city')
+      .eq('id', tournamentId)
+      .maybeSingle<{ name: string | null; venue: string | null; city: string | null }>();
+    if (error || !data) return null;
+    const location = [data.venue?.trim(), data.city?.trim()].filter(Boolean).join(', ') || null;
+    return { name: data.name?.trim() || null, venue: location };
+  } catch {
+    return null;
+  }
+}
+
 /** The account the app is signed in as now, read from the stored session without a network call. */
 export async function signedInUserId(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();

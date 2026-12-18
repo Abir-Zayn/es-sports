@@ -193,4 +193,14 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.over.yetToBowl': 'এখনো বল করেননি',
   'scoring.over.showBowlers': 'বোলারদের দেখান',
   'scoring.over.showAllXi': 'মূল একাদশের সবাইকে দেখান',
+
+  'scoring.intro.friendlyMatch': 'প্রীতি ম্যাচ',
+  'scoring.intro.testMatch': 'টেস্ট ম্যাচ',
+  'scoring.intro.tournamentMatch': 'টুর্নামেন্ট ম্যাচ',
+  'scoring.intro.matchDate': 'ম্যাচের তারিখ',
+  'scoring.intro.location': 'ভেন্যু',
+  'scoring.intro.overs': 'ওভার',
+  'scoring.intro.stage': 'পর্ব',
+  'scoring.intro.vs': 'VS',
+  'scoring.intro.startScoring': 'স্কোরিং শুরু করুন',
 };
