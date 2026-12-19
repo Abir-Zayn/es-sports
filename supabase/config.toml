@@ -10,7 +10,7 @@ enabled = true
 port = 54321
 # Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
 # endpoints. `public` and `graphql_public` schemas are included by default.
-schemas = ["public", "graphql_public"]
+schemas = ["public", "graphql_public", "shop", "admin"]
 # Extra schemas to add to the search_path of every request.
 extra_search_path = ["public", "extensions"]
 # The maximum number of rows returns from a view, table, or stored procedure. Limits payload size
@@ -419,4 +419,8 @@ enabled = true
 verify_jwt = false
 
 [functions.purge-accounts]
+verify_jwt = false
+
+[functions.product-image-upload]
+# Off so the browser CORS preflight (sent without a token) gets through; the function checks admin.is_admin itself.
 verify_jwt = false
