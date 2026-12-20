@@ -16,7 +16,7 @@ import { SwitchRow } from './components/switch-row';
 import { SyncBadge } from './components/sync-badge';
 import { formatMatchResult } from './data/match-result';
 import { awaitingInnings, nextTarget } from './engine/match-outcome';
-import { applyDelivery } from './engine/score-delivery';
+import { applyDelivery, sixIsOut } from './engine/score-delivery';
 import { HandoverSection } from './handover/components/handover-section';
 import { localEventId, useScorer } from './scorer-provider';
 import type { DeliveryInput } from './types';
@@ -65,7 +65,7 @@ export function ScorerPadScreen() {
   </> : score.awaitingBowler ? <>
     <Button label={t('scoring.pad.chooseNextBowler')} onPress={() => routes.push('over')} />
     <Button label={undoLabel} variant="ghost" onPress={undo} />
-  </> : <ScoringKeypad disabled={disabled} canUndo={history.length > 0} onUndo={undo} onRuns={(runs) => record({ kind: 'runs', runs })}
+  </> : <ScoringKeypad disabled={disabled} canUndo={history.length > 0} onUndo={undo} onRuns={(runs) => runs === 6 && sixIsOut(score) ? routes.push('wicket', { six: '1' }) : record({ kind: 'runs', runs })}
     onWicket={() => routes.push('wicket')} onExtra={(label) => {
       if (label === 'DEAD') Alert.alert(t('scoring.pad.deadBallTitle'), t('scoring.pad.deadBallBody'));
       else setExtra(({ WD: 'wide', NB: 'no-ball', BYE: 'bye', LB: 'leg-bye' } as Record<string, ExtraKind>)[label]);

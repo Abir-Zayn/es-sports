@@ -136,6 +136,7 @@ export const bnMatch: Record<keyof typeof enMatch, string> = {
   'match.dismissal.stumped': 'স্টাম্পড {{fielder}} বো {{bowler}}',
   'match.dismissal.stumpedNoFielder': 'স্টাম্পড বো {{bowler}}',
   'match.dismissal.hitWicket': 'হিট উইকেট বো {{bowler}}',
+  'match.dismissal.sixOut': 'ছক্কায় আউট বো {{bowler}}',
   'match.dismissal.runOutFielder': 'রান আউট ({{fielder}})',
   'match.dismissal.runOut': 'রান আউট',
   'match.dismissal.out': 'আউট',

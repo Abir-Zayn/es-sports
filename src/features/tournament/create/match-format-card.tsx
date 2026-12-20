@@ -4,6 +4,7 @@ import DoorOpen from 'lucide-react-native/icons/door-open';
 import Hourglass from 'lucide-react-native/icons/hourglass';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import Repeat from 'lucide-react-native/icons/repeat';
+import Ruler from 'lucide-react-native/icons/ruler';
 import Shield from 'lucide-react-native/icons/shield';
 import Shirt from 'lucide-react-native/icons/shirt';
 import Timer from 'lucide-react-native/icons/timer';
@@ -36,7 +37,7 @@ function FormatSection({ title, note, error, children }: { title: string; note?:
   </View>;
 }
 
-/** How each match is played: its overs, its ball, and the fewest overs a bowler should bowl. */
+/** How each match is played: its overs, its ball, the fewest overs a bowler should bowl, and short pitch. */
 export function MatchRulesSection({ draft, onChange }: Props) {
   const styles = useThemedStyles(createStyles);
   const { colors } = useTheme();
@@ -65,6 +66,16 @@ export function MatchRulesSection({ draft, onChange }: Props) {
       </View>
       {minimum !== null ? <NumberStepperRow label="At least" icon={Hourglass} unit="overs per bowler" value={minimum} min={1} max={most}
         onChange={(value) => onChange('minOversPerBowler', value)} /> : null}
+      <CardDivider />
+      <View style={styles.row}>
+        <RowIcon icon={Ruler} />
+        <View style={styles.flex}>
+          <Text>Short pitch</Text>
+          <Text variant="caption" muted>{draft.shortPitch ? 'A six is out' : 'A six is 6 runs'}</Text>
+        </View>
+        <Switch accessibilityLabel="Short pitch" value={draft.shortPitch} onValueChange={(on) => onChange('shortPitch', on)}
+          trackColor={{ false: colors.outline, true: colors.primary }} thumbColor={colors.primaryText} />
+      </View>
     </SettingsCard>
   </FormatSection>;
 }

@@ -5,6 +5,7 @@ import Hourglass from 'lucide-react-native/icons/hourglass';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Repeat from 'lucide-react-native/icons/repeat';
+import Ruler from 'lucide-react-native/icons/ruler';
 import Shirt from 'lucide-react-native/icons/shirt';
 import Timer from 'lucide-react-native/icons/timer';
 import UserCog from 'lucide-react-native/icons/user-cog';
@@ -55,6 +56,7 @@ export function RealTournamentOverview({ tournament: t, staff, canManage, isOwne
           <SettingsRow icon={Timer} label="Match length" value={oversLabel(t.overs)} />
           {t.minOversPerBowler ? <SettingsRow icon={Hourglass} label="Overs per bowler" value={`At least ${t.minOversPerBowler}`} /> : null}
           <SettingsRow icon={CircleDot} label="Ball" value={t.ball} />
+          {t.shortPitch ? <SettingsRow icon={Ruler} label="Short pitch" value="A six is out" /> : null}
           {t.groupsPlanned > 1
             ? <SettingsRow icon={LayoutGrid} label="Groups" value={String(t.groupsPlanned)} />
             : <SettingsRow icon={Repeat} label="Format" value="Round robin" />}

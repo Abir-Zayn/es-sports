@@ -12,7 +12,7 @@ export type ScorerPage = keyof typeof paths;
 export function useScorerRoutes() {
   const router = useRouter();
   const { matchId, setup } = useScorer();
-  const push = (page: ScorerPage) => router.push({ pathname: paths[page], params: { id: matchId } });
+  const push = (page: ScorerPage, extra?: Record<string, string>) => router.push({ pathname: paths[page], params: { ...extra, id: matchId } });
   const replace = (page: ScorerPage) => router.replace({ pathname: paths[page], params: { id: matchId } });
   const back = () => router.canGoBack() ? router.back()
     : setup.preset ? router.replace('/matches') : router.replace({ pathname: '/match/[id]/info', params: { id: matchId } });

@@ -161,6 +161,8 @@ export type FriendlyMatchSetup = {
   location: { city: string; venue: string };
   /** The most overs one player may bowl, or null when the creator leaves the limit off. */
   oversPerBowler: number | null;
+  /** A six off the bat is out. Missing in drafts saved before the switch. */
+  shortPitch?: boolean;
   teamA: FriendlyTeamSquad;
   teamB: FriendlyTeamSquad;
   /** Account allowed to enter scores. The creator can always score as well. */

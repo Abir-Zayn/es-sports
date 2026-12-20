@@ -33,6 +33,7 @@ export function dismissalText(how: Dismissal | null, bowler: string, fielder: st
         ? translate(locale, 'match.dismissal.stumped', { fielder, bowler })
         : translate(locale, 'match.dismissal.stumpedNoFielder', { bowler });
     case 'Hit wicket': return translate(locale, 'match.dismissal.hitWicket', { bowler });
+    case 'Six out': return translate(locale, 'match.dismissal.sixOut', { bowler });
     case 'Run out':
       return fielder
         ? translate(locale, 'match.dismissal.runOutFielder', { fielder })

@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 
@@ -7,14 +8,14 @@ import { radius, sizes, spacing, typography, useThemedStyles, type Palette } fro
 
 import { ScorerChoice, ScorerFrame, ScorerGrid, ScorerHeader, ScorerNotice, ScorerSection } from './components/scorer-ui';
 import { FielderPicker } from './components/fielder-picker';
-import { allOutAt, applyDelivery, oversLabel } from './engine/score-delivery';
+import { allOutAt, applyDelivery, oversLabel, sixIsOut } from './engine/score-delivery';
 import { localEventId, useScorer } from './scorer-provider';
 import type { DeliveryInput, Dismissal } from './types';
 import { useScorerRoutes } from './use-scorer-routes';
 
 const dismissals: Dismissal[] = ['Bowled', 'Caught', 'LBW', 'Run out', 'Stumped', 'Hit wicket'];
 
-const DISMISSAL_KEY: Record<Dismissal, 'scoring.wicket.dismissal.bowled' | 'scoring.wicket.dismissal.caught' | 'scoring.wicket.dismissal.lbw' | 'scoring.wicket.dismissal.runOut' | 'scoring.wicket.dismissal.stumped' | 'scoring.wicket.dismissal.caughtAndBowled' | 'scoring.wicket.dismissal.hitWicket'> = {
+const DISMISSAL_KEY: Record<Dismissal, 'scoring.wicket.dismissal.bowled' | 'scoring.wicket.dismissal.caught' | 'scoring.wicket.dismissal.lbw' | 'scoring.wicket.dismissal.runOut' | 'scoring.wicket.dismissal.stumped' | 'scoring.wicket.dismissal.caughtAndBowled' | 'scoring.wicket.dismissal.hitWicket' | 'scoring.wicket.dismissal.sixOut'> = {
   Bowled: 'scoring.wicket.dismissal.bowled',
   Caught: 'scoring.wicket.dismissal.caught',
   LBW: 'scoring.wicket.dismissal.lbw',
@@ -22,6 +23,7 @@ const DISMISSAL_KEY: Record<Dismissal, 'scoring.wicket.dismissal.bowled' | 'scor
   Stumped: 'scoring.wicket.dismissal.stumped',
   'Caught & bowled': 'scoring.wicket.dismissal.caughtAndBowled',
   'Hit wicket': 'scoring.wicket.dismissal.hitWicket',
+  'Six out': 'scoring.wicket.dismissal.sixOut',
 };
 
 export function WicketScreen() {
@@ -30,7 +32,9 @@ export function WicketScreen() {
   const s = useThemedStyles(styles);
   const { t } = useTranslation();
   const [outId, setOutId] = useState(score?.strikerId ?? '');
-  const [dismissal, setDismissal] = useState<Dismissal>(score?.freeHit ? 'Run out' : 'Caught');
+  // The 6 key of a short-pitch match opens this screen with the six already chosen.
+  const six = useLocalSearchParams<{ six?: string }>().six === '1' && !!score && sixIsOut(score);
+  const [dismissal, setDismissal] = useState<Dismissal>(six ? 'Six out' : score?.freeHit ? 'Run out' : 'Caught');
   const available = score ? Object.values(score.batters).filter((p) => !p.out && ![score.strikerId, score.nonStrikerId].includes(p.id)) : [];
   const [nextBatterId, setNextBatterId] = useState(available[0]?.id ?? '');
   const [fielderId, setFielderId] = useState(score ? Object.values(score.bowlers).find((p) => p.role.includes('rounder'))?.id ?? Object.keys(score.bowlers)[0] : '');
@@ -66,7 +70,7 @@ export function WicketScreen() {
         })}
         onPress={() => { setOutId(id); if (id !== score.strikerId) setDismissal('Run out'); }} />)}
     </ScorerGrid></ScorerSection>
-    <ScorerSection title={t('scoring.wicket.how')}><ScorerGrid columns={3}>{dismissals.map((value) =>
+    <ScorerSection title={t('scoring.wicket.how')}><ScorerGrid columns={3}>{(score.shortPitch ? [...dismissals, 'Six out' as const] : dismissals).map((value) =>
       <ScorerChoice key={value} center label={t(DISMISSAL_KEY[value])} selected={dismissal === value}
         disabled={(score.freeHit || outId !== score.strikerId) && value !== 'Run out'}
         onPress={() => setDismissal(value)} />)}</ScorerGrid>

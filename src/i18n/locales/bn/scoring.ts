@@ -133,6 +133,7 @@ export const bnScoring: Record<keyof typeof enScoring, string> = {
   'scoring.wicket.dismissal.stumped': 'স্টাম্পড',
   'scoring.wicket.dismissal.caughtAndBowled': 'কট অ্যান্ড বোল্ড',
   'scoring.wicket.dismissal.hitWicket': 'হিট উইকেট',
+  'scoring.wicket.dismissal.sixOut': 'ছক্কায় আউট',
 
   'scoring.shot.noneWaiting': 'কোনো শটের দিক নির্ধারণ বাকি নেই।',
   'scoring.shot.whereTitle': 'বল কোন দিকে গেছে?',

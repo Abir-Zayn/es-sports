@@ -131,6 +131,7 @@ export const enScoring = {
   'scoring.wicket.dismissal.stumped': 'Stumped',
   'scoring.wicket.dismissal.caughtAndBowled': 'Caught & bowled',
   'scoring.wicket.dismissal.hitWicket': 'Hit wicket',
+  'scoring.wicket.dismissal.sixOut': 'Six out',
 
   'scoring.shot.noneWaiting': 'No shot is waiting for a direction.',
   'scoring.shot.whereTitle': 'Where did the ball go?',

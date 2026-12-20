@@ -95,6 +95,8 @@ export const enScoringHandover = {
   'scoring.errors.chooseDismissed': 'Choose the dismissed batter.',
   'scoring.errors.onlyRunOutAllowed': 'Only a run out is available for this batter or free hit.',
   'scoring.errors.onlyRunOutRuns': 'Only completed run-out runs can be recorded.',
+  'scoring.errors.sixIsOut': 'Short pitch: a six is out.',
+  'scoring.errors.sixOutNotAllowed': 'Six out needs short pitch and no free hit.',
   'scoring.errors.chooseFielder': 'Choose the fielder.',
   'scoring.errors.chooseNextBatter': 'Choose a batter who has not been dismissed and is not at the crease.',
   'scoring.errors.completeStepFirst': 'Complete the current step before recording a ball.',
