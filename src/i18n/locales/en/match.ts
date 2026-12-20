@@ -134,6 +134,7 @@ export const enMatch = {
   'match.dismissal.stumped': 'st {{fielder}} b {{bowler}}',
   'match.dismissal.stumpedNoFielder': 'st b {{bowler}}',
   'match.dismissal.hitWicket': 'hit wicket b {{bowler}}',
+  'match.dismissal.sixOut': 'six out b {{bowler}}',
   'match.dismissal.runOutFielder': 'run out ({{fielder}})',
   'match.dismissal.runOut': 'run out',
   'match.dismissal.out': 'out',

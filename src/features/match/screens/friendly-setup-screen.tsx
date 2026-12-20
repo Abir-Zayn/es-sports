@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, StepHeader, Text } from '@/components/ui';
 import { InviteShareSheet } from '@/features/invitations';
 import { createFriendlyMatch, FriendlySetupExpiredError } from '@/features/scoring/data/friendly-create';
+import { SwitchRow } from '@/features/scoring/components/switch-row';
 import { buildMatchRows, FRIENDLY_REF_PREFIX } from '@/features/scoring/data/match-rows';
 import { localEventId } from '@/features/scoring/local-id';
 import { errorCode, teamErrorText } from '@/features/team/data/team-errors';
@@ -158,6 +159,8 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
         : <FriendlyFormatCard overs={setup.overs} oversPerBowler={setup.oversPerBowler} error={shown.format}
         onOvers={(overs) => setSetup(withOvers(setup, overs, wantedLimit.current))}
         onOversPerBowler={(oversPerBowler) => { wantedLimit.current = oversPerBowler; setSetup({ ...setup, oversPerBowler }); }} />}
+      <SwitchRow title={t('friendly.form.shortPitchTitle')} detail={t(setup.shortPitch ? 'friendly.form.shortPitchOn' : 'friendly.form.shortPitchOff')}
+        value={!!setup.shortPitch} onChange={(shortPitch) => setSetup((c) => ({ ...c, shortPitch }))} />
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionGround')}</Text>
       <GroundCard userId={me.id} location={setup.location} onChange={(location) => setSetup((c) => ({ ...c, location }))} />
       <Text accessibilityRole="header" muted style={s.section}>{t('friendly.sectionScorer')}</Text>

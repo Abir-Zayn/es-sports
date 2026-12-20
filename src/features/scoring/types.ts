@@ -37,6 +37,8 @@ export type MatchSetup = {
   oversPerBowler?: number | null;
   /** The fewest overs a player who bowls should bowl, when the tournament's owner set a minimum. */
   minOversPerBowler?: number | null;
+  /** A six off the bat is out (short-pitch cricket). Missing means off. */
+  shortPitch?: boolean;
   /** Where the match is played; null or missing when skipped. */
   venue?: string | null;
   /** Tournament name when this match belongs to a tournament. */
@@ -46,7 +48,7 @@ export type MatchSetup = {
 };
 export type Batter = ScorerPlayer & { runs: number; balls: number; fours: number; sixes: number; out: boolean };
 export type Bowler = ScorerPlayer & { balls: number; runs: number; wickets: number; maidens: number };
-export type Dismissal = 'Bowled' | 'Caught' | 'LBW' | 'Run out' | 'Stumped' | 'Caught & bowled' | 'Hit wicket';
+export type Dismissal = 'Bowled' | 'Caught' | 'LBW' | 'Run out' | 'Stumped' | 'Caught & bowled' | 'Hit wicket' | 'Six out';
 export type DeliveryInput = {
   kind: 'runs' | 'wide' | 'no-ball' | 'bye' | 'leg-bye' | 'wicket' | 'dead';
   /** Runs off the bat, or completed extras in addition to a wide/no-ball penalty. */
@@ -107,6 +109,8 @@ export type ScoreState = {
   oversPerBowler: number | null;
   /** The fewest overs a player who bowls should bowl, or null for no minimum. */
   minOversPerBowler: number | null;
+  /** A six off the bat is out, and the bowler takes the wicket. Missing in states saved before the rule. */
+  shortPitch?: boolean;
   target: number | null;
   freeHit: boolean;
   awaitingBowler: boolean;

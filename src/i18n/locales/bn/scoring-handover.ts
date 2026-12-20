@@ -97,6 +97,8 @@ export const bnScoringHandover: Record<keyof typeof enScoringHandover, string> =
   'scoring.errors.chooseDismissed': 'আউট হওয়া ব্যাটার বাছুন।',
   'scoring.errors.onlyRunOutAllowed': 'এই ব্যাটার বা ফ্রি হিটের জন্য শুধু রান আউট দেওয়া যাবে।',
   'scoring.errors.onlyRunOutRuns': 'শুধুমাত্র রান আউটের সময় পূর্ণ হওয়া রান রেকর্ড করা যাবে।',
+  'scoring.errors.sixIsOut': 'শর্ট পিচ: ছক্কা মানে আউট।',
+  'scoring.errors.sixOutNotAllowed': 'ছক্কায় আউট শুধু শর্ট পিচে, ফ্রি হিট ছাড়া।',
   'scoring.errors.chooseFielder': 'ফিল্ডার বাছুন।',
   'scoring.errors.chooseNextBatter': 'এমন একজন ব্যাটার বাছুন যিনি আউট হননি এবং ক্রিজে নেই।',
   'scoring.errors.completeStepFirst': 'বল রেকর্ড করার আগে চলমান ধাপটি শেষ করুন।',

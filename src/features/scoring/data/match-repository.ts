@@ -7,7 +7,7 @@ import type { BallEventRow, MatchInsert, MatchRow, PlayerRow, ResultUpdate } fro
 import { isUuid } from './uuid';
 
 const MATCH_COLUMNS = 'id, tournament_id, fixture_ref, created_by, title, team_a_name, team_a_short, team_a_tone, team_a_image_url, '
-  + 'team_b_name, team_b_short, team_b_tone, team_b_image_url, overs_limit, overs_per_bowler, min_overs_per_bowler, match_days, venue, status, toss_winner_side, toss_decision, record_shots, '
+  + 'team_b_name, team_b_short, team_b_tone, team_b_image_url, overs_limit, overs_per_bowler, min_overs_per_bowler, short_pitch, match_days, venue, status, toss_winner_side, toss_decision, record_shots, '
   + 'started_at, completed_at, result_type, score_head';
 const PLAYER_COLUMNS = 'match_id, key, side, name, role, in_playing_xi, sort_order, profile_id';
 const EVENT_COLUMNS = 'id, match_id, seq, innings, kind, striker_key, non_striker_key, bowler_key, delivery_kind, '

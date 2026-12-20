@@ -38,6 +38,9 @@ export const swapEnds = (score: ScoreState): ScoreState => ({
   ...score, strikerId: score.nonStrikerId, nonStrikerId: score.strikerId,
 });
 
+/** A six off the bat is out under short pitch, unless a free hit protects the batter. */
+export const sixIsOut = (score: ScoreState) => !!score.shortPitch && !score.freeHit;
+
 export function chooseBowler(score: ScoreState, id: string): ScoreState {
   if (!score.awaitingBowler || score.complete || !eligibleBowlers(score).some((b) => b.id === id)) {
     throw new Error(t('scoring.errors.chooseEligibleBowler'));
@@ -53,6 +56,7 @@ function validateWicket(score: ScoreState, input: DeliveryInput) {
   if ((outId !== score.strikerId || score.freeHit) && dismissal !== 'Run out') {
     throw new Error(t('scoring.errors.onlyRunOutAllowed'));
   }
+  if (dismissal === 'Six out' && !sixIsOut(score)) throw new Error(t('scoring.errors.sixOutNotAllowed'));
   if (dismissal !== 'Run out' && runs !== 0) throw new Error(t('scoring.errors.onlyRunOutRuns'));
   if (['Caught', 'Stumped', 'Run out'].includes(dismissal) && !score.bowlers[fielderId ?? '']) {
     throw new Error(t('scoring.errors.chooseFielder'));
@@ -67,6 +71,7 @@ export function applyDelivery(score: ScoreState, input: DeliveryInput, id: strin
   if (score.complete || score.awaitingBowler) throw new Error(t('scoring.errors.completeStepFirst'));
   if (!Number.isInteger(input.runs) || input.runs < 0 || input.runs > 6) throw new Error(t('scoring.errors.validRunCount'));
   if (input.kind === 'dead') return score;
+  if (input.kind === 'runs' && input.runs === 6 && sixIsOut(score)) throw new Error(t('scoring.errors.sixIsOut'));
   if (input.kind === 'wicket') validateWicket(score, input);
   if (['bye', 'leg-bye'].includes(input.kind) && input.runs === 0) throw new Error(t('scoring.errors.enterExtraRun'));
   const legal = input.kind !== 'wide' && input.kind !== 'no-ball';

@@ -388,6 +388,7 @@ export type Database = {
           match_days: number | null
           overs_limit: number
           min_overs_per_bowler: number | null
+          short_pitch: boolean
           overs_per_bowler: number | null
           record_shots: boolean
           result_margin: number | null
@@ -430,6 +431,7 @@ export type Database = {
           match_days?: number | null
           overs_limit?: number
           min_overs_per_bowler?: number | null
+          short_pitch?: boolean
           overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
@@ -472,6 +474,7 @@ export type Database = {
           match_days?: number | null
           overs_limit?: number
           min_overs_per_bowler?: number | null
+          short_pitch?: boolean
           overs_per_bowler?: number | null
           record_shots?: boolean
           result_margin?: number | null
@@ -1127,6 +1130,7 @@ export type Database = {
           match_format: string
           max_squad: number
           min_overs_per_bowler: number | null
+          short_pitch: boolean
           min_squad: number
           name: string
           owner_id: string | null
@@ -1160,6 +1164,7 @@ export type Database = {
           match_format: string
           max_squad: number
           min_overs_per_bowler: number | null
+          short_pitch: boolean
           min_squad: number
           name: string
           owner_id?: string | null
@@ -1193,6 +1198,7 @@ export type Database = {
           match_format?: string
           max_squad?: number
           min_overs_per_bowler?: number | null
+          short_pitch?: boolean
           min_squad?: number
           name?: string
           owner_id?: string | null

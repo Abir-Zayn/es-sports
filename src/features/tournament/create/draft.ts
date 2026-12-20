@@ -70,6 +70,8 @@ export const draftSchema = z.preprocess(upgradeDraft, z.object({
   overs: z.number().int().min(OVERS.min).max(OVERS.max).default(OVERS.default),
   /** The fewest overs a player who bowls should bowl; null for no minimum. */
   minOversPerBowler: z.number().int().min(1).max(OVERS.max / 2).nullable().default(null),
+  /** A six off the bat is out in every match. */
+  shortPitch: z.boolean().default(false),
   competition: z.enum(['league-knockout', 'league', 'knockout']).default('league'),
   teams: z.number().int().min(TEAMS.min).max(TEAMS.max),
   groups: z.number().int().min(GROUPS.min).max(GROUPS.max).default(GROUPS.min),
@@ -88,7 +90,7 @@ export type TournamentDraft = z.output<typeof draftSchema>;
 export type DraftErrors = Partial<Record<keyof TournamentDraft, string>>;
 export const emptyDraft: TournamentDraft = {
   version: 1, name: '', city: '', venue: '', startDate: '', endDate: '', coverUri: '', profileUri: '',
-  overs: OVERS.default, minOversPerBowler: null, competition: 'league', teams: TEAMS.default, groups: GROUPS.min, ball: 'Tennis',
+  overs: OVERS.default, minOversPerBowler: null, shortPitch: false, competition: 'league', teams: TEAMS.default, groups: GROUPS.min, ball: 'Tennis',
   sideFormat: 'custom', playersPerSide: 11, minSquad: 11, maxSquad: 11, hasBench: false, registrationOpens: '', registrationDeadline: '',
 };
 

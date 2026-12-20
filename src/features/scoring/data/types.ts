@@ -34,6 +34,8 @@ export type MatchRow = {
   overs_per_bowler?: number | null;
   /** The tournament's minimum when the match started; null or missing for none. */
   min_overs_per_bowler?: number | null;
+  /** A six off the bat is out; missing in rows read before the column. */
+  short_pitch?: boolean;
   status: MatchStatus;
   toss_winner_side: Side | null;
   toss_decision: 'bat' | 'bowl' | null;
