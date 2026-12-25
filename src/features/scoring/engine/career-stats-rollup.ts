@@ -29,7 +29,7 @@ export function matchPerformances(score: ScoreState): MatchPlayerLine[] {
   };
   for (const { team: batting, batters, bowlers, atCrease } of inningsList(score)) {
     for (const b of Object.values(batters)) {
-      const batted = b.balls > 0 || b.out || atCrease.includes(b.id);
+      const batted = b.balls > 0 || b.out || b.retired || atCrease.includes(b.id);
       const total = line(batting, b);
       Object.assign(total, {
         batted: total.batted || batted, runs: total.runs + b.runs, ballsFaced: total.ballsFaced + b.balls,

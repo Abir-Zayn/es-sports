@@ -9,7 +9,7 @@ import { dp, radius, shadows, sizes, spacing, typography, useThemedStyles, type 
 import { OverBalls } from './components/over-balls';
 import { chaseLabel } from './components/score-summary';
 import { ScorerFrame, ScorerNotice, ScorerSection } from './components/scorer-ui';
-import { bowlerQuota, bowlersKeepingMinimum, chooseBowler, eligibleBowlers, oversLabel, oversOwed } from './engine/score-delivery';
+import { bowledIn, bowlerQuota, bowlersKeepingMinimum, chooseBowler, eligibleBowlers, fielders, oversLabel, oversOwed } from './engine/score-delivery';
 import { localEventId, useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 
@@ -42,17 +42,18 @@ export function EndOfOverScreen() {
     // Someone who may not bowl at all gets the usual refusal from `begin`.
     if (keeping.some((b) => b.id === bowlerId) || !eligible.some((b) => b.id === bowlerId)) { begin(); return; }
     // Allowed, as a bowler can be injured or the captain may have no choice, but never by accident.
-    const short = Object.values(score.bowlers).filter((b) => b.id !== bowlerId && oversOwed(score, b) > 0).map((b) => b.name);
+    const short = fielders(score).filter((b) => b.id !== bowlerId && oversOwed(score, b) > 0).map((b) => b.name);
     const name = score.bowlers[bowlerId].name;
     Alert.alert(t('scoring.over.shortTitle'), t('scoring.over.shortMessage', { min: score.minOversPerBowler ?? 0, name, short: short.join(', ') || name }), [
       { text: t('scoring.over.shortCancel'), style: 'cancel' },
       { text: t('scoring.over.shortConfirm'), onPress: begin },
     ]);
   };
-  const bowlers = Object.values(score.bowlers)
+  const justBowled = bowledIn(last);
+  const bowlers = fielders(score)
     .filter((b) => showAll || b.balls > 0 || /Bowler|rounder/.test(b.role))
     .sort((a, b) => {
-      const order = (id: string) => id === last.bowlerId ? 3 : score.bowlers[id].balls >= bowlerQuota(score) ? 4 :
+      const order = (id: string) => justBowled.has(id) ? 3 : score.bowlers[id].balls + 6 > bowlerQuota(score) ? 4 :
         id === suggested?.id ? 0 : score.bowlers[id].balls > 0 ? 1 : 2;
       return order(a.id) - order(b.id);
     });
@@ -73,11 +74,11 @@ export function EndOfOverScreen() {
     <View style={s.ends}><Text style={s.link}>⇄</Text><Text style={s.caption}>{t('scoring.over.endsChanged')} <Text style={s.bold}>{score.batters[score.strikerId].name}</Text> {t('scoring.over.onStrike')}</Text></View>
     <ScorerSection title={t('scoring.over.nextBowler', { number: last.number + 1 })}>
       <View style={s.list}>{bowlers.map((bowler) => {
-        const previous = bowler.id === last.bowlerId;
-        const quotaDone = bowler.balls >= bowlerQuota(score);
+        const previous = justBowled.has(bowler.id);
+        const quotaDone = bowler.balls + 6 > bowlerQuota(score);
         const disabled = !eligible.some((b) => b.id === bowler.id);
         const selected = bowlerId === bowler.id;
-        const left = Math.ceil((bowlerQuota(score) - bowler.balls) / 6);
+        const left = Math.floor((bowlerQuota(score) - bowler.balls) / 6);
         const owed = oversOwed(score, bowler);
         const statusA11y = previous ? t('scoring.over.justBowled') : owed > 0 ? t('scoring.over.owedA11y', { count: owed }) : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : t('scoring.over.oversLeftA11y', { count: left });
         const statusShort = previous ? t('scoring.over.justBowled') : owed > 0 ? t('scoring.over.owedShort', { count: owed }) : quotaDone ? t('scoring.over.quotaDone') : score.oversPerBowler === null ? t('scoring.over.noLimit') : left === 1 ? t('scoring.over.overLeftOne', { count: left }) : t('scoring.over.oversLeftShort', { count: left });

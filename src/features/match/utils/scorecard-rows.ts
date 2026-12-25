@@ -5,7 +5,7 @@ import type { TeamInfo } from '@/types/cricket';
 
 import type { BatterLine, BowlerLine, FallOfWicket, Innings, Partnership } from '../types';
 import { oversText } from './live-view';
-import { inningsDeliveries } from './over-rows';
+import { isBatterReplaced } from './over-rows';
 
 const ordinal = (n: number, locale: Locale = getLocale()) => {
   if (n === 1) return translate(locale, 'match.scorecard.ordinal1');
@@ -82,7 +82,18 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
   };
   // Both openers are in from the start, even one who never faces a ball.
   for (const key of [...order]) batter(key);
-  for (const r of inningsDeliveries(rows, innings)) {
+  const played = rows.filter((r) => r.innings === innings && !r.voided_at && (r.kind === 'delivery' || isBatterReplaced(r)))
+    .sort((x, y) => x.seq - y.seq);
+  for (const r of played) {
+    if (r.kind === 'replace') {
+      Object.assign(batter(r.out_key ?? ''), { how: translate(locale, 'match.dismissal.retiredHurt') });
+      // The stand ends without a wicket, so the next one is for the same wicket.
+      if (standRuns > 0) stands.push({ wicket: ordinal(wickets + 1, locale), pair: crease.map(short).join(' & '), runs: standRuns });
+      crease = crease.filter((k) => k !== r.out_key).concat(r.next_batter_key ? [r.next_batter_key] : []);
+      if (r.next_batter_key) batter(r.next_batter_key).how = notOutText;
+      standRuns = 0;
+      continue;
+    }
     const total = r.total_runs ?? 0;
     const overNumber = Math.floor(legal / 6) + 1;
     const striker = batter(r.striker_key ?? '');
@@ -112,7 +123,7 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
       fall.push({ score: `${wickets}-${runs}`, over: oversText(legal), name: short(r.out_key) });
       stands.push({ wicket: ordinal(wickets, locale), pair: crease.map(short).join(' & '), runs: standRuns });
       crease = crease.filter((k) => k !== r.out_key).concat(r.next_batter_key ? [r.next_batter_key] : []);
-      if (r.next_batter_key) batter(r.next_batter_key);
+      if (r.next_batter_key) batter(r.next_batter_key).how = notOutText;
       standRuns = 0;
     }
   }
@@ -123,6 +134,8 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
   const detail = (['wd', 'nb', 'b', 'lb'] as const).filter((k) => extras[k] > 0).map((k) => `${k} ${extras[k]}`).join(', ');
   const total = `${runs}/${wickets}${declared ? 'd' : ''}`;
   const overs = oversText(legal);
+  // An over two bowlers shared is a maiden for neither, as in the scorer.
+  const shared = (over: number) => [...bowlers.values()].filter((b) => b.overRuns.has(over)).length > 1;
   return {
     id: `innings-${innings}`, team, score: total,
     summary: translate(locale, inProgress ? 'match.scorecard.inningsBatting' : nth === 1 ? 'match.scorecard.innings1Summary' : 'match.scorecard.innings2Summary', { overs }),
@@ -132,7 +145,7 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
     yetToBat: battingSide.filter((p) => !order.includes(p.key)).map((p) => p.name),
     fallOfWickets: fall,
     bowlers: [...bowlers.values()].map(({ balls, overRuns, ...line }) => ({
-      ...line, overs: bowlerOvers(balls), maidens: [...overRuns.values()].filter((o) => o.legal === 6 && o.runs === 0).length,
+      ...line, overs: bowlerOvers(balls), maidens: [...overRuns].filter(([n, o]) => o.legal === 6 && o.runs === 0 && !shared(n)).length,
     })),
     partnerships: stands,
   };

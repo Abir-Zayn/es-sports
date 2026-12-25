@@ -12,6 +12,7 @@ import { enPlayerInvites } from './player-invites';
 import { enProfile } from './profile';
 import { enScoring } from './scoring';
 import { enScoringHandover } from './scoring-handover';
+import { enScoringReplace } from './scoring-replace';
 import { enStreaming } from './streaming';
 import { enTestMatch } from './test-match';
 
@@ -30,6 +31,7 @@ export const en = {
   ...enMatchFriendly,
   ...enScoring,
   ...enScoringHandover,
+  ...enScoringReplace,
   ...enStreaming,
   ...enTestMatch,
 } as const;

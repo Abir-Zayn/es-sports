@@ -312,6 +312,7 @@ export type Database = {
       }
       match_players: {
         Row: {
+          came_on: boolean
           in_playing_xi: boolean
           key: string
           match_id: string
@@ -322,6 +323,7 @@ export type Database = {
           sort_order: number
         }
         Insert: {
+          came_on?: boolean
           in_playing_xi?: boolean
           key: string
           match_id: string
@@ -332,6 +334,7 @@ export type Database = {
           sort_order: number
         }
         Update: {
+          came_on?: boolean
           in_playing_xi?: boolean
           key?: string
           match_id?: string

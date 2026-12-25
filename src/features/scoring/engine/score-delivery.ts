@@ -1,17 +1,37 @@
 import { t } from '@/i18n';
 
-import type { Delivery, DeliveryInput, ScoreState } from '../types';
+import type { Delivery, DeliveryInput, OverResult, ScoreState } from '../types';
 import { countOver } from './match-days';
 
 export const oversLabel = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`;
 export const bowlerQuota = (score: ScoreState) => (score.oversPerBowler ?? Infinity) * 6;
 
-/** Who may bowl the next over. If only the last bowler is under the limit, it is waived so the innings can go on. */
+/** Everyone who bowled part of an over; more than one when the bowler was changed in it. */
+export const bowledIn = (over: OverResult | null) => new Set(over ? [over.bowlerId, ...over.deliveries.map((d) => d.bowlerId)] : []);
+
+/** The fielding side now, without anyone a bench player has replaced. */
+export const fielders = (score: ScoreState) => Object.values(score.bowlers).filter((b) => !score.replaced.includes(b.id));
+
+/**
+ * Who may bowl the next over: nobody who bowled in the last one, and only with a whole over left. If only the last
+ * bowler is under the limit, it is waived so the innings can go on.
+ */
 export function eligibleBowlers(score: ScoreState) {
-  const rested = Object.values(score.bowlers).filter((b) => b.id !== score.lastOver?.bowlerId);
-  const underLimit = rested.filter((b) => b.balls < bowlerQuota(score));
-  return underLimit.length > 0 ? underLimit : rested;
+  const others = fielders(score).filter((b) => b.id !== score.lastOver?.bowlerId);
+  const fresh = others.filter((b) => !bowledIn(score.lastOver).has(b.id));
+  const rested = fresh.length > 0 ? fresh : others;
+  const quota = bowlerQuota(score);
+  const choices = [rested.filter((b) => b.balls + 6 <= quota), rested.filter((b) => b.balls < quota), rested];
+  return choices.find((list) => list.length > 0) ?? [];
 }
+
+/** Batters who can come in next, anyone who retired hurt last. */
+export const availableBatters = (score: ScoreState) => Object.values(score.batters)
+  .filter((b) => !b.out && !score.replaced.includes(b.id) && b.id !== score.strikerId && b.id !== score.nonStrikerId)
+  .sort((a, b) => Number(!!a.retired) - Number(!!b.retired));
+
+/** Only batters who retired hurt are left, so the innings may end if none of them can bat. */
+export const noOneLeftToBat = (score: ScoreState) => availableBatters(score).every((b) => b.retired);
 
 /** Overs a bowler who has started still needs to reach the minimum. */
 export const oversOwed = (score: ScoreState, bowler: { balls: number }) =>
@@ -25,7 +45,7 @@ export function bowlersKeepingMinimum(score: ScoreState) {
   const eligible = eligibleBowlers(score);
   const after = score.oversLimit - Math.floor(score.balls / 6) - 1;
   const fits = eligible.filter((next) => {
-    const owed = Object.values(score.bowlers).map((b) => ({ id: b.id, overs: oversOwed(score, b.id === next.id ? { balls: b.balls + 6 } : b) }));
+    const owed = fielders(score).map((b) => ({ id: b.id, overs: oversOwed(score, b.id === next.id ? { balls: b.balls + 6 } : b) }));
     return owed.reduce((sum, b) => sum + b.overs, 0) <= after
       && owed.every((b) => b.overs <= (b.id === next.id ? Math.floor(after / 2) : Math.ceil(after / 2)));
   });
@@ -61,8 +81,8 @@ function validateWicket(score: ScoreState, input: DeliveryInput) {
   if (['Caught', 'Stumped', 'Run out'].includes(dismissal) && !score.bowlers[fielderId ?? '']) {
     throw new Error(t('scoring.errors.chooseFielder'));
   }
-  if (score.wickets < allOutAt(score) - 1 && (!nextBatterId || !score.batters[nextBatterId] ||
-      score.batters[nextBatterId].out || [score.strikerId, score.nonStrikerId].includes(nextBatterId))) {
+  if (score.wickets < allOutAt(score) - 1
+      && !(nextBatterId ? availableBatters(score).some((b) => b.id === nextBatterId) : noOneLeftToBat(score))) {
     throw new Error(t('scoring.errors.chooseNextBatter'));
   }
 }
@@ -109,18 +129,21 @@ export function applyDelivery(score: ScoreState, input: DeliveryInput, id: strin
   if (input.kind === 'wicket' && input.outId) {
     next.batters[input.outId] = { ...next.batters[input.outId], out: true };
     if (input.nextBatterId && next.wickets < allOutAt(score)) {
+      next.batters[input.nextBatterId] = { ...next.batters[input.nextBatterId], retired: false };
       if (next.strikerId === input.outId) next.strikerId = input.nextBatterId;
       else next.nonStrikerId = input.nextBatterId;
     }
   }
-  next.complete = next.wickets >= allOutAt(score) || (next.matchDays === null && next.balls >= next.oversLimit * 6) ||
+  next.allOut = input.kind === 'wicket' && !input.nextBatterId && next.wickets < allOutAt(score);
+  next.complete = next.wickets >= allOutAt(score) || next.allOut || (next.matchDays === null && next.balls >= next.oversLimit * 6) ||
     (next.target !== null && next.runs >= next.target);
   const overDone = legal && next.balls % 6 === 0;
   if (overDone) {
     next = swapEnds(next);
     // Byes and leg byes are not the bowler's runs, so they do not spoil a maiden.
     const conceded = deliveries.reduce((sum, d) => sum + (d.kind === 'bye' || d.kind === 'leg-bye' ? 0 : d.total), 0);
-    if (conceded === 0) {
+    // Nor is an over that two bowlers shared a maiden for either.
+    if (conceded === 0 && deliveries.every((d) => d.bowlerId === score.bowlerId)) {
       const over = next.bowlers[score.bowlerId];
       next.bowlers = { ...next.bowlers, [over.id]: { ...over, maidens: over.maidens + 1 } };
     }

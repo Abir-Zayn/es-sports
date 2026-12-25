@@ -42,6 +42,7 @@ export function createInnings(setup: MatchSetup, previous?: ScoreState): ScoreSt
     oversPerBowler: setup.oversPerBowler ?? (setup.preset ? null : Math.max(Math.ceil(setup.oversLimit / 5), setup.minOversPerBowler ?? 0)),
     minOversPerBowler: setup.minOversPerBowler ?? null, shortPitch: setup.shortPitch ?? false, freeHit: false,
     target: previous ? nextTarget(previous) : null,
+    replaced: previous?.replaced ?? [],
     awaitingBowler: false, complete: false, currentOver: [], lastOver: null, shots: [],
     pastInnings: previous ? inningsList(previous) : [],
   };

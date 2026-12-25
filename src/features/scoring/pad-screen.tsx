@@ -1,6 +1,6 @@
 import Radio from 'lucide-react-native/icons/radio';
 import { useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppIconTile, Button, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
@@ -9,6 +9,7 @@ import { radius, spacing, typography, useThemedStyles, type Palette } from '@/th
 import { CreaseSummary } from './components/crease-summary';
 import { ExtrasSheet, type ExtraKind } from './components/extras-sheet';
 import { MatchDayActions, MatchDayBar } from './components/match-day-bar';
+import { ReplacementSheet, type Replacement } from './components/replacement-sheet';
 import { ScoreSummary } from './components/score-summary';
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
 import { ScoringKeypad } from './components/scoring-keypad';
@@ -28,6 +29,7 @@ export function ScorerPadScreen() {
   const s = useThemedStyles(styles);
   const { t, locale } = useTranslation();
   const [extra, setExtra] = useState<ExtraKind | null>(null);
+  const [replacing, setReplacing] = useState<'batter' | 'bowler' | null>(null);
   if (!score) return <ScorerFrame><ScorerNotice>{t('scoring.pad.needSetup')}</ScorerNotice><Button label={t('scoring.pad.setUpMatch')} onPress={() => routes.replace('setup')} /></ScorerFrame>;
   const record = (input: DeliveryInput) => {
     try {
@@ -40,6 +42,10 @@ export function ScorerPadScreen() {
     } catch (error) {
       Alert.alert(t('scoring.pad.recordErrorTitle'), error instanceof Error ? error.message : t('scoring.pad.recordErrorFallback'));
     }
+  };
+  const replace = (choice: Replacement) => {
+    dispatch({ ...choice, id: localEventId() });
+    setReplacing(null);
   };
   const undo = () => dispatch({ type: 'undo', id: localEventId() });
   const disabled = score.complete || score.awaitingBowler || pendingShot !== null;
@@ -79,6 +85,10 @@ export function ScorerPadScreen() {
     <ScoreSummary score={score} />
     {score.freeHit ? <Text style={s.freeHit} accessibilityLiveRegion="polite">{t('scoring.pad.freeHitBanner')}</Text> : null}
     <CreaseSummary score={score} disabled={disabled} onSwap={() => dispatch({ type: 'swap', id: localEventId() })}>
+      {!score.complete ? <View style={s.changes}>
+        <View style={s.change}><Button label={t('scoring.replace.batterButton')} variant="secondary" size="compact" disabled={pendingShot !== null} onPress={() => setReplacing('batter')} /></View>
+        <View style={s.change}><Button label={t('scoring.replace.bowlerButton')} variant="secondary" size="compact" disabled={disabled} onPress={() => setReplacing('bowler')} /></View>
+      </View> : null}
       {dayActions ? <MatchDayBar score={score} /> : null}
       {!score.complete ? <SwitchRow flat
         title={t('scoring.pad.recordShotsTitle')}
@@ -89,9 +99,11 @@ export function ScorerPadScreen() {
         ? <HandoverSection matchId={savedId} ready={!unsaved} onLeave={routes.leave} /> : null}
     </CreaseSummary>
     {extra ? <ExtrasSheet key={extra} kind={extra} onClose={() => setExtra(null)} onConfirm={record} /> : null}
+    {replacing ? <ReplacementSheet key={replacing} kind={replacing} score={score} setup={setup} onClose={() => setReplacing(null)} onConfirm={replace} /> : null}
   </ScorerFrame>;
 }
 const styles = (c: Palette) => StyleSheet.create({
   freeHit: { ...typography.labelMd, color: c.accent, backgroundColor: c.accentSoft, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignSelf: 'center', overflow: 'hidden' },
+  changes: { flexDirection: 'row', gap: spacing.sm }, change: { flex: 1 },
   result: { ...typography.headlineMd, textAlign: 'center' },
 });

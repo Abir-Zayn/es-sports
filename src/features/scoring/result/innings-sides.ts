@@ -20,7 +20,7 @@ export type InningsSide = {
 
 /** A batter batted once they faced a ball, were out, or were at the crease when the innings ended. */
 const batted = (batters: Record<string, Batter>, atCrease: string[]) =>
-  Object.values(batters).filter((b) => b.balls > 0 || b.out || atCrease.includes(b.id));
+  Object.values(batters).filter((b) => b.balls > 0 || b.out || b.retired || atCrease.includes(b.id));
 
 /** Every innings started, oldest first. */
 export function inningsSides(score: ScoreState): InningsSide[] {
