@@ -66,4 +66,18 @@ export const bnHome: Record<keyof typeof enHome, string> = {
   'home.repo.teamsCount': '{{count}}টি দল',
   'home.repo.startsOn': 'শুরু {{date}}',
   'home.repo.inProgress': 'চলমান',
+
+  'watch.title': 'ক্রিকেট স্কোর',
+  'watch.live': 'লাইভ',
+  'watch.previous': 'আগের ম্যাচ',
+  'watch.emptyLive': 'এই মুহূর্তে কোনো ম্যাচ লাইভ নেই',
+  'watch.emptyLiveBody': 'ম্যাচ শুরু হলেই এখানে স্কোর দেখা যাবে।',
+  'watch.seePrevious': 'আগের ম্যাচ দেখুন',
+  'watch.emptyUpcoming': 'কোনো আসন্ন ম্যাচ নেই।',
+  'watch.emptyPrevious': 'এখনো আগের কোনো ম্যাচ নেই।',
+  'watch.outOfDate': 'নতুন স্কোর আনা যায়নি। এই স্কোর পুরোনো হতে পারে।',
+  'watch.pitch': 'লাইভ ম্যাচের বিস্তারিত, টুর্নামেন্ট, দল ও লিডারবোর্ড দেখতে লগ ইন করুন।',
+  'watch.sheetTitle': 'আরও দেখতে লগ ইন করুন',
+  'watch.sheetBody': 'লাইভ ম্যাচের বিস্তারিত, টুর্নামেন্ট, দল ও লিডারবোর্ড দেখতে অ্যাকাউন্ট লাগবে। এটি বিনামূল্যে।',
+  'watch.withoutAccount': 'অ্যাকাউন্ট ছাড়াই স্কোর দেখুন',
 };
