@@ -38,7 +38,7 @@ export const enHallOfFame = {
   'hallOfFame.slide': '{{name}}, {{number}} of {{total}}',
   'hallOfFame.fanLeading': 'Most voted so far',
   'hallOfFame.ballotTitle': 'Vote for your favourites',
-  'hallOfFame.ballotNote': 'Tap the heart to vote, for as many players as you like. Tap again to take it back.',
+  'hallOfFame.ballotNote': 'Vote your favourite players, Your vote matters!',
   'hallOfFame.resultsTitle': 'How fans voted',
   'hallOfFame.runningTitle': 'In the running',
   'hallOfFame.runningNote': 'The top 10 at the end go to the fan vote.',

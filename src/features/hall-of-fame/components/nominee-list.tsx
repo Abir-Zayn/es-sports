@@ -22,9 +22,10 @@ export function NomineeList({ hall, filter, photos, viewerId, onVote, onOpen }: 
   const leader = fanPick(players);
   const voting = status === 'voting';
   const showShares = filter !== 'system' && (voting || (status === 'final' && leader !== null));
-  // Set once, so no row moves from under a finger while people vote. The screen starts a new list for another filter or award.
-  const [order] = useState(() => (filter === 'voted' || (filter === 'all' && status === 'final') ? byVotes(players) : players).map(({ id }) => id));
-  const rows = order.flatMap((id) => players.find((player) => player.id === id) ?? []);
+  // While people vote, the order by votes is the one the list opened with, so no row moves from under a finger.
+  const [opened] = useState(() => byVotes(players).map(({ id }) => id));
+  const byOpened = () => [...players].sort((a, b) => opened.indexOf(a.id) - opened.indexOf(b.id));
+  const rows = filter === 'voted' && voting ? byOpened() : filter === 'voted' || (filter === 'all' && status === 'final') ? byVotes(players) : players;
   const tagsOf = ({ id }: HallPlayer): HallPick[] => [...(id === players[0]?.id ? ['system' as const] : []), ...(id === leader?.id ? ['voted' as const] : [])];
   const [title, note] = voting ? [t('hallOfFame.ballotTitle'), t('hallOfFame.ballotNote')]
     : filter === 'system' ? [t('hallOfFame.pointsTitle'), null] : status === 'running' || !leader ? [t('hallOfFame.runningTitle'), status === 'running' ? t('hallOfFame.runningNote') : null]

@@ -57,21 +57,22 @@ export function useHallOfFame(place: HallPlace) {
     mutationKey: VOTE_KEY,
     // One at a time, so quick taps on the same player reach the server in order.
     scope: { id: 'hall-vote' },
-    mutationFn: (input: { kind: HallKind; key: unknown[]; startsOn: string; playerId: string; vote: boolean }) =>
-      saveVote(input.kind, input.startsOn, place, input.playerId, input.vote),
+    // The place goes with the vote: another may be on show by the time a waiting vote is sent.
+    mutationFn: (input: { kind: HallKind; place: HallPlace; key: unknown[]; startsOn: string; playerId: string; vote: boolean }) =>
+      saveVote(input.kind, input.startsOn, input.place, input.playerId, input.vote),
     onMutate: async (input) => {
       await client.cancelQueries({ queryKey: input.key });
       client.setQueryData<Hall>(input.key, (current) => current && withVote(current, input.playerId, input.vote));
     },
     onError: () => showSnackbar(t('hallOfFame.voteFailed')),
-    // Only the last of several votes reads the real counts again; an earlier read would undo the ones still on their way.
-    onSettled: (_data, _error, input) => {
-      if (client.isMutating({ mutationKey: VOTE_KEY }) === 1) void client.invalidateQueries({ queryKey: input.key });
+    // Only the last of several votes, for any award, reads the real counts again; an earlier read would undo the ones still on their way.
+    onSettled: () => {
+      if (client.isMutating({ mutationKey: VOTE_KEY }) === 1) void client.invalidateQueries({ queryKey: ['hall-of-fame', 'period'] });
     },
   });
   const setVote = (kind: HallKind, playerId: string, on: boolean) => {
     const { data, key } = halls[kind];
-    if (data) vote.mutate({ kind, key, startsOn: data.startsOn, playerId, vote: on });
+    if (data) vote.mutate({ kind, place, key, startsOn: data.startsOn, playerId, vote: on });
   };
   // A missing photo is not an error: initials are shown.
   return { halls, photos: photos.data ?? {}, profile, setVote };

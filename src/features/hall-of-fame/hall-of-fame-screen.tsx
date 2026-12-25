@@ -62,7 +62,7 @@ export function HallOfFameScreen() {
           placeName={place.division ? placeName : undefined} onCountry={() => setPlace(NO_PLACE)}
           onTournaments={() => router.push('/tournaments')} onOpen={openPlayer} />
         {data && data.players.length > 0
-          ? <NomineeList key={`${filter}-${kind}-${data.startsOn}-${placeName}`} hall={data} filter={filter} photos={photos} viewerId={profile.id}
+          ? <NomineeList key={`${filter}-${kind}-${data.startsOn}-${data.status}-${placeName}`} hall={data} filter={filter} photos={photos} viewerId={profile.id}
             onVote={(playerId, on) => setVote(kind, playerId, on)} onOpen={openPlayer} /> : null}
         {data ? <TeamAward title={t(TEAM_TITLES[kind])} teams={data.teams} running={data.status === 'running'}
           onOpen={(team) => router.push({ pathname: '/team/[id]', params: { id: team.id } })} /> : null}

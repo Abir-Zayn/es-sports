@@ -40,7 +40,7 @@ export const bnHallOfFame: Record<keyof typeof enHallOfFame, string> = {
   'hallOfFame.slide': '{{name}}, {{total}}টির মধ্যে {{number}}',
   'hallOfFame.fanLeading': 'এখন পর্যন্ত সবচেয়ে বেশি ভোট',
   'hallOfFame.ballotTitle': 'পছন্দের খেলোয়াড়কে ভোট দিন',
-  'hallOfFame.ballotNote': 'ভোট দিতে হার্টে ট্যাপ করুন, যত জনকে ইচ্ছা। তুলে নিতে আবার ট্যাপ করুন।',
+  'hallOfFame.ballotNote': 'আপনার প্রিয় খেলোয়াড়দের ভোট দিন, আপনার ভোট গুরুত্বপূর্ণ!',
   'hallOfFame.resultsTitle': 'ভক্তরা যেভাবে ভোট দিয়েছেন',
   'hallOfFame.runningTitle': 'প্রতিযোগিতায় আছেন',
   'hallOfFame.runningNote': 'শেষে সেরা ১০ জন ভক্তদের ভোটে যাবেন।',

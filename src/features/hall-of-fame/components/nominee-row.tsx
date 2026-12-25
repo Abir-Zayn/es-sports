@@ -45,7 +45,7 @@ export function NomineeRow({ player, photo, place, tags, share, lead = false, ow
           {tags.length > 0 ? <View style={styles.tags}>{tags.map((tag) => <PickTag key={tag} pick={tag} />)}</View> : null}
           <View style={styles.line}>
             <Text muted style={styles.small} numberOfLines={1}>{figures}</Text>
-            {share != null ? <Text style={styles.share}>{`${share}%`}</Text> : onVote ? <Text style={styles.share}>{points}</Text> : null}
+            {share != null ? <Text style={styles.share}>{`${share}%`}</Text> : onVote || own ? <Text style={styles.share}>{points}</Text> : null}
           </View>
           {share == null ? null : <VoteBar share={share} lead={lead} />}
         </View>
