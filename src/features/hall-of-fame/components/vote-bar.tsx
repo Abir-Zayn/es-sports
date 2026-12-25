@@ -20,7 +20,7 @@ export function VoteBar({ share, lead }: { share: number; /** The most votes: dr
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    track: { flex: 1, height: dp(8), borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surfaceRaised },
+    track: { height: dp(4), borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surfaceRaised },
     fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.outline },
     lead: { backgroundColor: colors.primary },
   });

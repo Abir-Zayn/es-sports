@@ -34,7 +34,7 @@ export function NomineeList({ hall, photos, viewerId, onVote, onOpen }: Props) {
         {/* Rows keep their places while people vote, so none moves from under a finger. */}
         {(status === 'final' ? byVotes(players) : players).map((player, i) => (
           <View key={player.id} style={i > 0 && styles.divider}>
-            <NomineeRow player={player} photo={photos[player.id]} own={player.id === viewerId} lead={player.id === leader?.id}
+            <NomineeRow player={player} place={i + 1} photo={photos[player.id]} own={player.id === viewerId} lead={player.id === leader?.id}
               share={showShares ? voteShare(player, players) : undefined} onVote={voting ? (vote) => onVote(player.id, vote) : undefined}
               onOpen={() => onOpen(player)} />
           </View>

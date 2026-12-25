@@ -171,3 +171,14 @@ it('explains a failed load and tries again', async () => {
   await fireEvent.press(screen.getByText('Try again'));
   expect(await screen.findByText('Voting closed')).toBeTruthy();
 });
+
+it('lists all ten nominees, and explains the rules in a sheet', async () => {
+  current = hall({ status: 'voting', players: Array.from({ length: 10 }, (_, i) => player(`Player ${i}`, 90 - i, 1)) });
+  await show();
+  expect(await screen.findByLabelText('Vote for Player 9')).toBeTruthy();
+  expect(screen.getAllByText('Vote')).toHaveLength(10);
+  expect(screen.queryByText('The top 10 go to a vote')).toBeNull();
+  await fireEvent.press(screen.getByText('How winners are picked'));
+  expect(screen.getByText('The top 10 go to a vote')).toBeTruthy();
+  expect(screen.getByText('20 pts')).toBeTruthy();
+});
