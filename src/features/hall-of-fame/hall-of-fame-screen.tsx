@@ -14,7 +14,9 @@ import { sizes, spacing, typography, useTheme } from '@/theme';
 import { HallBoard, KINDS, type Spot } from './components/hall-board';
 import { HowItWorks } from './components/how-it-works';
 import { NomineeList } from './components/nominee-list';
+import { PickFilter } from './components/pick-filter';
 import { TeamAward } from './components/team-award';
+import type { HallFilter } from './types';
 import { useHallOfFame } from './use-hall-of-fame';
 
 const TABS = { month: 'hallOfFame.month', season: 'hallOfFame.season', year: 'hallOfFame.year' } as const;
@@ -27,6 +29,7 @@ export function HallOfFameScreen() {
   const { t } = useTranslation();
   /** The winner on the board. The rest of the page is about the same award. */
   const [spot, setSpot] = useState<Spot>({ kind: 'month', pick: 'system' });
+  const [filter, setFilter] = useState<HallFilter>('all');
   const [place, setPlace] = useState<PlaceChoice>(NO_PLACE);
   const [pulling, setPulling] = useState(false);
   const where = place.area ? { areaId: place.area.id } : place.division ? { division: place.division } : {};
@@ -44,6 +47,7 @@ export function HallOfFameScreen() {
         <AppIconTile icon={ChevronLeft} backgroundColor={colors.surface} elevated accessibilityLabel={t('common.back')}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>{t('routes.hallOfFame')}</Text>
+        <PickFilter filter={filter} onChange={setFilter} />
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPull} tintColor={colors.link} />}>
@@ -54,11 +58,12 @@ export function HallOfFameScreen() {
             <PlacePicker place={place} onChange={setPlace} home={savedPlace(profile)} onAddHome={() => router.push('/profile/edit')} />
           </View>
         </View>
-        <HallBoard halls={halls} photos={photos} spot={spot} onSpot={setSpot}
+        <HallBoard halls={halls} photos={photos} filter={filter} spot={spot} onSpot={setSpot}
           placeName={place.division ? placeName : undefined} onCountry={() => setPlace(NO_PLACE)}
           onTournaments={() => router.push('/tournaments')} onOpen={openPlayer} />
         {data && data.players.length > 0
-          ? <NomineeList hall={data} photos={photos} viewerId={profile.id} onVote={(playerId, on) => setVote(kind, playerId, on)} onOpen={openPlayer} /> : null}
+          ? <NomineeList key={`${filter}-${kind}-${data.startsOn}-${placeName}`} hall={data} filter={filter} photos={photos} viewerId={profile.id}
+            onVote={(playerId, on) => setVote(kind, playerId, on)} onOpen={openPlayer} /> : null}
         {data ? <TeamAward title={t(TEAM_TITLES[kind])} teams={data.teams} running={data.status === 'running'}
           onOpen={(team) => router.push({ pathname: '/team/[id]', params: { id: team.id } })} /> : null}
         {data ? <HowItWorks open={data.players.length === 0} /> : null}
@@ -70,7 +75,7 @@ export function HallOfFameScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
-  title: { ...typography.headlineLg, flex: 1 },
+  title: { ...typography.headlineLg, flex: 1, textAlign: 'center' },
   content: { paddingHorizontal: sizes.gutter, paddingBottom: spacing.xxl * 2, gap: spacing.xxl },
   filters: { gap: spacing.sm, marginBottom: -spacing.lg },
   place: { flexDirection: 'row' },

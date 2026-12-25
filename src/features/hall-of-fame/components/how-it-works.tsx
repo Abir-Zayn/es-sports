@@ -1,5 +1,3 @@
-import ChartColumn from 'lucide-react-native/icons/chart-column';
-import Heart from 'lucide-react-native/icons/heart';
 import Users from 'lucide-react-native/icons/users';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -10,18 +8,13 @@ import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { BOARD } from './board-colors';
+import { PICKS } from './pick-tag';
 
 const POINTS = [
   { value: 'hallOfFame.howRun', unit: 'hallOfFame.howRunUnit' },
   { value: 'hallOfFame.howWicket', unit: 'hallOfFame.howWicketUnit' },
   { value: 'hallOfFame.howAverage', unit: 'hallOfFame.howAverageUnit' },
 ] as const;
-/** In the colours they have on the board. */
-const WINNERS = [
-  { icon: ChartColumn, color: BOARD.electric, name: 'hallOfFame.systemPick', why: 'hallOfFame.howMostPoints' },
-  { icon: Heart, color: BOARD.ember, name: 'hallOfFame.fanPick', why: 'hallOfFame.howMostVotes' },
-] as const;
-
 /** The way to an award in three steps, from the first match to the two winners; then how teams win. */
 function Rules() {
   const { t } = useTranslation();
@@ -56,7 +49,7 @@ function Rules() {
       {step(2, t('hallOfFame.howVote'), t('hallOfFame.howVoteNote'))}
       {step(3, t('hallOfFame.howWin'), null, (
         <View style={styles.tiles}>
-          {WINNERS.map(({ icon: Icon, color, name, why }) => (
+          {Object.values(PICKS).map(({ icon: Icon, color, name, why }) => (
             <View key={name} accessible style={[styles.tile, styles.winner]}>
               <Icon size={sizes.icon} color={color} strokeWidth={1.75} />
               <Text style={[styles.winnerName, { color }]}>{t(name)}</Text>

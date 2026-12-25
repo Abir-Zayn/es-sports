@@ -1,6 +1,8 @@
 export type HallKind = 'month' | 'season' | 'year';
 /** Who chose the winner: the figures, or the fans' votes. */
 export type HallPick = 'system' | 'voted';
+/** The winners to show. */
+export type HallFilter = 'all' | HallPick;
 /** Where to look: one area, one division, or with neither the whole country. */
 export type HallPlace = { division?: string; areaId?: number };
 

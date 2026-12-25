@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Text } from '@/components/ui';
@@ -5,24 +6,28 @@ import { useTranslation } from '@/i18n';
 import { sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { byVotes, fanPick, voteShare } from '../awards';
-import type { Hall, HallPlayer } from '../types';
+import type { Hall, HallFilter, HallPick, HallPlayer } from '../types';
 import { NomineeRow } from './nominee-row';
 
 type Props = {
-  hall: Hall; photos: Record<string, string>; viewerId: string;
+  hall: Hall; /** By points for the figures' pick, by votes for the fans'. */ filter: HallFilter; photos: Record<string, string>; viewerId: string;
   onVote: (playerId: string, vote: boolean) => void; onOpen: (player: HallPlayer) => void;
 };
 
 /** The nominees: the race while the period is on, the ballot for the 7 days after it, then how people voted. */
-export function NomineeList({ hall, photos, viewerId, onVote, onOpen }: Props) {
+export function NomineeList({ hall, filter, photos, viewerId, onVote, onOpen }: Props) {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const { status, players } = hall;
   const leader = fanPick(players);
   const voting = status === 'voting';
-  const showShares = voting || (status === 'final' && leader !== null);
+  const showShares = filter !== 'system' && (voting || (status === 'final' && leader !== null));
+  // Set once, so no row moves from under a finger while people vote. The screen starts a new list for another filter or award.
+  const [order] = useState(() => (filter === 'voted' || (filter === 'all' && status === 'final') ? byVotes(players) : players).map(({ id }) => id));
+  const rows = order.flatMap((id) => players.find((player) => player.id === id) ?? []);
+  const tagsOf = ({ id }: HallPlayer): HallPick[] => [...(id === players[0]?.id ? ['system' as const] : []), ...(id === leader?.id ? ['voted' as const] : [])];
   const [title, note] = voting ? [t('hallOfFame.ballotTitle'), t('hallOfFame.ballotNote')]
-    : status === 'running' || !leader ? [t('hallOfFame.runningTitle'), status === 'running' ? t('hallOfFame.runningNote') : null]
+    : filter === 'system' ? [t('hallOfFame.pointsTitle'), null] : status === 'running' || !leader ? [t('hallOfFame.runningTitle'), status === 'running' ? t('hallOfFame.runningNote') : null]
       : [t('hallOfFame.resultsTitle'), null];
   return (
     <View style={styles.section}>
@@ -31,10 +36,9 @@ export function NomineeList({ hall, photos, viewerId, onVote, onOpen }: Props) {
         {note ? <Text muted>{note}</Text> : null}
       </View>
       <Card padding="none" style={styles.card}>
-        {/* Rows keep their places while people vote, so none moves from under a finger. */}
-        {(status === 'final' ? byVotes(players) : players).map((player, i) => (
+        {rows.map((player, i) => (
           <View key={player.id} style={i > 0 && styles.divider}>
-            <NomineeRow player={player} place={i + 1} photo={photos[player.id]} own={player.id === viewerId} lead={player.id === leader?.id}
+            <NomineeRow player={player} place={i + 1} tags={tagsOf(player)} photo={photos[player.id]} own={player.id === viewerId} lead={player.id === leader?.id}
               share={showShares ? voteShare(player, players) : undefined} onVote={voting ? (vote) => onVote(player.id, vote) : undefined}
               onOpen={() => onOpen(player)} />
           </View>

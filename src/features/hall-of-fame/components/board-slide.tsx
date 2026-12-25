@@ -38,8 +38,8 @@ export function BoardSlide({ title, period, loading, empty, children }: Props) {
 }
 
 const styles = StyleSheet.create({
-  slide: { padding: spacing.lg, paddingBottom: spacing.sm, gap: spacing.md },
-  hero: { width: '56%', minHeight: dp(112), justifyContent: 'center', gap: spacing.xs },
+  slide: { padding: spacing.lg, gap: spacing.md },
+  hero: { width: '56%', minHeight: dp(112), gap: spacing.xs },
   title: { ...typography.displayMd, color: BOARD.ink },
   period: { ...typography.bodyMd, color: BOARD.electric },
   action: {

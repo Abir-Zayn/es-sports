@@ -5,7 +5,8 @@ import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { dp, spacing, typography } from '@/theme';
 
-import type { HallPlayer } from '../types';
+import type { HallPick, HallPlayer } from '../types';
+import { PICKS, PickTag } from './pick-tag';
 import { VoteBar } from './vote-bar';
 import { VoteHeart } from './vote-heart';
 
@@ -13,7 +14,9 @@ type Props = {
   player: HallPlayer; photo?: string;
   /** Position in the list, from 1. */
   place: number;
-  /** Share of all votes, 0 to 100. Without it the row shows MVP points: the vote has not started. */
+  /** The picks this player is. */
+  tags: HallPick[];
+  /** Share of all votes, 0 to 100. Without it the row shows MVP points. */
   share?: number;
   /** Has the most votes. */
   lead?: boolean;
@@ -25,7 +28,7 @@ type Props = {
 };
 
 /** One nominee: who they are and their figures, then their points, or their share of the votes and a heart to vote with. */
-export function NomineeRow({ player, photo, place, share, lead = false, own = false, onVote, onOpen }: Props) {
+export function NomineeRow({ player, photo, place, tags, share, lead = false, own = false, onVote, onOpen }: Props) {
   const { t } = useTranslation();
   const figures = `${player.runs} ${t('hallOfFame.runs')} · ${player.wickets} ${t('hallOfFame.wickets')}`;
   const points = `${Math.round(player.points)} ${t('hallOfFame.points')}`;
@@ -33,15 +36,16 @@ export function NomineeRow({ player, photo, place, share, lead = false, own = fa
   return (
     <View style={styles.row}>
       <Pressable accessibilityRole="button" accessibilityHint={t('hallOfFame.openHint')} onPress={onOpen}
-        accessibilityLabel={[player.name, own ? t('hallOfFame.you') : null, player.team, figures, points, shareText].filter(Boolean).join(', ')}
+        accessibilityLabel={[player.name, own ? t('hallOfFame.you') : null, ...tags.map((tag) => t(PICKS[tag].name)), player.team, figures, points, shareText].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.who, pressed && styles.pressed]}>
         <Text muted style={styles.place}>{place}</Text>
         <InitialsAvatar label={initialsOf(player.name)} imageUri={photo} size={dp(40)} />
         <View style={styles.names}>
           <Text style={styles.name} numberOfLines={2}>{player.name}</Text>
+          {tags.length > 0 ? <View style={styles.tags}>{tags.map((tag) => <PickTag key={tag} pick={tag} />)}</View> : null}
           <View style={styles.line}>
             <Text muted style={styles.small} numberOfLines={1}>{figures}</Text>
-            {share == null ? null : <Text style={styles.share}>{`${share}%`}</Text>}
+            {share != null ? <Text style={styles.share}>{`${share}%`}</Text> : onVote ? <Text style={styles.share}>{points}</Text> : null}
           </View>
           {share == null ? null : <VoteBar share={share} lead={lead} />}
         </View>
@@ -63,6 +67,7 @@ const styles = StyleSheet.create({
   own: { ...typography.labelMd, paddingHorizontal: spacing.md },
   points: { ...typography.labelMd, fontVariant: ['tabular-nums'] },
   place: { ...typography.labelSm, minWidth: dp(16), textAlign: 'center', fontVariant: ['tabular-nums'] },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   share: { ...typography.labelSm, fontVariant: ['tabular-nums'] },
 });

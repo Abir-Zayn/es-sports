@@ -12,7 +12,11 @@ export type Slide = {
   group: string;
   /** What a screen reader calls it. */
   label: string;
+  /** Of its dot while on show. */
+  color: string;
   content: ReactNode;
+  /** Written beside the dots while on show. */
+  note?: ReactNode;
 };
 type Props = { slides: Slide[]; /** Which one is on show. */ index: number; onIndex: (index: number) => void };
 
@@ -44,13 +48,16 @@ export function BoardCarousel({ slides, index, onIndex }: Props) {
           </View>
         ))}
       </ScrollView>
-      <View style={styles.dots} accessible accessibilityRole="adjustable" accessibilityLabel={t('hallOfFame.slides')}
-        accessibilityValue={{ text: t('hallOfFame.slide', { name: slides[index]?.label ?? '', number: index + 1, total: slides.length }) }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={({ nativeEvent }) => step(nativeEvent.actionName === 'increment' ? 1 : -1)}>
-        {slides.map(({ id, group }, i) => (
-          <View key={id} style={[styles.dot, i > 0 && slides[i - 1].group !== group && styles.apart, i === index && styles.current]} />
-        ))}
+      <View style={styles.foot}>
+        <View style={styles.note}>{slides[index]?.note}</View>
+        <View style={styles.dots} accessible accessibilityRole="adjustable" accessibilityLabel={t('hallOfFame.slides')}
+          accessibilityValue={{ text: t('hallOfFame.slide', { name: slides[index]?.label ?? '', number: index + 1, total: slides.length }) }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={({ nativeEvent }) => step(nativeEvent.actionName === 'increment' ? 1 : -1)}>
+          {slides.map(({ id, group, color }, i) => (
+            <View key={id} style={[styles.dot, i > 0 && slides[i - 1].group !== group && styles.apart, i === index && [styles.current, { backgroundColor: color }]]} />
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -58,8 +65,10 @@ export function BoardCarousel({ slides, index, onIndex }: Props) {
 
 const styles = StyleSheet.create({
   track: { alignItems: 'flex-start' },
-  dots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: dp(6), paddingTop: spacing.xs, paddingBottom: spacing.md },
+  foot: { minHeight: dp(20), flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginHorizontal: spacing.lg, marginBottom: spacing.lg },
+  note: { flex: 1, minWidth: 0 },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: dp(6) },
   dot: { width: dp(6), height: dp(6), borderRadius: radius.pill, backgroundColor: BOARD.inkMuted, opacity: 0.45 },
   apart: { marginLeft: spacing.sm },
-  current: { width: dp(18), backgroundColor: BOARD.electric, opacity: 1 },
+  current: { width: dp(18), opacity: 1 },
 });

@@ -182,3 +182,19 @@ it('lists all ten nominees, and explains the rules in a sheet', async () => {
   expect(screen.getByText('The top 10 go to a vote')).toBeTruthy();
   expect(screen.getByText('20 pts')).toBeTruthy();
 });
+
+it('filters the board and the list by who picked the winner, from the top bar', async () => {
+  const names = () => screen.getAllByLabelText(/runs · 0 wkts/).map((row) => row.props.accessibilityLabel.split(',')[0]);
+  const choose = async (from: string, to: string) => { await fireEvent.press(screen.getByLabelText(`Show winners by, ${from}`)); await fireEvent.press(screen.getByLabelText(to)); };
+  current = hall({ status: 'voting' });
+  await show();
+  expect(await screen.findByLabelText(/^Jarif, System pick, Alpha XI/)).toBeTruthy();
+  expect(screen.getByLabelText(/^Karim, Most voted, Alpha XI/)).toBeTruthy();
+  await choose('All winners', 'Most voted, The most fan votes');
+  await waitFor(() => expect(position()).toBe('Player of the Month, Most voted, 1 of 3'));
+  expect(names()).toEqual(['Karim', 'Jarif']);
+  await choose('Most voted', 'System pick, The most points');
+  await waitFor(() => expect(position()).toBe('Player of the Month, System pick, 1 of 3'));
+  expect(names()).toEqual(['Jarif', 'Karim']);
+  expect(screen.queryByText('75%', { includeHiddenElements: true })).toBeNull();
+});
