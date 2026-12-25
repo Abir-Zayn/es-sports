@@ -19,7 +19,7 @@ export function matchOutcome(score: ScoreState): Outcome | null {
   const lead = battingLead(score);
   if (last && lead > 0) return { type: 'wickets', winner: score.battingTeam, margin: allOutAt(score) - score.wickets };
   // Time can stop a Test in the middle of an innings, which then decides nothing.
-  const played = score.matchDays === null || score.declared || score.wickets >= allOutAt(score);
+  const played = score.matchDays === null || score.declared || score.allOut || score.wickets >= allOutAt(score);
   if (played && last) return lead === 0 ? { type: 'tie', winner: null, margin: null } : { type: 'runs', winner: score.bowlingTeam, margin: -lead };
   if (played && score.innings === 3 && lead < 0) return { type: 'innings', winner: score.bowlingTeam, margin: -lead };
   return score.timeUp ? { type: 'draw', winner: null, margin: null } : null;

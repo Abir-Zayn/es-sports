@@ -31,6 +31,8 @@ export function replayEvents(base: ScorerSession, rows: BallEventRow[]): ScorerS
       }
     } else if (row.kind === 'bowler') {
       state = scorerReducer(state, { type: 'bowler', playerId: need(row.bowler_key, 'bowler'), id: row.id });
+    } else if (row.kind === 'replace') {
+      state = scorerReducer(state, { type: 'replace', outId: need(row.out_key, 'replacement'), inId: row.next_batter_key ?? row.bowler_key, id: row.id });
     } else if (row.kind === 'declare' || row.kind === 'stumps') {
       state = scorerReducer(state, { type: row.kind, id: row.id });
     } else {

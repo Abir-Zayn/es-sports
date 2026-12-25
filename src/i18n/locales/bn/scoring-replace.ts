@@ -1,0 +1,25 @@
+import type { enScoringReplace } from '../en/scoring-replace';
+
+export const bnScoringReplace: Record<keyof typeof enScoringReplace, string> = {
+  'scoring.replace.batterButton': 'ব্যাটার আহত',
+  'scoring.replace.bowlerButton': 'বোলার বদলান',
+  'scoring.replace.batterTitle': 'ব্যাটার বদল',
+  'scoring.replace.bowlerTitle': 'বোলার বদল',
+  'scoring.replace.batterNotice': 'কোনো উইকেট ধরা হবে না এবং তাঁর রান থাকবে।',
+  'scoring.replace.bowlerNotice': '{{name}} যে বলগুলো করেছেন তা তাঁর নামেই থাকবে। নতুন বোলার ওভারটি শেষ করবেন।',
+  'scoring.replace.whoLeaves': 'কে মাঠ ছাড়ছেন?',
+  'scoring.replace.bench': 'বেঞ্চ থেকে',
+  'scoring.replace.yetToBat': 'ব্যাট করতে বাকি',
+  'scoring.replace.playing': 'খেলছেন এমন খেলোয়াড়',
+  'scoring.replace.benchBowler': 'বোলার আহত? বেঞ্চ থেকে নামান',
+  'scoring.replace.benchNotice': 'ম্যাচের বাকি সময় বেঞ্চের খেলোয়াড় তাঁর জায়গায় খেলবেন।',
+  'scoring.replace.retiredDetail': 'আহত অবসর · {{runs}} ({{balls}})',
+  'scoring.replace.noneLeft': 'ব্যাট করার মতো আর কেউ নেই, তাই ইনিংস এখানেই শেষ।',
+  'scoring.replace.confirmBatter': 'বদল নিশ্চিত করুন',
+  'scoring.replace.confirmBowler': 'নতুন বোলার নিশ্চিত করুন',
+  'scoring.replace.endInnings': 'ইনিংস শেষ করুন',
+  'scoring.replace.cannotReturn': 'ফিরতে পারবেন না',
+  'scoring.errors.replaceAtCrease': 'ক্রিজে আছেন এমন একজন ব্যাটার বাছুন।',
+  'scoring.errors.chooseReplacement': 'নামতে পারবেন এমন একজন খেলোয়াড় বাছুন।',
+  'match.dismissal.retiredHurt': 'আহত অবসর',
+};

@@ -6,6 +6,7 @@ import { initialsOf } from '@/lib/initials';
 import { dp, radius, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { usePlayerPhotos } from '../data/player-photos';
+import { fielders } from '../engine/score-delivery';
 import type { ScoreState } from '../types';
 import { ScorerRoleLabel } from './scorer-ui';
 
@@ -13,7 +14,7 @@ import { ScorerRoleLabel } from './scorer-ui';
 export function FielderPicker({ score, selected, onSelect }: { score: ScoreState; selected: string; onSelect: (id: string) => void }) {
   const s = useThemedStyles(styles);
   const { t } = useTranslation();
-  const players = Object.values(score.bowlers);
+  const players = fielders(score);
   const photos = usePlayerPhotos(players.flatMap((p) => (p.profileId ? [p.profileId] : []))).data ?? {};
   return <View style={s.list}>{players.map((p) => {
     const chosen = selected === p.id;

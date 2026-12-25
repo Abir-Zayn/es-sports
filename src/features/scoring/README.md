@@ -17,6 +17,10 @@ Screen files compose smaller components and stay below 200 lines. Routes only ex
 
 `engine/` contains pure scoring functions. The session reducer keeps immutable undo snapshots, delivery IDs, shot directions, and audit references. It prevents duplicate events, protects completed overs/innings, and enforces the bowler limit (a fifth of the overs, or what a friendly's creator set, if anything). Tests cover extras, strike changes, wickets, free hits, chase completion, idempotency, and undo.
 
+## Replacing a player
+
+`engine/replace-player.ts`: an injured batter leaves without a wicket, and either a bench player takes their place for the rest of the match or a teammate comes in and they may return. A bowler changed mid-over is a normal `bowler` event; an injured one replaced from the bench is a `replace` event. `ScoreState.playingXi` follows the change, `match_players.in_playing_xi` stays the starting side, and `came_on` marks who came on.
+
 ## Saving matches
 
 Migration `supabase/migrations/20261029181703_matches.sql` adds `matches`, `match_players`, `match_scorers` and the append-only `ball_events` log. `matches.tournament_id` is nullable (no tournaments table yet, so no foreign key). Teams and players are a per-match snapshot. Anyone signed in can read; only the creator and assigned scorers can write (`can_score_match`).
@@ -36,4 +40,4 @@ Test matches (`/match/test/setup`) are friendlies with `matchDays` (1 to 4) set,
 
 Not done yet: spectator screens reading live data, opening a match with no connection (unsent changes are kept on the phone, but the scorer needs the server to open a match), and a tournaments table. Hosted overlay links, automatic stream animations and advanced scoring cases also remain. The overlay Copy button is disabled until a real hosted link exists.
 
-The panel supports the displayed dismissal choices on legal balls. A dismissal combined with a wide/no-ball, no-ball byes, penalty runs, retirements, DLS, and exceptional dismissals need additional entry flows before production use.
+The panel supports the displayed dismissal choices on legal balls. A dismissal combined with a wide/no-ball, no-ball byes, penalty runs, DLS, and exceptional dismissals need additional entry flows before production use.

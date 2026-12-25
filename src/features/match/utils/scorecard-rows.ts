@@ -5,7 +5,7 @@ import type { TeamInfo } from '@/types/cricket';
 
 import type { BatterLine, BowlerLine, FallOfWicket, Innings, Partnership } from '../types';
 import { oversText } from './live-view';
-import { inningsDeliveries } from './over-rows';
+import { isBatterReplaced } from './over-rows';
 
 const ordinal = (n: number, locale: Locale = getLocale()) => {
   if (n === 1) return translate(locale, 'match.scorecard.ordinal1');
@@ -82,7 +82,18 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
   };
   // Both openers are in from the start, even one who never faces a ball.
   for (const key of [...order]) batter(key);
-  for (const r of inningsDeliveries(rows, innings)) {
+  const played = rows.filter((r) => r.innings === innings && !r.voided_at && (r.kind === 'delivery' || isBatterReplaced(r)))
+    .sort((x, y) => x.seq - y.seq);
+  for (const r of played) {
+    if (r.kind === 'replace') {
+      Object.assign(batter(r.out_key ?? ''), { how: translate(locale, 'match.dismissal.retiredHurt') });
+      // The stand ends without a wicket, so the next one is for the same wicket.
+      if (standRuns > 0) stands.push({ wicket: ordinal(wickets + 1, locale), pair: crease.map(short).join(' & '), runs: standRuns });
+      crease = crease.filter((k) => k !== r.out_key).concat(r.next_batter_key ? [r.next_batter_key] : []);
+      if (r.next_batter_key) batter(r.next_batter_key).how = notOutText;
+      standRuns = 0;
+      continue;
+    }
     const total = r.total_runs ?? 0;
     const overNumber = Math.floor(legal / 6) + 1;
     const striker = batter(r.striker_key ?? '');
@@ -112,7 +123,7 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
       fall.push({ score: `${wickets}-${runs}`, over: oversText(legal), name: short(r.out_key) });
       stands.push({ wicket: ordinal(wickets, locale), pair: crease.map(short).join(' & '), runs: standRuns });
       crease = crease.filter((k) => k !== r.out_key).concat(r.next_batter_key ? [r.next_batter_key] : []);
-      if (r.next_batter_key) batter(r.next_batter_key);
+      if (r.next_batter_key) batter(r.next_batter_key).how = notOutText;
       standRuns = 0;
     }
   }

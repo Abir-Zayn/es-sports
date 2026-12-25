@@ -46,7 +46,9 @@ export type MatchSetup = {
   /** ISO timestamp of when the match started, when already recorded. */
   startedAt?: string | null;
 };
-export type Batter = ScorerPlayer & { runs: number; balls: number; fours: number; sixes: number; out: boolean };
+export type Batter = ScorerPlayer & { runs: number; balls: number; fours: number; sixes: number; out: boolean;
+  /** Left the crease hurt, not out. They may bat again unless a bench player replaced them (`ScoreState.replaced`). */
+  retired?: boolean };
 export type Bowler = ScorerPlayer & { balls: number; runs: number; wickets: number; maidens: number };
 export type Dismissal = 'Bowled' | 'Caught' | 'LBW' | 'Run out' | 'Stumped' | 'Caught & bowled' | 'Hit wicket' | 'Six out';
 export type DeliveryInput = {
@@ -115,6 +117,10 @@ export type ScoreState = {
   freeHit: boolean;
   awaitingBowler: boolean;
   complete: boolean;
+  /** The innings ended with wickets in hand, because the only batters left were too hurt to bat. */
+  allOut?: boolean;
+  /** Players replaced by someone from the bench, in any innings. They take no further part in the match. */
+  replaced: string[];
   currentOver: Delivery[];
   lastOver: OverResult | null;
   /** Scoring shots of this innings with a recorded direction, oldest first. */

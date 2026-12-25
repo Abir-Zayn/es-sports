@@ -38,7 +38,7 @@ export type CareerRows = { figures: FigureRow[]; played: PlayedRow[] };
 export async function fetchCareerRows(userId: string): Promise<CareerRows> {
   const [figures, played] = await Promise.all([
     supabase.from('player_match_figures').select(FIGURE_COLUMNS).eq('profile_id', userId),
-    supabase.from('match_players').select(PLAYED_COLUMNS).eq('profile_id', userId).eq('in_playing_xi', true)
+    supabase.from('match_players').select(PLAYED_COLUMNS).eq('profile_id', userId).or('in_playing_xi.eq.true,came_on.eq.true')
       .eq('matches.status', 'completed'),
   ]);
   if (figures.error) throw figures.error;

@@ -1,5 +1,7 @@
+import { t } from '@/i18n';
 import { createInnings } from './engine/create-innings';
 import { declareInnings, endDay } from './engine/match-days';
+import { changeBowler, replaceBatter, replaceBowler } from './engine/replace-player';
 import { applyDelivery, chooseBowler, swapEnds } from './engine/score-delivery';
 import { initialSetup } from '@/features/scoring/setup-defaults';
 import type { Delivery, DeliveryInput, InningsNumber, MatchSetup, OverlaySettings, ScoreState, ShotDraft } from './types';
@@ -9,6 +11,8 @@ export type AuditEvent =
   | { id: string; type: 'start'; innings: InningsNumber; strikerId: string; nonStrikerId: string; bowlerId: string }
   | { id: string; type: 'delivery'; deliveryId: string; innings: InningsNumber; nonStrikerId: string; delivery: Delivery }
   | { id: string; type: 'bowler'; innings: InningsNumber; playerId: string }
+  /** `inId` is null when nobody was left to bat, which ends the innings. */
+  | { id: string; type: 'replace'; innings: InningsNumber; side: 'batting' | 'bowling'; outId: string; inId: string | null }
   | { id: string; type: 'swap' | 'declare' | 'stumps'; innings: InningsNumber }
   | { id: string; type: 'shot'; deliveryId?: string; angle?: number }
   | { id: string; type: 'record-shots'; value: boolean }
@@ -33,6 +37,8 @@ export type ScorerAction =
   | { type: 'declare' | 'stumps'; id: string }
   | { type: 'delivery'; input: DeliveryInput; id: string }
   | { type: 'bowler'; playerId: string; id: string }
+  /** An injured batter, or the bowler, is replaced; see `engine/replace-player.ts`. */
+  | { type: 'replace'; outId: string; inId: string | null; id: string }
   | { type: 'shot'; angle?: number; id: string }
   | { type: 'record-shots'; value: boolean; id: string }
   | { type: 'overlay'; value: OverlaySettings };
@@ -66,25 +72,40 @@ export function scorerReducer(state: ScorerSession, action: ScorerAction): Score
     const previous = state.history.at(-1);
     if (!previous) return state;
     return {
-      ...state, score: previous.score, pendingShot: null, history: state.history.slice(0, -1),
+      ...state, score: previous.score, setup: { ...state.setup, playingXi: previous.score.playingXi }, pendingShot: null, history: state.history.slice(0, -1),
       audit: log({ id: action.id, type: 'undo', deliveryId: previous.deliveryId }),
     };
   }
   const innings = state.score.innings;
-  if (action.type === 'bowler') return {
-    ...state, score: chooseBowler(state.score, action.playerId),
-    audit: log({ id: action.id, type: 'bowler', innings, playerId: action.playerId }),
-  };
+  const undoStep = [...state.history, { score: state.score, deliveryId: action.id }];
+  if (action.type === 'bowler') {
+    const audit = log({ id: action.id, type: 'bowler', innings, playerId: action.playerId });
+    // Choosing the next over's bowler is undone with the ball before it; a change mid-over is undone on its own.
+    if (state.score.awaitingBowler) return { ...state, score: chooseBowler(state.score, action.playerId), audit };
+    // A second tap on the same bowler changes nothing.
+    return state.pendingShot || state.score.bowlerId === action.playerId ? state : { ...state, score: changeBowler(state.score, action.playerId), audit, history: undoStep };
+  }
+  if (action.type === 'replace') {
+    const { outId, inId } = action;
+    const batting = outId === state.score.strikerId || outId === state.score.nonStrikerId;
+    // A second tap finds the player already gone.
+    if (state.pendingShot || state.score.complete || (!batting && outId !== state.score.bowlerId)) return state;
+    const incoming = state.setup.teams[batting ? state.score.battingTeam : state.score.bowlingTeam].players.find((p) => p.id === inId) ?? null;
+    if (inId && !incoming) throw new Error(t('scoring.errors.chooseReplacement'));
+    const score = (batting ? replaceBatter : replaceBowler)(state.score, outId, incoming);
+    return {
+      ...state, score, setup: { ...state.setup, playingXi: score.playingXi }, history: undoStep,
+      audit: log({ id: action.id, type: 'replace', innings, side: batting ? 'batting' : 'bowling', outId, inId }),
+    };
+  }
   if (action.type === 'swap') return {
-    ...state, score: swapEnds(state.score), audit: log({ id: action.id, type: 'swap', innings }),
-    history: [...state.history, { score: state.score, deliveryId: action.id }],
+    ...state, score: swapEnds(state.score), audit: log({ id: action.id, type: 'swap', innings }), history: undoStep,
   };
   if (action.type === 'declare' || action.type === 'stumps') {
     if (state.pendingShot) return state;
     return {
       ...state, score: action.type === 'declare' ? declareInnings(state.score) : endDay(state.score),
-      audit: log({ id: action.id, type: action.type, innings }),
-      history: [...state.history, { score: state.score, deliveryId: action.id }],
+      audit: log({ id: action.id, type: action.type, innings }), history: undoStep,
     };
   }
   if (action.type === 'shot') {
@@ -116,7 +137,7 @@ export function scorerReducer(state: ScorerSession, action: ScorerAction): Score
       id: action.id, type: 'delivery', deliveryId: action.id, innings,
       nonStrikerId: state.score.nonStrikerId, delivery,
     }),
-    history: [...state.history, { score: state.score, deliveryId: action.id }],
+    history: undoStep,
     pendingShot: state.setup.recordShots && ['runs', 'no-ball'].includes(action.input.kind) && action.input.runs > 0 ? {
       deliveryId: action.id, runs: action.input.runs, batter: state.score.batters[state.score.strikerId].name,
       ball: delivery.ball,

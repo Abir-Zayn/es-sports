@@ -34,6 +34,11 @@ export function auditToOp(matchId: string, event: AuditEvent): PersistOp | null 
       return { kind: 'insert', row: {
         id: event.id, match_id: matchId, innings: event.innings, kind: 'bowler', bowler_key: event.playerId,
       } };
+    case 'replace':
+      return { kind: 'insert', row: {
+        id: event.id, match_id: matchId, innings: event.innings, kind: 'replace', out_key: event.outId,
+        ...(event.side === 'batting' ? { next_batter_key: event.inId } : { bowler_key: event.inId }),
+      } };
     case 'swap':
       return { kind: 'insert', row: { id: event.id, match_id: matchId, innings: event.innings, kind: 'swap_ends' } };
     case 'declare':

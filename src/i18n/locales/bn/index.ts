@@ -13,6 +13,7 @@ import { bnPlayerInvites } from './player-invites';
 import { bnProfile } from './profile';
 import { bnScoring } from './scoring';
 import { bnScoringHandover } from './scoring-handover';
+import { bnScoringReplace } from './scoring-replace';
 import { bnStreaming } from './streaming';
 import { bnTestMatch } from './test-match';
 
@@ -31,6 +32,7 @@ export const bn: TranslationDict = {
   ...bnMatchFriendly,
   ...bnScoring,
   ...bnScoringHandover,
+  ...bnScoringReplace,
   ...bnStreaming,
   ...bnTestMatch,
 };

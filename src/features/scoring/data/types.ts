@@ -66,7 +66,9 @@ export type PlayerRow = {
   profile_id: string | null;
 };
 
-export type EventKind = 'innings_start' | 'delivery' | 'bowler' | 'swap_ends' | 'declare' | 'stumps';
+export type EventKind = 'innings_start' | 'delivery' | 'bowler' | 'swap_ends' | 'declare' | 'stumps'
+  /** `out_key` leaves; `next_batter_key` or `bowler_key` comes on. */
+  | 'replace';
 
 export type BallEventInsert = {
   id: string;
