@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import { dp, radius, spacing, typography } from '@/theme';
+import { dp, radius, sp, spacing, typography } from '@/theme';
 
 import { BOARD } from './board-colors';
 
@@ -22,7 +22,7 @@ export function BoardSlide({ title, period, loading, empty, children }: Props) {
   return (
     <View style={styles.slide}>
       <View style={styles.hero}>
-        <Text accessibilityRole="header" numberOfLines={3} style={styles.title}>{title}</Text>
+        <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.title}>{title}</Text>
         <Text style={styles.period} numberOfLines={1} accessibilityLiveRegion="polite"
           accessibilityLabel={loading ?? (empty ? `${period}. ${empty.label}` : period)} accessibilityState={{ busy: !!loading }}>{period}</Text>
         {empty ? (
@@ -39,8 +39,8 @@ export function BoardSlide({ title, period, loading, empty, children }: Props) {
 
 const styles = StyleSheet.create({
   slide: { padding: spacing.lg, gap: spacing.md },
-  hero: { width: '56%', minHeight: dp(112), gap: spacing.xs },
-  title: { ...typography.displayMd, color: BOARD.ink },
+  hero: { minHeight: dp(88), gap: spacing.xs },
+  title: { ...typography.headlineLg, fontSize: sp(22), lineHeight: sp(28), color: BOARD.ink },
   period: { ...typography.bodyMd, color: BOARD.electric },
   action: {
     alignSelf: 'flex-start', minHeight: dp(34), justifyContent: 'center', marginTop: spacing.sm, paddingHorizontal: dp(14),

@@ -43,5 +43,5 @@ export function HonoursBoard({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   shadow: { borderRadius: radius.xl, backgroundColor: BOARD.bottom, ...shadows.card },
   board: { borderRadius: radius.xl, borderWidth: 1, borderColor: BOARD.edge, overflow: 'hidden' },
-  art: { position: 'absolute', top: 0, right: 0, height: dp(156), width: '58%' },
+  art: { position: 'absolute', top: 0, right: 0, height: dp(136), width: '58%' },
 });
