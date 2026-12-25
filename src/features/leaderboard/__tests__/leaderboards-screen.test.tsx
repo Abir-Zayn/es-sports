@@ -20,7 +20,9 @@ jest.mock('@/features/places/utils/use-areas', () => ({
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
 
+// `short_name` is a team's: the screen opens on Teams, which may draw these rows before a test changes tab.
 const row = (name: string, runs: number, wickets: number, innings = 1, ballsBowled = 12) => ({
+  short_name: 'ALP',
   profile_id: `id-${name}`, name, team_name: 'Alpha XI', team_short: 'ALP', matches: innings, innings, runs, balls_faced: 30, fours: 1,
   sixes: 0, outs: 1, highest: runs, highest_not_out: false, highest_balls: 30, highest_overs: 20, balls_bowled: ballsBowled,
   runs_conceded: 12, wickets, dots: 4, best_wickets: wickets, best_runs: 12, best_overs: 20, rank: 1,
