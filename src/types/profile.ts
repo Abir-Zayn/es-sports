@@ -9,7 +9,9 @@ export type PlayerProfile = {
   fullName: string;
   /** Neighbourhood or locality, e.g. "Halishahar". */
   area?: string;
-  /** District, e.g. "Chattogram". */
+  /** The listed area picked for the profile. Absent for a place typed before areas were a list. */
+  areaId?: number;
+  /** Division, e.g. "Chattogram". */
   district?: string;
   bloodGroup?: BloodGroup;
   /** Bangladeshi mobile number, digits only, e.g. "01712345678". */

@@ -10,6 +10,8 @@ import type { NewTeamInput } from './team-rules';
 export type TeamRole = 'owner' | 'admin' | 'player' | 'staff';
 export type TeamRecord = {
   id: string; name: string; shortName: string; tone: AvatarTone; logoUrl: string | null; area: string | null; district: string | null;
+  /** The listed area the team is registered in; null for none, or for one typed before areas were a list. */
+  areaId?: number | null;
   /** When the team reached 4 players and registered; null while it is a draft. Absent on rows that did not read it. */
   registeredAt?: string | null;
 };
@@ -21,15 +23,15 @@ export type TeamMemberRecord = {
 };
 export type MyTeam = TeamRecord & { myRole: TeamRole; /** How many members the team has. */ members?: number };
 
-const TEAM_COLUMNS = 'id, name, short_name, tone, logo_url, area, district, registered_at';
-type TeamRow = { id: string; name: string; short_name: string; tone: string; logo_url: string | null; area: string | null; district: string | null; registered_at?: string | null };
+const TEAM_COLUMNS = 'id, name, short_name, tone, logo_url, area, district, area_id, registered_at';
+type TeamRow = { id: string; name: string; short_name: string; tone: string; logo_url: string | null; area: string | null; district: string | null; area_id?: number | null; registered_at?: string | null };
 
 const roles: readonly string[] = ['owner', 'admin', 'player', 'staff'];
 
 export function toTeam(row: TeamRow): TeamRecord {
   return {
     id: row.id, name: row.name, shortName: row.short_name, tone: toAvatarTone(row.tone),
-    logoUrl: row.logo_url, area: row.area, district: row.district, registeredAt: row.registered_at ?? null,
+    logoUrl: row.logo_url, area: row.area, district: row.district, areaId: row.area_id ?? null, registeredAt: row.registered_at ?? null,
   };
 }
 
@@ -40,7 +42,8 @@ const toAvailability = (value: string | null | undefined): Availability =>
 /** Creates a team owned by the caller. Safe to repeat with the same `id`: the server returns the team it already made. */
 export async function createTeam(id: string, input: NewTeamInput): Promise<string> {
   const { data, error } = await traceApi('team.create', { id, name: input.name.trim() }, () => supabase.rpc('create_team', {
-    p_id: id, p_name: input.name.trim(), p_short_name: input.shortName, p_tone: input.tone, p_area: input.area.trim() || undefined,
+    p_id: id, p_name: input.name.trim(), p_short_name: input.shortName, p_tone: input.tone, p_area: input.place.area?.name,
+    p_district: input.place.area?.division,
   }));
   if (error || !data) throw toTeamError(error);
   return data;

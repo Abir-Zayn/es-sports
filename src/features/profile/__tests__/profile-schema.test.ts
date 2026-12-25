@@ -2,8 +2,7 @@ import { profileSchema } from '../profile-schema';
 
 const valid = {
   fullName: 'Tanvir Rahman',
-  area: 'Halishahar',
-  district: 'Chattogram',
+  area: { id: 7, division: 'Chattogram', name: 'Halishahar' },
   bloodGroup: 'B+',
   phone: '01712345678',
   nationalId: '1990123456789',
@@ -16,25 +15,21 @@ describe('profileSchema', () => {
     expect(profileSchema.safeParse(valid).success).toBe(true);
   });
 
-  it('trims the name, area and district', () => {
-    const parsed = profileSchema.parse({ ...valid, fullName: '  Tanvir  ', area: ' Agrabad ', district: ' Dhaka ' });
+  it('trims the name', () => {
+    const parsed = profileSchema.parse({ ...valid, fullName: '  Tanvir  ' });
     expect(parsed.fullName).toBe('Tanvir');
-    expect(parsed.area).toBe('Agrabad');
-    expect(parsed.district).toBe('Dhaka');
   });
 
-  it('allows an empty area, district and blood group', () => {
-    expect(profileSchema.safeParse({ ...valid, area: '', district: '', bloodGroup: '' }).success).toBe(true);
+  it('allows no area and no blood group', () => {
+    expect(profileSchema.safeParse({ ...valid, area: null, bloodGroup: '' }).success).toBe(true);
   });
 
   it('rejects a name shorter than 2 characters after trimming', () => {
     expect(profileSchema.safeParse({ ...valid, fullName: ' A ' }).success).toBe(false);
   });
 
-  it('rejects a name, area or district over 40 characters', () => {
+  it('rejects a name over 40 characters', () => {
     expect(profileSchema.safeParse({ ...valid, fullName: 'x'.repeat(41) }).success).toBe(false);
-    expect(profileSchema.safeParse({ ...valid, area: 'x'.repeat(41) }).success).toBe(false);
-    expect(profileSchema.safeParse({ ...valid, district: 'x'.repeat(41) }).success).toBe(false);
   });
 
   it('accepts all eight blood groups and rejects anything else', () => {

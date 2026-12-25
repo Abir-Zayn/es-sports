@@ -23,7 +23,7 @@ const DIRECTORY_LIMIT = 100;
 export async function fetchTeamDirectory(search: string): Promise<DirectoryTeam[]> {
   const term = search.trim().replace(/[\\%_,()*]/g, ' ').trim();
   let query = supabase.from('teams')
-    .select('id, name, short_name, tone, logo_url, area, district, registered_at, team_members(count)')
+    .select('id, name, short_name, tone, logo_url, area, district, area_id, registered_at, team_members(count)')
     .not('registered_at', 'is', null).order('name').limit(DIRECTORY_LIMIT);
   if (term) query = query.or(`name.ilike.%${term}%,short_name.ilike.%${term}%`);
   const { data, error } = await traceApi('team.directory', { term }, () => query);
@@ -52,7 +52,7 @@ export async function transferOwnership(teamId: string, profileId: string): Prom
 /** Renames the team or changes its short name, colour or area. The owner or an admin may; the server checks the same rules. */
 export async function updateTeamDetails(teamId: string, input: NewTeamInput): Promise<void> {
   const { error } = await traceApi('team.updateDetails', { teamId, name: input.name.trim() }, () => supabase.from('teams').update({
-    name: input.name.trim(), short_name: input.shortName, tone: input.tone, area: input.area.trim() || null,
+    name: input.name.trim(), short_name: input.shortName, tone: input.tone, area_id: input.place.area?.id ?? null,
   }).eq('id', teamId));
   if (error) throw toTeamError(error);
 }

@@ -60,7 +60,7 @@ export const enProfile = {
   'profile.personal.phone': 'Phone',
   'profile.personal.bloodGroup': 'Blood group',
   'profile.personal.area': 'Area',
-  'profile.personal.district': 'District',
+  'profile.personal.district': 'Division',
   'profile.personal.nationalId': 'National ID',
   'profile.personal.notAdded': 'Not added',
   'profile.personal.add': 'Add',
@@ -87,10 +87,6 @@ export const enProfile = {
   'profile.edit.addPhoto': 'Add photo',
   'profile.edit.removePhoto': 'Remove',
   'profile.edit.fullName': 'Full name',
-  'profile.edit.area': 'Area',
-  'profile.edit.areaPlaceholder': 'e.g. Halishahar',
-  'profile.edit.district': 'District',
-  'profile.edit.districtPlaceholder': 'e.g. Chattogram',
   'profile.edit.phone': 'Phone number',
   'profile.edit.nid': 'National ID number',
   'profile.edit.nidPlaceholder': '10, 13 or 17 digits',
@@ -102,8 +98,6 @@ export const enProfile = {
 
   'profile.val.nameMin': 'Enter your name (at least 2 letters).',
   'profile.val.nameMax': 'Keep your name under 40 characters.',
-  'profile.val.areaMax': 'Keep the area under 40 characters.',
-  'profile.val.districtMax': 'Keep the district under 40 characters.',
   'profile.val.phoneInvalid': 'Enter a valid mobile number, like 01712345678.',
   'profile.val.nidInvalid': 'Enter a valid National ID (10, 13 or 17 digits).',
 

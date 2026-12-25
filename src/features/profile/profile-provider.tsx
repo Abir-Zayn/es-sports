@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { useAuth } from '@/features/auth';
 import type { ProviderProfile } from '@/features/auth';
+import type { Area } from '@/features/places';
 import type { PlayerProfile } from '@/types/profile';
 
 import type { ProfileInput } from './profile-schema';
@@ -28,6 +29,8 @@ type ProfileContextValue = {
   reload: () => void;
   /** Saves edits. A picked photo on the device is uploaded; `null` removes the photo. Never touches the auth session. */
   saveProfile: (input: ProfileInput, avatarUri: string | null) => Promise<void>;
+  /** Saves only where the player is from. */
+  savePlace: (area: Area) => Promise<void>;
   /** Copies a provider's name and photo into the profile. Resolves true when something changed. */
   importFromProvider: (provider: ProviderProfile, mode: ImportMode) => Promise<boolean>;
 };
@@ -39,12 +42,16 @@ const emptyStored: StoredProfile = {
   avatarUrl: null,
   area: null,
   district: null,
+  areaId: null,
   role: null,
   battingStyle: null,
   phone: null,
   nationalId: null,
   bloodGroup: null,
 };
+
+/** Only the id is sent; the names keep this screen right until the next load. */
+const placePatch = (area: Area | null) => ({ areaId: area?.id ?? null, area: area?.name ?? null, district: area?.division ?? null });
 
 function toPlayerProfile(userId: string, email: string | undefined, stored: StoredProfile | null): PlayerProfile {
   return {
@@ -53,6 +60,7 @@ function toPlayerProfile(userId: string, email: string | undefined, stored: Stor
     fullName: stored?.fullName ?? email?.split('@')[0] ?? 'Player',
     area: stored?.area ?? undefined,
     district: stored?.district ?? undefined,
+    areaId: stored?.areaId ?? undefined,
     bloodGroup: stored?.bloodGroup ?? undefined,
     phone: stored?.phone ?? undefined,
     nationalId: stored?.nationalId ?? undefined,
@@ -136,8 +144,8 @@ export function ProfileProvider({ children, enabled = true }: { children: ReactN
       }
       await write({
         fullName: input.fullName,
-        area: input.area || null,
-        district: input.district || null,
+        // An untouched place is left out, so one typed before areas were a list stays as it is.
+        ...((input.area?.id ?? null) === (stored?.areaId ?? null) ? {} : placePatch(input.area)),
         bloodGroup: input.bloodGroup || null,
         phone: input.phone || null,
         nationalId: input.nationalId || null,
@@ -146,8 +154,10 @@ export function ProfileProvider({ children, enabled = true }: { children: ReactN
         avatarUrl,
       });
     },
-    [userId, write, stored?.avatarUrl],
+    [userId, write, stored?.avatarUrl, stored?.areaId],
   );
+
+  const savePlace = useCallback((area: Area) => write(placePatch(area)), [write]);
 
   const importFromProvider = useCallback(
     async (provider: ProviderProfile, mode: ImportMode) => {
@@ -172,9 +182,10 @@ export function ProfileProvider({ children, enabled = true }: { children: ReactN
       status,
       reload,
       saveProfile,
+      savePlace,
       importFromProvider,
     }),
-    [userId, user?.email, stored, status, reload, saveProfile, importFromProvider],
+    [userId, user?.email, stored, status, reload, saveProfile, savePlace, importFromProvider],
   );
   return <ProfileContext value={value}>{children}</ProfileContext>;
 }

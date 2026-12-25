@@ -62,7 +62,7 @@ export const bnProfile: Record<keyof typeof enProfile, string> = {
   'profile.personal.phone': 'ফোন',
   'profile.personal.bloodGroup': 'রক্তের গ্রুপ',
   'profile.personal.area': 'এলাকা',
-  'profile.personal.district': 'জেলা',
+  'profile.personal.district': 'বিভাগ',
   'profile.personal.nationalId': 'জাতীয় পরিচয়পত্র',
   'profile.personal.notAdded': 'যোগ করা হয়নি',
   'profile.personal.add': 'যোগ করুন',
@@ -89,10 +89,6 @@ export const bnProfile: Record<keyof typeof enProfile, string> = {
   'profile.edit.addPhoto': 'ছবি যোগ করুন',
   'profile.edit.removePhoto': 'সরিয়ে ফেলুন',
   'profile.edit.fullName': 'পুরো নাম',
-  'profile.edit.area': 'এলাকা',
-  'profile.edit.areaPlaceholder': 'যেমন: হালিশহর',
-  'profile.edit.district': 'জেলা',
-  'profile.edit.districtPlaceholder': 'যেমন: চট্টগ্রাম',
   'profile.edit.phone': 'ফোন নম্বর',
   'profile.edit.nid': 'জাতীয় পরিচয়পত্র নম্বর',
   'profile.edit.nidPlaceholder': '10, 13 বা 17 অঙ্ক',
@@ -104,8 +100,6 @@ export const bnProfile: Record<keyof typeof enProfile, string> = {
 
   'profile.val.nameMin': 'আপনার নাম দিন (কমপক্ষে 2 অক্ষর)।',
   'profile.val.nameMax': 'নাম 40 অক্ষরের মধ্যে রাখুন।',
-  'profile.val.areaMax': 'এলাকা 40 অক্ষরের মধ্যে রাখুন।',
-  'profile.val.districtMax': 'জেলা 40 অক্ষরের মধ্যে রাখুন।',
   'profile.val.phoneInvalid': 'সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।',
   'profile.val.nidInvalid': 'সঠিক জাতীয় পরিচয়পত্র নম্বর দিন (10, 13 বা 17 অঙ্ক)।',
 

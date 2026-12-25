@@ -15,6 +15,9 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
   useLocalSearchParams: () => mockParams,
 }));
+jest.mock('@/features/places/utils/use-areas', () => ({
+  useAreas: () => ({ data: [{ id: 1, division: 'Dhaka', name: 'Monipur' }, { id: 7, division: 'Chattogram', name: 'Halishahar' }], isPending: false, isError: false }),
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaView: ({ children }: { children: ReactNode }) => children,
@@ -28,6 +31,13 @@ jest.mock('@/lib/supabase', () => ({
     from: (table: string) => mockTeamReads(table),
   },
 }));
+
+async function pickPlace() {
+  await fireEvent.press(screen.getByRole('button', { name: /^Division/ }));
+  await fireEvent.press(await screen.findByRole('radio', { name: 'Dhaka' }));
+  await fireEvent.press(screen.getByRole('button', { name: /^Area/ }));
+  await fireEvent.press(await screen.findByRole('radio', { name: 'Monipur' }));
+}
 
 const team = { id: REAL, name: 'Real Strikers', short_name: 'RST', tone: 'blue', logo_url: null, area: 'Halishahar', district: null };
 
@@ -52,11 +62,16 @@ describe('create team screen', () => {
     await fireEvent.changeText(screen.getByLabelText('Team name'), 'Chattogram Strikers');
     expect(screen.getByLabelText('Short name').props.value).toBe('CS');
     await fireEvent.press(screen.getByRole('radio', { name: 'Team colour: Lava red' }));
+    // A new team needs a place, as that decides which leaderboards it is on.
+    await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
+    expect(currentSnackbar()).toMatch(/Choose the team’s division and area/);
+    expect(mockRpc).not.toHaveBeenCalled();
+    await pickPlace();
     await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
     await waitFor(() => expect(mockRpc).toHaveBeenCalledTimes(1));
     const [name, args] = mockRpc.mock.calls[0];
     expect(name).toBe('create_team');
-    expect(args).toMatchObject({ p_name: 'Chattogram Strikers', p_short_name: 'CS', p_tone: 'red' });
+    expect(args).toMatchObject({ p_name: 'Chattogram Strikers', p_short_name: 'CS', p_tone: 'red', p_area: 'Monipur', p_district: 'Dhaka' });
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: '/team/[id]/manage', params: { id: args.p_id } }));
   });
 
@@ -64,6 +79,7 @@ describe('create team screen', () => {
     mockRpc.mockResolvedValueOnce({ data: null, error: { code: '08006', message: 'offline' } });
     await show(<CreateTeamScreen />);
     await fireEvent.changeText(screen.getByLabelText('Team name'), 'Port City');
+    await pickPlace();
     await fireEvent.press(screen.getByRole('button', { name: 'Create team' }));
     await waitFor(() => expect(currentSnackbar()).toMatch(/Could not reach the server/));
     expect(screen.getByLabelText('Team name').props.value).toBe('Port City');

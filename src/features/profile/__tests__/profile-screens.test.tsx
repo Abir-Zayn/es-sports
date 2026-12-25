@@ -10,6 +10,7 @@ import { ProfileScreen } from '../profile-screen';
 import { SettingsScreen } from '../settings-screen';
 
 const mockPush = jest.fn();
+const mockSaveProfile = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
   usePreventRemove: () => jest.fn(),
@@ -27,6 +28,9 @@ jest.mock('react-native-safe-area-context', () => {
 });
 jest.mock('@/components/navigation/bottom-nav', () => ({ BOTTOM_NAV_CLEARANCE: 100 }));
 jest.mock('@/features/auth/components/auth-provider', () => ({ useAuth: () => ({ session: { user: { id: 'u1', email: 'player@example.com' } } }) }));
+jest.mock('@/features/places/utils/use-areas', () => ({
+  useAreas: () => ({ data: [{ id: 1, division: 'Dhaka', name: 'Monipur' }, { id: 7, division: 'Chattogram', name: 'Halishahar' }], isPending: false, isError: false }),
+}));
 jest.mock('@/features/auth/server/sign-out', () => ({ signOut: jest.fn() }));
 jest.mock('@/features/auth/server/google-auth', () => ({ linkGoogleAccount: jest.fn(), signInWithGoogle: jest.fn() }));
 jest.mock('@/features/auth/server/linked-accounts', () => ({ loadLinkedAccounts: jest.fn() }));
@@ -35,7 +39,7 @@ jest.mock('@/features/profile/profile-provider', () => ({
     ...jest.requireActual('../__fixtures__/sample-profile').sampleProfile,
     status: 'ready',
     reload: jest.fn(),
-    saveProfile: jest.fn(),
+    saveProfile: mockSaveProfile,
     importFromProvider: jest.fn(),
   }),
 }));
@@ -145,5 +149,21 @@ describe('profile screens render without errors', () => {
     expect(screen.getByText('Edit Profile')).toBeTruthy();
     expect(screen.getByText('Batsman')).toBeTruthy();
     expect(screen.getByText('Blood group')).toBeTruthy();
+  });
+
+  it('Edit profile asks for an area of the new division before saving', async () => {
+    await withTheme(<EditProfileScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: /^Division/ }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Dhaka' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Choose your area too.')).toBeTruthy();
+    expect(mockSaveProfile).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: /^Area/ }));
+    // Only the chosen division's areas are offered.
+    expect(screen.queryByRole('radio', { name: 'Halishahar' })).toBeNull();
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Monipur' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockSaveProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ area: { id: 1, division: 'Dhaka', name: 'Monipur' } }), null));
   });
 });

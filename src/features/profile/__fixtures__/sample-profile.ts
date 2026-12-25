@@ -8,6 +8,7 @@ export const sampleProfile: ProfileData = {
     fullName: 'Tanvir Rahman',
     area: 'Halishahar',
     district: 'Chattogram',
+    areaId: 7,
     bloodGroup: 'B+',
     phone: '01712345678',
     nationalId: '1990123456789',
