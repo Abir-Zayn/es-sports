@@ -110,7 +110,7 @@ export function SearchScreen() {
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1 },
     content: { paddingHorizontal: sizes.gutter, gap: sizes.sectionGap },
     header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     group: { gap: spacing.sm },

@@ -87,7 +87,7 @@ export function CalendarScreen() {
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1 },
     header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
     title: { flex: 1, ...typography.headlineLg },
     content: { paddingHorizontal: sizes.gutter, gap: spacing.lg, maxWidth: dp(600), width: '100%', alignSelf: 'center' },

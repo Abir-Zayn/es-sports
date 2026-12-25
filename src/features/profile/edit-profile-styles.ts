@@ -4,7 +4,7 @@ import { dp, radius, sizes, spacing, typography, type Palette } from '@/theme';
 
 export const createEditProfileStyles = (colors: Palette) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.background },
+    safe: { flex: 1 },
     flex: { flex: 1 },
     content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: spacing.xl },
     photo: { alignItems: 'center', gap: spacing.sm },

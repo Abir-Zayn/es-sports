@@ -30,7 +30,7 @@ export function ComingSoonScreen({ title }: { title: string }) {
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.background },
+    safe: { flex: 1 },
     header: { paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
     body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   });

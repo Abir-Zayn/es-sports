@@ -36,7 +36,7 @@ export function MatchScreenFrame({ matchId, tab, title = '', subtitle = '', live
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1 },
     content: { paddingBottom: spacing.xxl + spacing.xl },
     tabs: { marginTop: dp(2) },
     body: { paddingHorizontal: sizes.gutter, paddingTop: spacing.xl, gap: sizes.sectionGap },

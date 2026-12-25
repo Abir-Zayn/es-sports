@@ -190,7 +190,7 @@ function SquadPicker({ squad, tournamentId, teamId, meId }: { squad: ServerSquad
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1 },
     header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
     titles: { flex: 1, minWidth: 0 },
     title: typography.headlineLg,

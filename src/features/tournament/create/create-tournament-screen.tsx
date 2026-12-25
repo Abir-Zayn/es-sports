@@ -185,7 +185,7 @@ function TournamentForm({ userId, initial, hadDraft }: { userId: string; initial
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background }, flex: { flex: 1 },
+  screen: { flex: 1 }, flex: { flex: 1 },
   fields: { gap: spacing.lg }, sections: { gap: spacing.xl },
   content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.lg, maxWidth: 600, width: '100%', alignSelf: 'center' },
   footer: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingTop: spacing.md, maxWidth: 600, width: '100%', alignSelf: 'center' },

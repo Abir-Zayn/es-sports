@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand/brand-mark';
 import { LanguagePill, Text } from '@/components/ui';
-import { dp, sizes, spacing, useThemedStyles, type Palette } from '@/theme';
+import { dp, sizes, spacing, useThemedStyles } from '@/theme';
 
 type Props = {
   title: string;
@@ -50,9 +50,9 @@ export function AuthLayout({ title, subtitle, children, scrollable = false }: Pr
   );
 }
 
-const createStyles = (colors: Palette) =>
+const createStyles = () =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.background },
+    safe: { flex: 1 },
     flex: { flex: 1 },
     content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.xl },
     topBar: { flexDirection: 'row', justifyContent: 'flex-end' },

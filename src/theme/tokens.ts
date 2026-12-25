@@ -49,7 +49,7 @@ export const radius = { sm: dp(8), md: dp(16), control: dp(16), lg: dp(20), xl: 
 /** Only two shadows exist. Chips, badges, inputs and list rows stay flat. */
 export const shadows = {
   card: { boxShadow: '0px 4px 20px rgba(0, 0, 0, 0.05)' },
-  primary: { boxShadow: '0px 10px 20px -6px rgba(255, 107, 80, 0.25)' },
+  primary: { boxShadow: '0px 10px 20px -6px rgba(255, 109, 41, 0.28)' },
   iconButton: { boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.04)' },
 } as const satisfies Record<string, Pick<ViewStyle, 'boxShadow'>>;
 

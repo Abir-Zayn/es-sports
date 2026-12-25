@@ -82,7 +82,7 @@ export function RealTournamentScreen({ id, section: first }: Props) {
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1 },
   content: { flexGrow: 1, paddingBottom: spacing.xxl + spacing.xl },
   body: { paddingHorizontal: sizes.gutter, paddingTop: spacing.xl, gap: sizes.sectionGap },
   gap: { gap: spacing.md },

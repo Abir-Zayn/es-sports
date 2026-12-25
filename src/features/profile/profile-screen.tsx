@@ -121,7 +121,7 @@ export function ProfileScreen() {
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1 },
     content: { gap: sizes.sectionGap },
     links: { paddingHorizontal: sizes.gutter, gap: spacing.lg },
     error: { color: colors.danger },

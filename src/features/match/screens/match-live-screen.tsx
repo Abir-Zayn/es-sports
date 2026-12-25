@@ -102,7 +102,7 @@ function LiveBody({ view, matchId }: { view: LiveMatchViewData; matchId: string 
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1 },
     stale: { paddingHorizontal: sizes.gutter },
     content: { paddingBottom: spacing.xxl + spacing.xl },
     body: { paddingHorizontal: sizes.gutter, paddingTop: spacing.xl, gap: sizes.sectionGap },

@@ -1,3 +1,4 @@
+export { AmbientBackground } from './ambient-background';
 export { AppAvatar } from './app-avatar';
 export { AppBadge } from './app-badge';
 export { AppIconTile } from './app-icon-tile';

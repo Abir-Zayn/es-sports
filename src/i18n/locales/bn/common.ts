@@ -44,6 +44,16 @@ export const bnCommon: Record<keyof typeof enCommon, string> = {
   'routes.hallOfFame': 'হল অব ফেম',
   'routes.blogs': 'ক্রিকেট ব্লগ',
 
+  'splash.titleTop': 'আপনার ক্রিকেট,',
+  'splash.titleBottom': 'লাইভ',
+  'splash.tagline': 'প্রতিটি বল স্কোর করুন।\nপ্রতিটি ম্যাচ দেখুন।',
+  'splash.scoresEyebrow': 'বল বাই বল',
+  'splash.scores': 'লাইভ স্কোর',
+  'splash.tournamentsEyebrow': 'স্থানীয়',
+  'splash.tournaments': 'টুর্নামেন্ট',
+  'splash.statsEyebrow': 'ক্যারিয়ার',
+  'splash.stats': 'পরিসংখ্যান',
+
   'language.title': 'ভাষা নির্বাচন করুন',
   'language.subtitle': 'ES Sports-এ কোন ভাষায় অ্যাপ ব্যবহার করতে চান তা বেছে নিন।',
   'language.enDescription': 'ইংরেজিতে অ্যাপ ব্যবহার করুন',

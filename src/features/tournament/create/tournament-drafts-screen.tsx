@@ -92,10 +92,10 @@ export function TournamentDraftsScreen() {
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  screen: { flex: 1, height: '100%', backgroundColor: colors.background },
+  screen: { flex: 1, height: '100%' },
   scroll: { flex: 1 },
   content: { flexGrow: 1, width: '100%' },
-  heroBlock: { width: '100%', backgroundColor: colors.background },
+  heroBlock: { width: '100%' },
   header: {
     alignItems: 'center',
     justifyContent: 'center',

@@ -20,6 +20,6 @@ export function AccountPage({ children, title, back = false }: { children: React
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1 },
   content: { padding: sizes.gutter, gap: spacing.lg },
 });
