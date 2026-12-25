@@ -134,6 +134,8 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
   const detail = (['wd', 'nb', 'b', 'lb'] as const).filter((k) => extras[k] > 0).map((k) => `${k} ${extras[k]}`).join(', ');
   const total = `${runs}/${wickets}${declared ? 'd' : ''}`;
   const overs = oversText(legal);
+  // An over two bowlers shared is a maiden for neither, as in the scorer.
+  const shared = (over: number) => [...bowlers.values()].filter((b) => b.overRuns.has(over)).length > 1;
   return {
     id: `innings-${innings}`, team, score: total,
     summary: translate(locale, inProgress ? 'match.scorecard.inningsBatting' : nth === 1 ? 'match.scorecard.innings1Summary' : 'match.scorecard.innings2Summary', { overs }),
@@ -143,7 +145,7 @@ export function inningsScorecard({ rows, innings, nth, declared, team, battingSi
     yetToBat: battingSide.filter((p) => !order.includes(p.key)).map((p) => p.name),
     fallOfWickets: fall,
     bowlers: [...bowlers.values()].map(({ balls, overRuns, ...line }) => ({
-      ...line, overs: bowlerOvers(balls), maidens: [...overRuns.values()].filter((o) => o.legal === 6 && o.runs === 0).length,
+      ...line, overs: bowlerOvers(balls), maidens: [...overRuns].filter(([n, o]) => o.legal === 6 && o.runs === 0 && !shared(n)).length,
     })),
     partnerships: stands,
   };

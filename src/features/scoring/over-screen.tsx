@@ -42,7 +42,7 @@ export function EndOfOverScreen() {
     // Someone who may not bowl at all gets the usual refusal from `begin`.
     if (keeping.some((b) => b.id === bowlerId) || !eligible.some((b) => b.id === bowlerId)) { begin(); return; }
     // Allowed, as a bowler can be injured or the captain may have no choice, but never by accident.
-    const short = Object.values(score.bowlers).filter((b) => b.id !== bowlerId && oversOwed(score, b) > 0).map((b) => b.name);
+    const short = fielders(score).filter((b) => b.id !== bowlerId && oversOwed(score, b) > 0).map((b) => b.name);
     const name = score.bowlers[bowlerId].name;
     Alert.alert(t('scoring.over.shortTitle'), t('scoring.over.shortMessage', { min: score.minOversPerBowler ?? 0, name, short: short.join(', ') || name }), [
       { text: t('scoring.over.shortCancel'), style: 'cancel' },

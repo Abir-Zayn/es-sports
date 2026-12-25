@@ -45,7 +45,7 @@ export function bowlersKeepingMinimum(score: ScoreState) {
   const eligible = eligibleBowlers(score);
   const after = score.oversLimit - Math.floor(score.balls / 6) - 1;
   const fits = eligible.filter((next) => {
-    const owed = Object.values(score.bowlers).map((b) => ({ id: b.id, overs: oversOwed(score, b.id === next.id ? { balls: b.balls + 6 } : b) }));
+    const owed = fielders(score).map((b) => ({ id: b.id, overs: oversOwed(score, b.id === next.id ? { balls: b.balls + 6 } : b) }));
     return owed.reduce((sum, b) => sum + b.overs, 0) <= after
       && owed.every((b) => b.overs <= (b.id === next.id ? Math.floor(after / 2) : Math.ceil(after / 2)));
   });

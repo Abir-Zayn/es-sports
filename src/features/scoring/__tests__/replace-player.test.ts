@@ -5,7 +5,7 @@ import { matchPerformances } from '../engine/career-stats-rollup';
 import { createInnings } from '../engine/create-innings';
 import { matchOutcome } from '../engine/match-outcome';
 import { benchPlayers, overFinishers } from '../engine/replace-player';
-import { availableBatters, eligibleBowlers, fielders } from '../engine/score-delivery';
+import { availableBatters, bowlersKeepingMinimum, eligibleBowlers, fielders } from '../engine/score-delivery';
 import { auditRows } from '../result/summary-data';
 import { newSession, scorerReducer, type ScorerAction, type ScorerSession } from '../session-reducer';
 import type { MatchSetup } from '../types';
@@ -121,6 +121,24 @@ describe('a bowler changed after 3 balls', () => {
     expect(eligibleBowlers(score).map((b) => b.id)).not.toEqual(expect.arrayContaining(['CS-10']));
     expect(oversOf(auditRows(session.audit), 1, nameOf, false, 'en')[0].bowler).toBe('Nayeem Islam / Akib Javed');
     reopens(session);
+  });
+
+  it('is no maiden even with six dots after another bowler\'s wide, and names two bowlers who share a name', () => {
+    const session = play([start(), { type: 'delivery', input: { kind: 'wide', runs: 1 }, id: id() }, bowler('CS-9'), ...runs(0, 0, 0, 0, 0, 0)]);
+    const rows = auditRows(session.audit);
+    const card = inningsScorecard({ rows, innings: 1, nth: 1, declared: false, team: setup.teams.KK.team, battingSide: [], nameOf, inProgress: true, locale: 'en' });
+    expect(card.bowlers.map((b) => b.maidens)).toEqual([0, 0]);
+    expect(session.score!.bowlers['CS-9'].maidens).toBe(0);
+    expect(oversOf(rows, 1, () => 'Rafi', false, 'en')[0].bowler).toBe('Rafi / Rafi');
+  });
+
+  it('does not keep overs for a replaced bowler who still owed the minimum', () => {
+    const start3 = newSession({ ...setup, oversLimit: 3, oversPerBowler: 2, minOversPerBowler: 2 });
+    const score = play([start(), ...runs(0), replace('CS-10', 'CS-11'), ...runs(0, 0, 0, 0, 0), bowler('CS-9'), ...runs(0, 0, 0, 0, 0, 0)], start3).score!;
+    // CS-11 owes two and CS-9 one with a single over left, so it cannot be kept; without CS-10 the sum is still right.
+    expect(bowlersKeepingMinimum(score)).toEqual(eligibleBowlers(score));
+    const kept = { ...score, bowlers: { ...score.bowlers, 'CS-9': { ...score.bowlers['CS-9'], balls: 12 }, 'CS-11': { ...score.bowlers['CS-11'], balls: 6 } } };
+    expect(bowlersKeepingMinimum(kept).map((b) => b.id)).toEqual(['CS-11']);
   });
 
   it('is undone on its own', () => {

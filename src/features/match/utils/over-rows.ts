@@ -41,8 +41,7 @@ export function oversOf(
       overs.push(over);
     }
     // A bowler changed mid-over shares it.
-    const bowler = nameOf(row.bowler_key);
-    if (!over.bowlers.includes(bowler)) over.bowlers.push(bowler);
+    if (row.bowler_key && !over.bowlers.includes(row.bowler_key)) over.bowlers.push(row.bowler_key);
     const striker = nameOf(row.striker_key);
     if (!over.batters.includes(striker)) over.batters.push(striker);
     over.balls.push(ballLabel(row));
@@ -58,7 +57,7 @@ export function oversOf(
   return overs.map(({ legal: count, batters, bowlers, ...over }, index) => {
     const inProgress = index === overs.length - 1 && count < 6 && !inningsOver;
     return {
-      ...over, bowler: bowlers.join(' / '),
+      ...over, bowler: bowlers.map(nameOf).join(' / '),
       to: translate(locale, inProgress ? 'match.over.toBattersLive' : 'match.over.toBatters', { batters: batters.join(' & ') }),
       balls: inProgress ? padOver(over.balls, count) : over.balls, ...(inProgress ? { inProgress } : {}),
     };
