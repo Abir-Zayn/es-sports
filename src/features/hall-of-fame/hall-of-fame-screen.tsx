@@ -95,7 +95,7 @@ export function HallOfFameScreen() {
       <View style={styles.list}>
         <Text style={styles.heading} accessibilityRole="header">{t('hallOfFame.nominees')}</Text>
         {data.players.map((player) => (
-          <NomineeRow key={player.id} player={player} photo={photos[player.id]} share={voting || voted ? voteShare(player, data.players) : undefined}
+          <NomineeRow key={player.id} player={player} own={player.id === profile.id} photo={photos[player.id]} share={voting || voted ? voteShare(player, data.players) : undefined}
             onVote={voting ? (on) => setVote(player.id, on) : undefined} onOpen={() => openPlayer(player.id, player.name)} />
         ))}
       </View>

@@ -11,13 +11,15 @@ type Props = {
   player: HallPlayer; photo?: string;
   /** Share of all votes, 0 to 100; left out while there is no vote to show. */
   share?: number;
+  /** The viewer is this nominee, and nobody can vote for themselves. */
+  own?: boolean;
   /** Given while voting is open. */
   onVote?: (vote: boolean) => void;
   onOpen: () => void;
 };
 
 /** One nominee: who they are and their figures, their share of the votes, and a button to vote or take the vote back. */
-export function NomineeRow({ player, photo, share, onVote, onOpen }: Props) {
+export function NomineeRow({ player, photo, share, own = false, onVote, onOpen }: Props) {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
   const figures = [
@@ -28,7 +30,7 @@ export function NomineeRow({ player, photo, share, onVote, onOpen }: Props) {
     <View style={styles.card}>
       <View style={styles.row}>
         <Pressable accessibilityRole="button" accessibilityHint={t('hallOfFame.openHint')} onPress={onOpen}
-          accessibilityLabel={[player.name, player.team, figures, shareText].filter(Boolean).join(', ')}
+          accessibilityLabel={[player.name, own ? t('hallOfFame.you') : null, player.team, figures, shareText].filter(Boolean).join(', ')}
           style={({ pressed }) => [styles.who, pressed && styles.pressed]}>
           <InitialsAvatar label={initialsOf(player.name)} tone="neutral" imageUri={photo} size={dp(44)} />
           <View style={styles.names}>
@@ -36,7 +38,7 @@ export function NomineeRow({ player, photo, share, onVote, onOpen }: Props) {
             <Text muted style={styles.small} numberOfLines={2}>{figures}</Text>
           </View>
         </Pressable>
-        {onVote ? (
+        {own ? <Text muted style={styles.small}>{t('hallOfFame.you')}</Text> : onVote ? (
           <Button size="compact" variant={player.voted ? 'secondary' : 'primary'} hitSlop={dp(4)}
             label={t(player.voted ? 'hallOfFame.voted' : 'hallOfFame.vote')}
             accessibilityLabel={t(player.voted ? 'hallOfFame.unvoteA11y' : 'hallOfFame.voteA11y', { name: player.name })}

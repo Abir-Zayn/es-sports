@@ -85,6 +85,14 @@ it('lets a person vote for several players and take a vote back', async () => {
   expect(await screen.findByLabelText('Vote for Jarif')).toBeTruthy();
 });
 
+it('does not let a nominee vote for themselves', async () => {
+  current = hall({ status: 'voting', players: [{ ...player('Jarif', 90, 1), id: 'me' }, player('Karim', 70, 3)] });
+  await show();
+  expect(await screen.findByLabelText('Vote for Karim')).toBeTruthy();
+  expect(screen.queryByLabelText('Vote for Jarif')).toBeNull();
+  expect(screen.getByText('You')).toBeTruthy();
+});
+
 it('puts the vote back and says so when it was not saved', async () => {
   current = hall({ status: 'voting' });
   refuse = true;

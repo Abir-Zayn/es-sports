@@ -6,7 +6,7 @@
 -- * System pick: the best player by MVP points (1 per run, 20 per wicket, plus the batting average after 3 innings).
 --   Fan pick: the nominee with the most votes; level votes go to the better placed one.
 -- * Voting is open for the 7 days after a period ends. A person has one vote per nominee, may vote for several, and may
---   take a vote back. Nobody can read who voted for whom. Teams are not voted on.
+--   take a vote back. Nobody can vote for themselves. Nobody can read who voted for whom. Teams are not voted on.
 -- * The matches that count are those of the leaderboards. Days are days in Bangladesh.
 
 create table public.hall_periods (
@@ -37,6 +37,7 @@ create table public.hall_votes (
   kind text not null, starts_on date not null, scope text not null, profile_id uuid not null,
   voter_id uuid not null references public.profiles (id) on delete cascade,
   created_at timestamptz not null default now(),
+  check (voter_id <> profile_id),
   primary key (kind, starts_on, scope, profile_id, voter_id),
   foreign key (kind, starts_on, scope, profile_id) references public.hall_players on delete cascade
 );
@@ -218,6 +219,9 @@ declare
 begin
   if v_me is null or not account_private.app_access() then
     raise exception 'Sign in to vote' using errcode = '42501';
+  end if;
+  if p_profile = v_me then
+    raise exception 'You cannot vote for yourself' using errcode = '22023';
   end if;
   -- Only the latest finished period can be open, and its nominees must be stored.
   if not exists (select from public.hall_period(p_kind, 1) h where h.starts_on = p_starts_on and public.hall_today() < h.ends_on + 7)
