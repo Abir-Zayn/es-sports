@@ -78,7 +78,7 @@ Press state is `transform: [{ scale: 0.95 }]`. No hover-lift and no rotation.
 - **Segmented control:** a `surfaceRaised` pill track; the selected segment is a white pill.
 - **List row / option card:** `surfaceRaised`, `radius.md`, 20 padding, 2px transparent border. Active is `primarySoft` with a 2px `primary` border.
 - **Progress bar:** 10 tall, `border` track, `primary` fill, pill ends.
-- **Honours board:** the Hall of Fame panel (`features/hall-of-fame/components/honours-board.tsx`): a night-blue ground with a bat and ball lit in electric blue, the same in both themes. Only for awards, one per screen; its colours stay in `board-colors.ts`.
+- **Honours board:** the Hall of Fame panel (`features/hall-of-fame/components/honours-board.tsx`): a night-blue ground with a bat and ball lit in electric blue, the same in both themes. Only for awards, one per screen, with one winner to a slide; its colours stay in `board-colors.ts`.
 - **Tab bar:** the floating notched bar (`components/navigation/bottom-nav.tsx`) is kept. It has a `surface` fill and a hairline border. The active icon is coral; inactive icons are `textMuted` at 50% opacity. The raised + button is coral with `shadows.primary`.
 - **Top bar:** title left-aligned in `displayMd` with a `bodySm` muted sub-line. Detail screens use a centred `headlineLg` title with a 40px icon button on the left.
 

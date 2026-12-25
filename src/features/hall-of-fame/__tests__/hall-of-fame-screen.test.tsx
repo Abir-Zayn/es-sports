@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
 
 import { fake } from '@/features/tournament/__fixtures__/supabase-fake';
-import { ThemeProvider } from '@/theme';
+import { sizes, ThemeProvider } from '@/theme';
 
 import { HallOfFameScreen } from '../hall-of-fame-screen';
 
@@ -27,7 +28,8 @@ const hall = (over: object = {}) => ({
 /** The server: reads return `current`, votes change it unless `refuse` is set. */
 let current: ReturnType<typeof hall>;
 let refuse = false;
-const reads = () => fake.rpc.mock.calls.filter(([name]) => name === 'hall_of_fame').map(([, args]) => args);
+/** What was read for one award. */
+const reads = (kind = 'month') => fake.rpc.mock.calls.filter(([name, args]) => name === 'hall_of_fame' && (args as { p_kind: string }).p_kind === kind).map(([, args]) => args);
 
 async function show() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } });
@@ -48,13 +50,21 @@ beforeEach(() => {
   });
 });
 
-it('puts the system pick and the fan pick of the last finished month on the board, then how fans voted', async () => {
+/** Swipes the board to a slide, counted from 0. */
+const swipeTo = (slide: number) => fireEvent(screen.getByTestId('hall-carousel'), 'momentumScrollEnd',
+  { nativeEvent: { contentOffset: { x: slide * (Dimensions.get('window').width - 2 * sizes.gutter - 2) } } });
+const position = () => screen.getByLabelText('Awards').props.accessibilityValue.text;
+
+it('shows the system pick and the most voted player on slides of their own, then how fans voted', async () => {
   await show();
-  await fireEvent.press(await screen.findByLabelText('Fan pick, Karim, Alpha XI, 75% of votes'));
+  expect(await screen.findByLabelText('System pick, Jarif, Alpha XI, 90 pts')).toBeTruthy();
+  expect(screen.queryByLabelText(/^Most voted/)).toBeNull();
+  await waitFor(() => expect(position()).toBe('Player of the month, System pick, 1 of 6'));
+  await swipeTo(1);
+  expect(position()).toBe('Player of the month, Most voted, 2 of 6');
+  expect(screen.queryByLabelText(/^System pick/)).toBeNull();
+  await fireEvent.press(screen.getByLabelText('Most voted, Karim, Alpha XI, 75% of votes'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/player/[id]', params: { id: 'id-Karim', name: 'Karim' } });
-  expect(screen.getByLabelText('System pick, Jarif, Alpha XI, 90 pts')).toBeTruthy();
-  expect(reads()).toEqual([{ p_kind: 'month', p_back: 1 }]);
-  expect(screen.getByText('Player of the month')).toBeTruthy();
   expect(screen.getByText('December 2026')).toBeTruthy();
   expect(screen.getByText('Voting closed')).toBeTruthy();
   // The most votes first.
@@ -62,11 +72,26 @@ it('puts the system pick and the fan pick of the last finished month on the boar
   expect(screen.queryByText('Vote')).toBeNull();
 });
 
-it('shows one portrait when the figures and the fans agree', async () => {
-  current = hall({ players: [player('Jarif', 90, 3), player('Karim', 70, 1)] });
+it('swipes on from the month to the season and the year, with the tabs and the page following', async () => {
   await show();
-  expect(await screen.findByLabelText('System pick and fan pick, Jarif, Alpha XI, 90 pts, 75% of votes')).toBeTruthy();
-  expect(screen.queryByLabelText(/^Fan pick/)).toBeNull();
+  await waitFor(() => expect(position()).toBe('Player of the month, System pick, 1 of 6'));
+  await swipeTo(2);
+  expect(screen.getByText('Player of the season')).toBeTruthy();
+  expect(screen.getByText('Team of the season')).toBeTruthy();
+  await fireEvent(screen.getByLabelText('Awards'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+  expect(position()).toBe('Player of the month, Most voted, 2 of 6');
+  await fireEvent.press(screen.getByText('Year'));
+  expect(position()).toBe('Player of the year, System pick, 5 of 6');
+  expect(screen.getByText('Team of the year')).toBeTruthy();
+});
+
+it('votes in the award on show', async () => {
+  current = hall({ status: 'voting' });
+  await show();
+  await waitFor(() => expect(position()).toBe('Player of the month, System pick, 1 of 6'));
+  await swipeTo(2);
+  await fireEvent.press(screen.getByLabelText('Vote for Jarif'));
+  await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('vote_hall_player', { p_kind: 'season', p_starts_on: '2026-12-01', p_profile: 'id-Jarif', p_vote: true }));
 });
 
 it('lets a person vote for several players and take a vote back', async () => {
@@ -101,13 +126,13 @@ it('puts the vote back and says so when it was not saved', async () => {
 });
 
 it('shows the team award under the player award, for a division', async () => {
-  await show();
   current = hall({ starts_on: '2026-09-01' });
+  await show();
   await fireEvent.press(await screen.findByText('Season'));
   expect(await screen.findByText('Sep – Dec 2026')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText(/^Place/));
   await fireEvent.press(screen.getByText('Rangpur'));
-  await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'season', p_back: 1, p_division: 'Rangpur' }));
+  await waitFor(() => expect(reads('season').at(-1)).toEqual({ p_kind: 'season', p_back: 1, p_division: 'Rangpur' }));
   expect(await screen.findByText('Team of the season')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Alpha XI, Won 2 of 3 · 400 runs'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/team/[id]', params: { id: 'team-1' } });
@@ -133,7 +158,7 @@ it('shows who leads the running period and when the vote opens, without shares',
   await fireEvent.press(screen.getByLabelText('Later period'));
   expect(await screen.findByLabelText('Leading so far, Jarif, Alpha XI, 90 pts')).toBeTruthy();
   expect(screen.getByText('Fan vote opens 1 January')).toBeTruthy();
-  expect(screen.queryByText(/%/, { includeHiddenElements: true })).toBeNull();
+  expect(screen.queryByLabelText(/% of votes/)).toBeNull();
   expect(screen.queryByLabelText('Later period')).toBeNull();
 });
 

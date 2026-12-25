@@ -1,85 +1,47 @@
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import Clock from 'lucide-react-native/icons/clock';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppIconTile, Button, SegmentedControl, Text } from '@/components/ui';
+import { AppIconTile, SegmentedControl, Text } from '@/components/ui';
 import { PlacePicker } from '@/features/leaderboard/components/place-picker';
 import { usePlaceName } from '@/features/leaderboard/utils/use-place-name';
 import { NO_PLACE, savedPlace, type PlaceChoice } from '@/features/places';
-import { tournamentErrorText } from '@/features/tournament/data/tournament-errors';
-import { formatDate, useTranslation } from '@/i18n';
+import { useTranslation } from '@/i18n';
 import { sizes, spacing, typography, useTheme } from '@/theme';
 
-import { BOARD } from './components/board-colors';
-import { BoardPicks } from './components/board-picks';
-import { HonoursBoard } from './components/honours-board';
+import { HallBoard, KINDS, type Spot } from './components/hall-board';
 import { HowItWorks } from './components/how-it-works';
 import { NomineeList } from './components/nominee-list';
 import { TeamAward } from './components/team-award';
-import { periodName, voteOpens } from './period';
 import type { HallKind } from './types';
 import { useHallOfFame } from './use-hall-of-fame';
 
-const TITLES = {
-  month: { tab: 'hallOfFame.month', player: 'hallOfFame.titleMonth', team: 'hallOfFame.teamMonth' },
-  season: { tab: 'hallOfFame.season', player: 'hallOfFame.titleSeason', team: 'hallOfFame.teamSeason' },
-  year: { tab: 'hallOfFame.year', player: 'hallOfFame.titleYear', team: 'hallOfFame.teamYear' },
-} as const;
+const TABS = { month: 'hallOfFame.month', season: 'hallOfFame.season', year: 'hallOfFame.year' } as const;
+const TEAM_TITLES = { month: 'hallOfFame.teamMonth', season: 'hallOfFame.teamSeason', year: 'hallOfFame.teamYear' } as const;
+/** No period chosen: each award shows the latest one worth showing. */
+const LATEST = { month: null, season: null, year: null };
 
-/** Player and team of the month, season and year on an honours board, for the country, a division or an area, with a fan vote. */
+/** Players and teams of the month, season and year, for the country, a division or an area: a board to swipe, with the fan vote below. */
 export function HallOfFameScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const [kind, setKind] = useState<HallKind>('month');
-  /** How many periods back; null for the latest one worth showing. */
-  const [chosen, setChosen] = useState<number | null>(null);
+  /** The winner on the board. The rest of the page is about the same award. */
+  const [spot, setSpot] = useState<Spot>({ kind: 'month', pick: 'system' });
+  /** How many periods back each award shows. */
+  const [chosen, setChosen] = useState<Record<HallKind, number | null>>(LATEST);
   const [place, setPlace] = useState<PlaceChoice>(NO_PLACE);
   const [pulling, setPulling] = useState(false);
   const where = place.area ? { areaId: place.area.id } : place.division ? { division: place.division } : {};
-  const { hall, back, photos, profile, setVote } = useHallOfFame(kind, chosen, where);
+  const { halls, photos, profile, setVote } = useHallOfFame(chosen, where);
   const placeName = usePlaceName()(place);
-  const data = hall.isError ? undefined : hall.data;
+  const { kind } = spot;
+  const { data } = halls[kind];
   const openPlayer = ({ id, name }: { id: string; name: string }) => router.push({ pathname: '/player/[id]', params: { id, name } });
   // Only a pull shows the spinner: a vote reads the counts again quietly.
-  const onPull = () => { setPulling(true); void hall.refetch().finally(() => setPulling(false)); };
-
-  /** What to say and offer when nobody is on the board. */
-  function empty() {
-    const label = t(back === 0 ? 'hallOfFame.emptyRunning' : 'hallOfFame.emptyPast');
-    if (place.division) return { label: `${label}. ${t('hallOfFame.emptyPlaceNote', { place: placeName })}`, action: t('leaderboard.showCountry'), onAction: () => setPlace(NO_PLACE) };
-    return back === 0
-      ? { label: `${label}. ${t('hallOfFame.emptyRunningNote')}`, action: t('leaderboard.seeTournaments'), onAction: () => router.push('/tournaments') }
-      : { label: `${label}. ${t('hallOfFame.emptyPastNote')}`, action: t('hallOfFame.seeRunning'), onAction: () => setChosen(0) };
-  }
-
-  function board() {
-    if (hall.isError) {
-      return (
-        <View style={styles.error} accessibilityLiveRegion="polite">
-          <Text style={styles.boardText}>{tournamentErrorText(hall.error)}</Text>
-          <Button label={t('common.retry')} variant="secondary" onPress={() => void hall.refetch()} />
-        </View>
-      );
-    }
-    if (!data || data.players.length === 0) return null;
-    const status = data.status === 'voting' ? t('hallOfFame.until', { date: formatDate(data.voteUntil, 'd MMMM') })
-      : data.status === 'final' ? t('hallOfFame.closed') : back === 0 ? t('hallOfFame.opens', { date: voteOpens(data) }) : null;
-    return (
-      <>
-        <BoardPicks key={`${kind}-${data.startsOn}-${placeName}`} hall={data} photos={photos} onOpen={openPlayer} />
-        {status ? (
-          <View style={styles.status}>
-            <Clock size={sizes.iconSmall} color={BOARD.inkMuted} />
-            <Text style={styles.statusText}>{status}</Text>
-          </View>
-        ) : null}
-      </>
-    );
-  }
+  const onPull = () => { setPulling(true); void Promise.all(KINDS.map((each) => halls[each].refetch())).finally(() => setPulling(false)); };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -91,20 +53,19 @@ export function HallOfFameScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPull} tintColor={colors.link} />}>
         <View style={styles.filters}>
-          <SegmentedControl accessibilityLabel={t('hallOfFame.periodA11y')} selected={kind} onSelect={(next) => { setKind(next); setChosen(null); }}
-            options={(['month', 'season', 'year'] as const).map((id) => ({ id, label: t(TITLES[id].tab) }))} />
+          <SegmentedControl accessibilityLabel={t('hallOfFame.periodA11y')} selected={kind} onSelect={(next) => setSpot({ kind: next, pick: 'system' })}
+            options={KINDS.map((id) => ({ id, label: t(TABS[id]) }))} />
           <View style={styles.place}>
             <PlacePicker place={place} onChange={setPlace} home={savedPlace(profile)} onAddHome={() => router.push('/profile/edit')} />
           </View>
         </View>
-        <HonoursBoard title={t(TITLES[kind].player)} loading={hall.isPending ? t('hallOfFame.loading') : undefined} empty={data?.players.length === 0 ? empty() : undefined}
-          period={data ? periodName(kind, data) : ' '}
-          onOlder={data?.hasOlder ? () => setChosen(back + 1) : undefined} onNewer={data && back > 0 ? () => setChosen(back - 1) : undefined}>
-          {board()}
-        </HonoursBoard>
+        <HallBoard halls={halls} photos={photos} spot={spot} onSpot={setSpot}
+          onPeriod={(of, back) => setChosen((all) => ({ ...all, [of]: back }))}
+          placeName={place.division ? placeName : undefined} onCountry={() => setPlace(NO_PLACE)}
+          onTournaments={() => router.push('/tournaments')} onOpen={openPlayer} />
         {data && data.players.length > 0
-          ? <NomineeList hall={data} photos={photos} viewerId={profile.id} onVote={setVote} onOpen={openPlayer} /> : null}
-        {data ? <TeamAward title={t(TITLES[kind].team)} teams={data.teams} running={data.status === 'running'}
+          ? <NomineeList hall={data} photos={photos} viewerId={profile.id} onVote={(playerId, on) => setVote(kind, playerId, on)} onOpen={openPlayer} /> : null}
+        {data ? <TeamAward title={t(TEAM_TITLES[kind])} teams={data.teams} running={data.status === 'running'}
           onOpen={(team) => router.push({ pathname: '/team/[id]', params: { id: team.id } })} /> : null}
         {data ? <HowItWorks open={data.players.length === 0} /> : null}
       </ScrollView>
@@ -119,8 +80,4 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: sizes.gutter, paddingBottom: spacing.xxl * 2, gap: spacing.xxl },
   filters: { gap: spacing.sm, marginBottom: -spacing.lg },
   place: { flexDirection: 'row' },
-  error: { alignItems: 'center', gap: spacing.lg },
-  boardText: { color: BOARD.ink, textAlign: 'center' },
-  status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  statusText: { ...typography.labelMd, color: BOARD.inkMuted },
 });
