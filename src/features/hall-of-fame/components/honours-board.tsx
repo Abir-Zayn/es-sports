@@ -8,10 +8,10 @@ import { AppIconTile, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { dp, radius, shadows, spacing, typography } from '@/theme';
 
-import { BatterArt } from './batter-art';
+import { BatBallArt } from './bat-ball-art';
 import { BOARD } from './board-colors';
 
-/** The night ground, with light spilling from the batter. */
+/** The night ground, with light spilling from the ball. */
 function BoardGround() {
   return (
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" pointerEvents="none">
@@ -43,7 +43,7 @@ type Props = {
   children?: ReactNode;
 };
 
-/** The board the award is written on: its title and period beside the batter, then who won. */
+/** The board the award is written on: its title and period beside the bat and ball, then who won. */
 export function HonoursBoard({ title, period, onOlder, onNewer, loading, empty, children }: Props) {
   const { t } = useTranslation();
   // The one that leads nowhere stays, dimmed, so the other never moves under a thumb.
@@ -55,7 +55,7 @@ export function HonoursBoard({ title, period, onOlder, onNewer, loading, empty, 
       <View style={styles.board}>
         <BoardGround />
         <View style={styles.hero}>
-          <View style={styles.art}><BatterArt /></View>
+          <View style={styles.art}><BatBallArt /></View>
           <View style={styles.words}>
             <Text accessibilityRole="header" numberOfLines={3} style={styles.title}>{title}</Text>
             <Text style={styles.period} numberOfLines={1} accessibilityLiveRegion="polite"
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   shadow: { borderRadius: radius.xl, backgroundColor: BOARD.bottom, ...shadows.card },
   board: { borderRadius: radius.xl, borderWidth: 1, borderColor: BOARD.edge, overflow: 'hidden', padding: spacing.lg, gap: spacing.lg },
   hero: { minHeight: dp(164), justifyContent: 'center' },
-  art: { position: 'absolute', top: -spacing.sm, right: -spacing.sm, bottom: -spacing.sm, width: '56%' },
+  art: { position: 'absolute', top: -spacing.lg, right: -spacing.lg, bottom: -spacing.lg, width: '64%' },
   words: { width: '56%', gap: spacing.xs },
   title: { ...typography.displayMd, color: BOARD.ink },
   period: { ...typography.bodyMd, color: BOARD.electric },
