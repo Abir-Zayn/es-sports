@@ -10,6 +10,7 @@ import { AuthLayout } from '../components/auth-layout';
 import { AuthSwitchLink } from '../components/auth-switch-link';
 import { PasswordRule } from '../components/password-rule';
 import { resendConfirmation } from '../server/resend-confirmation';
+import { offerToSaveLogin } from '../server/saved-login';
 import { MIN_PASSWORD, signUpSchema, signUpWithEmail } from '../server/sign-up';
 
 type FieldErrors = { email?: string; password?: string; confirm?: string; accepted?: string };
@@ -50,6 +51,7 @@ export function SignUpScreen() {
     inFlight.current = false;
     if (!result.ok) setFormError(result.message);
     else {
+      void offerToSaveLogin(parsed.data);
       setPassword('');
       setConfirm('');
       if (!result.signedIn) {
