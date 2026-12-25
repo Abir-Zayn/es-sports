@@ -39,6 +39,7 @@ export const bnMatch: Record<keyof typeof enMatch, string> = {
   'match.share.inningsMargin': 'এক ইনিংস ও {{runsText}}',
   'match.share.ended': '{{teamA}} বনাম {{teamB}}: {{result}}',
   'match.share.footer': 'ES Sports-এ স্থানীয় ক্রিকেট অনুসরণ করুন: {{link}}',
+  'match.share.openMatch': 'ES Sports-এ ম্যাচটি দেখুন: {{link}}',
   'match.share.failed': 'শেয়ার খোলা যায়নি। আবার চেষ্টা করুন।',
 
   'match.notFound': 'এই ম্যাচটি পাওয়া যায়নি।',

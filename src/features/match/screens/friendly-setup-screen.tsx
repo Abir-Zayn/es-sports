@@ -12,7 +12,7 @@ import { localEventId } from '@/features/scoring/local-id';
 import { errorCode, teamErrorText } from '@/features/team/data/team-errors';
 import { useMe } from '@/features/tournament/roster';
 import { t as tGlobal, useTranslation } from '@/i18n';
-import { appLink, shareText } from '@/lib/share';
+import { openLink, shareText } from '@/lib/share';
 import { useLastShown } from '@/lib/use-last-shown';
 import { dp, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -124,7 +124,7 @@ export function FriendlySetupScreen({ kind = 'friendly' }: { kind?: FriendlyMatc
           name: me.name || t('friendly.teammateFallback'),
           teamA: teamLabel(tossed, 'teamA'),
           teamB: teamLabel(tossed, 'teamB'),
-          link: appLink(`scorer/${matchId.current}`),
+          link: openLink(`scorer/${matchId.current}`),
         }));
       }
       router.replace({ pathname: scorer ? '/match/[id]' : '/scorer/[id]', params: { id: matchId.current } });

@@ -21,7 +21,7 @@ jest.mock('../server/team-images', () => ({
 }));
 jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]), suggestPlayers: jest.fn().mockResolvedValue([]) }));
 jest.mock('../components/saved-friendlies', () => ({ SavedFriendlies: () => null }));
-jest.mock('@/lib/share', () => ({ shareText: jest.fn().mockResolvedValue(undefined), appLink: (path: string) => `essports://${path}` }));
+jest.mock('@/lib/share', () => ({ shareText: jest.fn().mockResolvedValue(undefined), openLink: (path: string) => `https://essportsbd.com/${path}` }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: mockReplace, canGoBack: () => true }),

@@ -46,7 +46,7 @@ export function MatchLiveScreen() {
     <View style={styles.screen}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPull} tintColor={colors.textMuted} />}>
-        <LiveHero view={view} onBack={goBack} onShare={() => void shareMatch(view)} />
+        <LiveHero view={view} onBack={goBack} onShare={() => void shareMatch(matchId, view)} />
         <MatchTabs matchId={matchId} selected="live" />
         <View style={styles.stale}><StaleMatchNote query={live} /></View>
         <LiveBody view={view} matchId={matchId} />

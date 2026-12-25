@@ -1,24 +1,18 @@
 import * as Linking from 'expo-linking';
 import { Share } from 'react-native';
 
-/** The `scheme` in app.json, for when the running build cannot report its own. */
-const APP_SCHEME = 'essports';
-
 /** Public web origin for shareable links that work in WhatsApp, Messenger, Instagram, Discord, Telegram and Email. */
 export const WEB_ORIGIN = 'https://essportsbd.com';
 
 export type DirectShareChannel = 'whatsapp' | 'telegram' | 'email';
 
 /**
- * A link into the app. It uses the app's own scheme until the web domain serves the app link files that let an
- * https link open the app. `createURL` throws when the build has no manifest, so fall back to the scheme.
+ * A link to a screen of the app. The page at this address opens the app, or offers the download when it is not
+ * installed. Messaging apps do not make `essports://` links tappable. The website has a page for each kind of path
+ * and `linkTargetOf` accepts it here, so a new kind needs both.
  */
-export function appLink(path: string): string {
-  try {
-    return Linking.createURL(path);
-  } catch {
-    return `${APP_SCHEME}://${path}`;
-  }
+export function openLink(path: `match/${string}` | `scorer/${string}` | 'invitations'): string {
+  return `${WEB_ORIGIN}/${path}`;
 }
 
 /** Shareable HTTPS invite URL that opens the web download/join landing page on essportsbd.com. */

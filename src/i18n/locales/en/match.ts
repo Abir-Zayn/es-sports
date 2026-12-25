@@ -37,6 +37,7 @@ export const enMatch = {
   'match.share.inningsMargin': 'an innings and {{runsText}}',
   'match.share.ended': '{{teamA}} vs {{teamB}}: {{result}}',
   'match.share.footer': 'Follow local cricket on ES Sports: {{link}}',
+  'match.share.openMatch': 'Open the match in ES Sports: {{link}}',
   'match.share.failed': 'Could not open sharing. Try again.',
 
   'match.notFound': 'This match could not be found.',
