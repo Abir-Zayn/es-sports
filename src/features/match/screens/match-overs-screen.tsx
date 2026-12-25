@@ -24,7 +24,7 @@ export function MatchOversScreen() {
   const played = view?.overs.filter((o) => o.overs.length > 0) ?? [];
   return (
     <MatchScreenFrame matchId={matchId} tab="overs" title={view?.header.title} subtitle={view?.header.subtitle}
-      live={view?.header.status === 'live'} onShare={view ? () => void shareMatch(view) : undefined}>
+      live={view?.header.status === 'live'} onShare={view ? () => void shareMatch(matchId, view) : undefined}>
       <StaleMatchNote query={live} />
       {!view ? (
         <MatchLoadState query={live} label={t('match.loadingOvers')} />

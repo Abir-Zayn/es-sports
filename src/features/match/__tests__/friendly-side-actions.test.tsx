@@ -24,7 +24,7 @@ jest.mock('../server/team-image-sweep', () => ({ sweepOrphanTeamImagesDaily: jes
 jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]) }));
 jest.mock('../server/team-images', () => ({ uploadTeamImage: jest.fn() }));
 jest.mock('../components/saved-friendlies', () => ({ SavedFriendlies: () => null }));
-jest.mock('@/lib/share', () => ({ shareText: jest.fn(), appLink: (path: string) => path }));
+jest.mock('@/lib/share', () => ({ shareText: jest.fn(), openLink: (path: string) => path }));
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('expo-image', () => ({
   Image: ({ source }: { source: { uri: string } }) => {

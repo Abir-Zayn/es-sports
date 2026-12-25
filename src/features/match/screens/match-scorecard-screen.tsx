@@ -18,7 +18,7 @@ export function MatchScorecardScreen() {
   const view = live.data;
   return (
     <MatchScreenFrame matchId={matchId} tab="scorecard" title={view?.header.title} subtitle={view?.header.subtitle}
-      live={view?.header.status === 'live'} onShare={view ? () => void shareMatch(view) : undefined}>
+      live={view?.header.status === 'live'} onShare={view ? () => void shareMatch(matchId, view) : undefined}>
       <StaleMatchNote query={live} />
       {!view ? (
         <MatchLoadState query={live} label={t('match.loadingScorecard')} />

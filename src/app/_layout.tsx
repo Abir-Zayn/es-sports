@@ -12,6 +12,7 @@ import { AmbientBackground, SnackbarHost } from '@/components/ui';
 import { accountState, isAccountActive, isSessionRevokedError } from '@/features/account';
 import { AuthProvider, signOut, useAuth } from '@/features/auth';
 import { PostAuthInvitePrompt } from '@/features/invitations';
+import { ResumeLink } from '@/features/guest';
 import { usePushNotifications } from '@/features/notifications';
 import { PlacePrompt } from '@/features/profile/components/place-prompt';
 import { ProfileProvider } from '@/features/profile/profile-provider';
@@ -89,6 +90,7 @@ function AppShell() {
           <Stack.Screen name="privacy" />
           <Stack.Screen name="language" />
           <Stack.Screen name="claim/[token]" />
+          <Stack.Screen name="open" />
           <Stack.Screen name="reset-password" />
           <Stack.Screen name="forgot-password" />
           <Stack.Protected guard={!session}>
@@ -153,6 +155,7 @@ function AppShell() {
         <PlacePrompt>
           <AutoOpenWhatsNew />
           <PostAuthInvitePrompt />
+          <ResumeLink />
         </PlacePrompt>
       ) : null}
       <SnackbarHost />
