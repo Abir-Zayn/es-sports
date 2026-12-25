@@ -1,10 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
 import { InitialsAvatar, Text } from '@/components/ui';
-import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 
-import type { HallWinner } from '../awards';
+import type { HallCard } from '../awards';
 import { CardArt, METALS } from './card-art';
 import { CARD_TEXT_SCALE } from './card-scale';
 
@@ -12,27 +11,17 @@ import { CARD_TEXT_SCALE } from './card-scale';
 const BRAND = 'ES-SPORTS';
 
 type Props = {
-  winner: HallWinner;
-  photo?: string;
-  /** The award title, printed faintly behind the player. */
+  card: HallCard;
+  /** The award title, printed faintly behind the photo. */
   title: string;
-  tierName: string;
   /** Size unit: the card's width / 160. */
   u: number;
 };
 
-/** The revealed side: the player's figures top left, the brand top right, their photo, and their name bottom right. */
-export function CardFront({ winner, photo, title, tierName, u }: Props) {
-  const { t } = useTranslation();
-  const { player, points, tier } = winner;
+/** The revealed side: the figures top left, the brand top right, the photo or logo, and the name bottom right. */
+export function CardFront({ card, title, u }: Props) {
+  const { tier, name, subtitle, photo } = card;
   const m = METALS[tier];
-  const avg = winner.average == null ? '—' : winner.average.toFixed(1);
-  const stats = [
-    { key: 'pts', label: t('hallOfFame.points'), value: points.toFixed(1), big: true },
-    { key: 'runs', label: t('hallOfFame.runs'), value: String(player.runs), big: false },
-    { key: 'wkts', label: t('hallOfFame.wickets'), value: String(player.wickets), big: false },
-    { key: 'avg', label: t('hallOfFame.average'), value: avg, big: false },
-  ];
   const ink = { color: m.ink };
 
   return (
@@ -40,30 +29,30 @@ export function CardFront({ winner, photo, title, tierName, u }: Props) {
       <CardArt tier={tier} watermark={title} />
       <View style={styles.top}>
         <View style={{ gap: 5 * u }}>
-          {stats.map((s) => (
-            <View key={s.key}>
+          {card.stats.map((s, i) => (
+            <View key={s.label}>
               <Text maxFontSizeMultiplier={CARD_TEXT_SCALE} style={[styles.label, ink, { fontSize: 7.5 * u, lineHeight: 9 * u }]}>{s.label.toUpperCase()}</Text>
               <Text maxFontSizeMultiplier={CARD_TEXT_SCALE}
-                style={[styles.value, ink, { fontSize: (s.big ? 20 : 15) * u, lineHeight: (s.big ? 22 : 17) * u }]}>{s.value}</Text>
+                style={[styles.value, ink, { fontSize: (i === 0 ? 20 : 15) * u, lineHeight: (i === 0 ? 22 : 17) * u }]}>{s.value}</Text>
             </View>
           ))}
         </View>
         <View style={styles.brand}>
           <Text maxFontSizeMultiplier={CARD_TEXT_SCALE} style={[styles.wordmark, ink, { fontSize: 12 * u, lineHeight: 14 * u }]}>{BRAND}</Text>
-          <Text maxFontSizeMultiplier={CARD_TEXT_SCALE} style={[styles.label, ink, { fontSize: 7.5 * u, lineHeight: 10 * u }]}>{tierName.toUpperCase()}</Text>
+          <Text maxFontSizeMultiplier={CARD_TEXT_SCALE} style={[styles.label, ink, { fontSize: 7.5 * u, lineHeight: 10 * u }]}>{card.badge.toUpperCase()}</Text>
         </View>
       </View>
       <View style={[styles.photo, { right: 12 * u, top: 56 * u }]}>
-        <InitialsAvatar label={initialsOf(player.name)} imageUri={photo} size={80 * u} tone="neutral" borderColor={m.deep} borderWidth={3 * u} />
+        <InitialsAvatar label={initialsOf(name)} imageUri={photo ?? undefined} size={80 * u} tone="neutral" borderColor={m.deep} borderWidth={3 * u} />
       </View>
       <View style={[styles.bottom, { left: 12 * u, right: 12 * u, bottom: 12 * u }]}>
         <View style={[styles.banner, { backgroundColor: m.banner, paddingVertical: 4 * u, paddingHorizontal: 10 * u, borderRadius: 3 * u }]}>
           <Text maxFontSizeMultiplier={CARD_TEXT_SCALE} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}
-            style={[styles.name, { color: m.bannerInk, fontSize: 13 * u, lineHeight: 16 * u }]}>{player.name.toUpperCase()}</Text>
+            style={[styles.name, { color: m.bannerInk, fontSize: 13 * u, lineHeight: 16 * u }]}>{name.toUpperCase()}</Text>
         </View>
-        {player.team ? (
+        {subtitle ? (
           <Text maxFontSizeMultiplier={CARD_TEXT_SCALE} numberOfLines={1}
-            style={[styles.label, ink, { fontSize: 7.5 * u, lineHeight: 10 * u, marginTop: 3 * u }]}>{player.team.toUpperCase()}</Text>
+            style={[styles.label, ink, { fontSize: 7.5 * u, lineHeight: 10 * u, marginTop: 3 * u }]}>{subtitle.toUpperCase()}</Text>
         ) : null}
       </View>
     </View>
