@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.essports'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.passwordmanager"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    consumerProguardFiles 'proguard-rules.pro'
+  }
+}
+
+dependencies {
+  implementation "androidx.credentials:credentials:1.6.0"
+  // Android 13 and older reach Google Password Manager through Play services.
+  implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+}

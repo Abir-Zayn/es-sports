@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, ErrorSnackbar, PasswordField, Text, TextField } from '@/components/ui';
@@ -8,6 +8,7 @@ import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { AuthLayout } from '../components/auth-layout';
 import { resendConfirmation } from '../server/resend-confirmation';
+import { offerToSaveLogin, pickSavedLogin, type SavedLogin } from '../server/saved-login';
 import { signInSchema, signInWithEmail } from '../server/sign-in';
 import { SocialOptions } from '../components/social-options';
 
@@ -25,6 +26,20 @@ export function LoginScreen() {
   const inFlight = useRef(false);
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const picked = useRef<SavedLogin | null>(null);
+
+  // Fills in a login saved on this phone. The person still presses Log in.
+  useEffect(() => {
+    let open = true;
+    void pickSavedLogin().then((login) => {
+      if (!open || !login) return;
+      picked.current = login;
+      setEmail(login.email);
+      setPassword(login.password);
+    });
+    return () => { open = false; };
+  }, []);
 
   async function submit() {
     if (inFlight.current) return;
@@ -47,7 +62,10 @@ export function LoginScreen() {
     if (!result.ok) {
       setFormError(result.message);
       if (result.needsConfirmation) setConfirmationEmail(parsed.data.email);
+      return;
     }
+    const { email: usedEmail, password: usedPassword } = parsed.data;
+    if (picked.current?.email !== usedEmail || picked.current.password !== usedPassword) void offerToSaveLogin(parsed.data);
   }
 
   async function resend() {
