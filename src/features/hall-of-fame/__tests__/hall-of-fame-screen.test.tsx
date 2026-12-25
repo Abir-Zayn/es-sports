@@ -15,15 +15,7 @@ const mockSnackbar = jest.fn();
 jest.mock('@/components/ui/snackbar', () => ({ ...jest.requireActual('@/components/ui/snackbar'), showSnackbar: (message: string) => mockSnackbar(message) }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
-// The worklets runtime does not exist under Jest, so animated values apply at once.
-jest.mock('react-native-reanimated', () => {
-  const { View } = jest.requireActual('react-native');
-  const now = (value: unknown) => value;
-  return {
-    __esModule: true, default: { View }, Easing: { out: now, cubic: now },
-    useAnimatedStyle: (style: () => object) => style(), useReducedMotion: () => false, useSharedValue: (value: number) => ({ value }), withTiming: now,
-  };
-});
+jest.mock('react-native-reanimated', () => require('@/features/match/__fixtures__/reanimated-stub'));
 
 const player = (name: string, points: number, votes: number, voted = false) =>
   ({ id: `id-${name}`, name, team_name: 'Alpha XI', points, average: null, runs: points, wickets: 0, matches: 2, votes, voted });
@@ -56,29 +48,35 @@ beforeEach(() => {
   });
 });
 
-it('shows the system pick and the fan pick of the last finished month, with vote shares and no voting', async () => {
+it('puts the system pick and the fan pick of the last finished month on the board, then how fans voted', async () => {
   await show();
-  const system = await screen.findByLabelText('System pick card, Player of the month');
-  expect(reads()).toEqual([{ p_kind: 'month', p_back: 1 }]);
-  expect(screen.getByText('December 2026')).toBeTruthy();
-  expect(screen.getByText('25% of votes')).toBeTruthy();
-  expect(screen.getByText('75% of votes')).toBeTruthy();
-  expect(screen.queryByText('Vote')).toBeNull();
-  await fireEvent.press(system);
-  expect(screen.getByLabelText('System pick: Jarif, Pts 90.0, Runs 90, Wkts 0, Avg —')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('Fan pick card, Player of the month'));
-  await fireEvent.press(screen.getByLabelText('Fan pick: Karim, Votes 75%, Runs 70, Wkts 0, Avg —'));
+  await fireEvent.press(await screen.findByLabelText('Fan pick, Karim, Alpha XI, 75% of votes'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/player/[id]', params: { id: 'id-Karim', name: 'Karim' } });
+  expect(screen.getByLabelText('System pick, Jarif, Alpha XI, 90 pts')).toBeTruthy();
+  expect(reads()).toEqual([{ p_kind: 'month', p_back: 1 }]);
+  expect(screen.getByText('Player of the month')).toBeTruthy();
+  expect(screen.getByText('December 2026')).toBeTruthy();
+  expect(screen.getByText('Voting closed')).toBeTruthy();
+  // The most votes first.
+  expect(screen.getAllByLabelText(/pts, \d+% of votes$/).map((row) => row.props.accessibilityLabel.split(',')[0])).toEqual(['Karim', 'Jarif']);
+  expect(screen.queryByText('Vote')).toBeNull();
+});
+
+it('shows one portrait when the figures and the fans agree', async () => {
+  current = hall({ players: [player('Jarif', 90, 3), player('Karim', 70, 1)] });
+  await show();
+  expect(await screen.findByLabelText('System pick and fan pick, Jarif, Alpha XI, 90 pts, 75% of votes')).toBeTruthy();
+  expect(screen.queryByLabelText(/^Fan pick/)).toBeNull();
 });
 
 it('lets a person vote for several players and take a vote back', async () => {
   current = hall({ status: 'voting' });
   await show();
-  expect(await screen.findByText(/Voting is open until 7 January/)).toBeTruthy();
+  expect(await screen.findByText('Vote until 7 January')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Vote for Jarif'));
   await fireEvent.press(screen.getByLabelText('Vote for Karim'));
   await waitFor(() => expect(current.players.map((p) => p.votes)).toEqual([2, 4]));
-  expect(await screen.findByText('33% of votes')).toBeTruthy();
+  expect(await screen.findByText('33%', { includeHiddenElements: true })).toBeTruthy();
   await fireEvent.press(await screen.findByLabelText('Take back your vote for Jarif'));
   await waitFor(() => expect(current.players.map((p) => p.votes)).toEqual([1, 4]));
   expect(fake.rpc).toHaveBeenCalledWith('vote_hall_player', { p_kind: 'month', p_starts_on: '2026-12-01', p_profile: 'id-Jarif', p_vote: false });
@@ -102,33 +100,60 @@ it('puts the vote back and says so when it was not saved', async () => {
   expect(await screen.findByLabelText('Vote for Karim')).toBeTruthy();
 });
 
-it('shows the team of the season for a division, without voting', async () => {
+it('shows the team award under the player award, for a division', async () => {
   await show();
-  await screen.findByText('December 2026');
-  await fireEvent.press(screen.getByText('Teams'));
   current = hall({ starts_on: '2026-09-01' });
-  await fireEvent.press(screen.getByText('Season'));
+  await fireEvent.press(await screen.findByText('Season'));
   expect(await screen.findByText('Sep – Dec 2026')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText(/^Place/));
   await fireEvent.press(screen.getByText('Rangpur'));
   await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'season', p_back: 1, p_division: 'Rangpur' }));
-  await fireEvent.press(await screen.findByLabelText('Winner card, Team of the season'));
-  await fireEvent.press(screen.getByText('View team'));
+  expect(await screen.findByText('Team of the season')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Alpha XI, Won 2 of 3 · 400 runs'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/team/[id]', params: { id: 'team-1' } });
-  expect(screen.queryByText('Nominees')).toBeNull();
 });
 
-it('steps to an earlier period, and from an empty one to the running one', async () => {
+it('opens on the running period when the last one had no winners, and says how to get on the board', async () => {
+  const none = { players: [], teams: [], has_older: false };
+  fake.rpc.mockImplementation(async (_name, args) => ({
+    data: (args as { p_back: number }).p_back === 1 ? hall({ ...none, starts_on: '2026-11-01' }) : hall({ ...none, status: 'running' }), error: null,
+  }));
   await show();
+  expect(await screen.findByText('This one is wide open')).toBeTruthy();
+  expect(screen.getByText('December 2026')).toBeTruthy();
+  expect(screen.getByText('How winners are picked')).toBeTruthy();
+  await fireEvent.press(screen.getByText('See tournaments'));
+  expect(mockPush).toHaveBeenCalledWith('/tournaments');
+});
+
+it('shows who leads the running period and when the vote opens, without shares', async () => {
+  await show();
+  await screen.findByText('December 2026');
+  current = hall({ status: 'running', players: [player('Jarif', 90, 0)] });
+  await fireEvent.press(screen.getByLabelText('Later period'));
+  expect(await screen.findByLabelText('Leading so far, Jarif, Alpha XI, 90 pts')).toBeTruthy();
+  expect(screen.getByText('Fan vote opens 1 January')).toBeTruthy();
+  expect(screen.queryByText(/%/, { includeHiddenElements: true })).toBeNull();
+  expect(screen.queryByLabelText('Later period')).toBeNull();
+});
+
+it('steps to an earlier period, and back to the running one when it is empty', async () => {
+  await show();
+  current = hall({ starts_on: '2026-11-01', ends_on: '2026-11-30', players: [], teams: [], has_older: false });
   await fireEvent.press(await screen.findByLabelText('Earlier period'));
   await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'month', p_back: 2 }));
-  current = hall({ starts_on: '2025-01-01', players: [], teams: [], has_older: false });
-  await fireEvent.press(screen.getByText('Year'));
-  expect(await screen.findByText('No winners for this period')).toBeTruthy();
+  expect(await screen.findByText('No winners this time')).toBeTruthy();
   expect(screen.queryByLabelText('Earlier period')).toBeNull();
-  current = hall({ status: 'running', players: [player('Jarif', 90, 0)] });
   await fireEvent.press(screen.getByText('See the current period'));
-  expect(await screen.findByLabelText('Leading so far card, Player of the year')).toBeTruthy();
-  expect(screen.queryByText(/% of votes/)).toBeNull();
-  expect(screen.queryByLabelText('Later period')).toBeNull();
+  await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'month', p_back: 0 }));
+});
+
+it('explains a failed load and tries again', async () => {
+  const real = fake.rpc.getMockImplementation()!;
+  fake.rpc.mockImplementation(async () => ({ data: null, error: { message: 'offline' } }));
+  await show();
+  expect(await screen.findByText('Could not reach the server. Check your connection and try again.')).toBeTruthy();
+  fake.rpc.mockImplementation(real);
+  await fireEvent.press(screen.getByText('Try again'));
+  expect(await screen.findByText('Voting closed')).toBeTruthy();
 });

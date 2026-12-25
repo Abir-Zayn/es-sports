@@ -1,5 +1,4 @@
 export type HallKind = 'month' | 'season' | 'year';
-export type HallList = 'player' | 'team';
 /** Where to look: one area, one division, or with neither the whole country. */
 export type HallPlace = { division?: string; areaId?: number };
 

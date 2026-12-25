@@ -1,112 +1,92 @@
 import { useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import Trophy from 'lucide-react-native/icons/trophy';
+import Clock from 'lucide-react-native/icons/clock';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppIconTile, Button, SegmentedControl, Text } from '@/components/ui';
 import { PlacePicker } from '@/features/leaderboard/components/place-picker';
+import { usePlaceName } from '@/features/leaderboard/utils/use-place-name';
 import { NO_PLACE, savedPlace, type PlaceChoice } from '@/features/places';
 import { tournamentErrorText } from '@/features/tournament/data/tournament-errors';
 import { formatDate, useTranslation } from '@/i18n';
-import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, sizes, spacing, typography, useTheme } from '@/theme';
 
-import { voteShare, type HallCard } from './awards';
-import { CARD_RATIO, FameCard } from './components/fame-card';
-import { NomineeRow } from './components/nominee-row';
-import { periodName, PeriodStepper } from './components/period-stepper';
-import type { HallKind, HallList } from './types';
-import { useHallCards } from './use-hall-cards';
+import { BOARD } from './components/board-colors';
+import { BoardEmpty } from './components/board-empty';
+import { BoardPicks } from './components/board-picks';
+import { HonoursBoard } from './components/honours-board';
+import { HowItWorks } from './components/how-it-works';
+import { NomineeList } from './components/nominee-list';
+import { SeamRing } from './components/seam-ring';
+import { TeamAward } from './components/team-award';
+import { periodName, voteOpens } from './period';
+import type { HallKind } from './types';
 import { useHallOfFame } from './use-hall-of-fame';
 
 const TITLES = {
-  player: { month: 'hallOfFame.titleMonth', season: 'hallOfFame.titleSeason', year: 'hallOfFame.titleYear' },
-  team: { month: 'hallOfFame.teamMonth', season: 'hallOfFame.teamSeason', year: 'hallOfFame.teamYear' },
+  month: { tab: 'hallOfFame.month', player: 'hallOfFame.titleMonth', team: 'hallOfFame.teamMonth' },
+  season: { tab: 'hallOfFame.season', player: 'hallOfFame.titleSeason', team: 'hallOfFame.teamSeason' },
+  year: { tab: 'hallOfFame.year', player: 'hallOfFame.titleYear', team: 'hallOfFame.teamYear' },
 } as const;
-/** Gold leads at up to 300 wide; silver sits a step smaller. Both keep card text ≥ 12. */
-const GOLD_MAX = dp(300);
-const SILVER_SCALE = 0.88;
-/** The last finished period: its winners are known. */
-const LAST = 1;
 
-/** Player and team of the month, season and year, for the country, a division or an area, with a fan vote for players. */
+/** Player and team of the month, season and year on an honours board, for the country, a division or an area, with a fan vote. */
 export function HallOfFameScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const styles = useThemedStyles(createStyles);
-  const { width: screenWidth } = useWindowDimensions();
-  const [list, setList] = useState<HallList>('player');
   const [kind, setKind] = useState<HallKind>('month');
-  const [back, setBack] = useState(LAST);
+  /** How many periods back; null for the latest one worth showing. */
+  const [chosen, setChosen] = useState<number | null>(null);
   const [place, setPlace] = useState<PlaceChoice>(NO_PLACE);
+  const [pulling, setPulling] = useState(false);
   const where = place.area ? { areaId: place.area.id } : place.division ? { division: place.division } : {};
-  const { hall, photos, profile, setVote } = useHallOfFame(kind, back, where);
-  const data = hall.data;
-  const cards = useHallCards(data, list, photos);
-  const goldWidth = Math.max(0, Math.min(screenWidth - sizes.gutter * 2, GOLD_MAX));
-  const widthOf = (tier: HallCard['tier']) => Math.round(tier === 'gold' ? goldWidth : goldWidth * SILVER_SCALE);
-  const openPlayer = (id: string, name: string) => router.push({ pathname: '/player/[id]', params: { id, name } });
-  const open = (card: HallCard) => (list === 'team' ? router.push({ pathname: '/team/[id]', params: { id: card.id } }) : openPlayer(card.id, card.name));
+  const { hall, back, photos, profile, setVote } = useHallOfFame(kind, chosen, where);
+  const placeName = usePlaceName()(place);
+  const data = hall.isError ? undefined : hall.data;
+  const openPlayer = ({ id, name }: { id: string; name: string }) => router.push({ pathname: '/player/[id]', params: { id, name } });
+  // Only a pull shows the spinner: a vote reads the counts again quietly.
+  const onPull = () => { setPulling(true); void hall.refetch().finally(() => setPulling(false)); };
 
-  function content() {
+  function empty() {
+    if (place.division) {
+      return <BoardEmpty title={t(back === 0 ? 'hallOfFame.emptyRunning' : 'hallOfFame.emptyPast')} note={t('hallOfFame.emptyPlaceNote', { place: placeName })}
+        action={t('leaderboard.showCountry')} onAction={() => setPlace(NO_PLACE)} />;
+    }
+    return back === 0
+      ? <BoardEmpty title={t('hallOfFame.emptyRunning')} note={t('hallOfFame.emptyRunningNote')} action={t('leaderboard.seeTournaments')} onAction={() => router.push('/tournaments')} />
+      : <BoardEmpty title={t('hallOfFame.emptyPast')} note={t('hallOfFame.emptyPastNote')} action={t('hallOfFame.seeRunning')} onAction={() => setChosen(0)} />;
+  }
+
+  function board() {
     if (hall.isError) {
       return (
-        <View style={styles.status} accessibilityLiveRegion="polite">
-          <Text muted>{tournamentErrorText(hall.error)}</Text>
+        <View style={styles.error} accessibilityLiveRegion="polite">
+          <Text style={styles.boardText}>{tournamentErrorText(hall.error)}</Text>
           <Button label={t('common.retry')} variant="secondary" onPress={() => void hall.refetch()} />
         </View>
       );
     }
     if (!data) {
       return (
-        <View style={styles.cards} accessible accessibilityLabel={t('hallOfFame.loading')} accessibilityState={{ busy: true }}>
-          <View style={[styles.placeholder, { width: goldWidth, height: goldWidth * CARD_RATIO }]} />
+        <View style={styles.loading} accessible accessibilityLabel={t('hallOfFame.loading')} accessibilityState={{ busy: true }}>
+          <SeamRing size={dp(152)} color={BOARD.gilt} open>{null}</SeamRing>
         </View>
       );
     }
-    if (cards.length === 0) {
-      return (
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}><Trophy size={dp(28)} color={colors.textMuted} /></View>
-          <Text style={styles.emptyTitle}>{t('hallOfFame.emptyTitle')}</Text>
-          <Text muted style={styles.center}>{t('hallOfFame.emptyMessage')}</Text>
-          {back > 0 ? <Button label={t('hallOfFame.seeRunning')} variant="secondary" onPress={() => setBack(0)} /> : null}
-        </View>
-      );
-    }
-    const voting = data.status === 'voting';
-    const voted = data.players.some((player) => player.votes > 0);
-    const intro = list === 'team' ? t(data.status === 'running' ? 'hallOfFame.introRunningTeams' : 'hallOfFame.introTeams')
-      : voting ? t('hallOfFame.introVoting', { date: formatDate(data.voteUntil, 'd MMMM') })
-        : t(data.status === 'running' ? 'hallOfFame.introRunning' : 'hallOfFame.introFinal');
-    const trophies = (
-      <View style={styles.cards}>
-        {cards.map((card) => (
-          // Another period, place or winner starts face down again.
-          <FameCard key={`${list}-${kind}-${data.startsOn}-${place.division}-${place.area?.id ?? ''}-${card.tier}-${card.id}`} card={card}
-            width={widthOf(card.tier)} title={t(TITLES[list][kind])}
-            openLabel={t(list === 'team' ? 'hallOfFame.viewTeam' : 'hallOfFame.viewCareer')} onOpen={() => open(card)} />
-        ))}
-      </View>
-    );
-    const nominees = list === 'team' ? null : (
-      <View style={styles.list}>
-        <Text style={styles.heading} accessibilityRole="header">{t('hallOfFame.nominees')}</Text>
-        {data.players.map((player) => (
-          <NomineeRow key={player.id} player={player} own={player.id === profile.id} photo={photos[player.id]} share={voting || voted ? voteShare(player, data.players) : undefined}
-            onVote={voting ? (on) => setVote(player.id, on) : undefined} onOpen={() => openPlayer(player.id, player.name)} />
-        ))}
-      </View>
-    );
+    if (data.players.length === 0) return empty();
+    const status = data.status === 'voting' ? t('hallOfFame.until', { date: formatDate(data.voteUntil, 'd MMMM') })
+      : data.status === 'final' ? t('hallOfFame.closed') : back === 0 ? t('hallOfFame.opens', { date: voteOpens(data) }) : null;
     return (
       <>
-        <Text muted style={styles.center}>{intro}</Text>
-        {/* While voting is open the vote comes first; afterwards the winners do. */}
-        {voting ? nominees : trophies}
-        {voting ? trophies : nominees}
-        <Text muted style={styles.rule}>{t(list === 'team' ? 'hallOfFame.ruleTeams' : 'hallOfFame.rule')}</Text>
+        <BoardPicks key={`${kind}-${data.startsOn}-${placeName}`} hall={data} photos={photos} onOpen={openPlayer} />
+        {status ? (
+          <View style={styles.status}>
+            <Clock size={sizes.iconSmall} color={BOARD.inkMuted} />
+            <Text style={styles.statusText}>{status}</Text>
+          </View>
+        ) : null}
       </>
     );
   }
@@ -114,41 +94,43 @@ export function HallOfFameScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <AppIconTile icon={ChevronLeft} size={sizes.iconButton} borderRadius={radius.pill} accessibilityLabel={t('common.back')}
+        <AppIconTile icon={ChevronLeft} backgroundColor={colors.surface} elevated accessibilityLabel={t('common.back')}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
-        <Text variant="title" accessibilityRole="header">{t('routes.hallOfFame')}</Text>
+        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>{t('routes.hallOfFame')}</Text>
       </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={hall.isRefetching} onRefresh={() => void hall.refetch()} tintColor={colors.link} />}>
-        <SegmentedControl accessibilityLabel={t('hallOfFame.listA11y')} selected={list} onSelect={setList}
-          options={[{ id: 'player', label: t('hallOfFame.players') }, { id: 'team', label: t('hallOfFame.teams') }]} />
-        <SegmentedControl accessibilityLabel={t('hallOfFame.periodA11y')} selected={kind} onSelect={(next) => { setKind(next); setBack(LAST); }}
-          options={[{ id: 'month', label: t('hallOfFame.month') }, { id: 'season', label: t('hallOfFame.season') }, { id: 'year', label: t('hallOfFame.year') }]} />
-        <View style={styles.place}>
-          <PlacePicker place={place} onChange={setPlace} home={savedPlace(profile)} onAddHome={() => router.push('/profile/edit')} />
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPull} tintColor={colors.link} />}>
+        <View style={styles.filters}>
+          <SegmentedControl accessibilityLabel={t('hallOfFame.periodA11y')} selected={kind} onSelect={(next) => { setKind(next); setChosen(null); }}
+            options={(['month', 'season', 'year'] as const).map((id) => ({ id, label: t(TITLES[id].tab) }))} />
+          <View style={styles.place}>
+            <PlacePicker place={place} onChange={setPlace} home={savedPlace(profile)} onAddHome={() => router.push('/profile/edit')} />
+          </View>
         </View>
-        <PeriodStepper label={data ? periodName(kind, data.startsOn, data.endsOn) : ' '}
-          onOlder={data?.hasOlder ? () => setBack(back + 1) : undefined} onNewer={back > 0 ? () => setBack(back - 1) : undefined} />
-        {content()}
+        <HonoursBoard title={t(TITLES[kind].player)} period={data ? periodName(kind, data) : ' '}
+          onOlder={data?.hasOlder ? () => setChosen(back + 1) : undefined} onNewer={data && back > 0 ? () => setChosen(back - 1) : undefined}>
+          {board()}
+        </HonoursBoard>
+        {data && data.players.length > 0
+          ? <NomineeList hall={data} photos={photos} viewerId={profile.id} onVote={setVote} onOpen={openPlayer} /> : null}
+        {data ? <TeamAward title={t(TITLES[kind].team)} teams={data.teams} running={data.status === 'running'}
+          onOpen={(team) => router.push({ pathname: '/team/[id]', params: { id: team.id } })} /> : null}
+        {data ? <HowItWorks open={data.players.length === 0} /> : null}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const createStyles = (colors: Palette) =>
-  StyleSheet.create({
-    safe: { flex: 1 },
-    header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
-    content: { paddingHorizontal: sizes.gutter, paddingBottom: spacing.xl * 2, gap: spacing.lg },
-    place: { flexDirection: 'row' },
-    cards: { alignItems: 'center', gap: spacing.xl },
-    placeholder: { borderRadius: radius.lg, backgroundColor: colors.surfaceRaised },
-    list: { gap: spacing.sm },
-    heading: typography.headlineMd,
-    rule: { ...typography.bodySm, textAlign: 'center' },
-    status: { gap: spacing.md, paddingVertical: spacing.xl },
-    empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
-    emptyIcon: { width: dp(56), height: dp(56), borderRadius: radius.pill, backgroundColor: colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
-    emptyTitle: { ...typography.labelMd, textAlign: 'center' },
-    center: { textAlign: 'center' },
-  });
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
+  title: { ...typography.headlineLg, flex: 1 },
+  content: { paddingHorizontal: sizes.gutter, paddingBottom: spacing.xxl * 2, gap: spacing.xxl },
+  filters: { gap: spacing.sm, marginBottom: -spacing.lg },
+  place: { flexDirection: 'row' },
+  loading: { alignItems: 'center', minHeight: dp(260) },
+  error: { alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xl },
+  boardText: { color: BOARD.ink, textAlign: 'center' },
+  status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  statusText: { ...typography.labelMd, color: BOARD.inkMuted },
+});

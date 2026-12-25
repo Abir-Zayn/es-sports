@@ -6,7 +6,7 @@ const entrance = { duration: () => undefined };
 
 // Gesture-handler wraps its components with this; the stub returns them unanimated.
 export default { View, createAnimatedComponent: same };
-export const Easing = { linear: same };
+export const Easing = { linear: same, out: same, cubic: same };
 export const FadeIn = entrance;
 export const FadeInLeft = entrance;
 export const FadeInRight = entrance;
