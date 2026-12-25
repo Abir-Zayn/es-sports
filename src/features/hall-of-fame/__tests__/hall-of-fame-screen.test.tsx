@@ -21,7 +21,7 @@ jest.mock('react-native-reanimated', () => require('@/features/match/__fixtures_
 const player = (name: string, points: number, votes: number, voted = false) =>
   ({ id: `id-${name}`, name, team_name: 'Alpha XI', points, average: null, runs: points, wickets: 0, matches: 2, votes, voted });
 const hall = (over: object = {}) => ({
-  starts_on: '2026-12-01', ends_on: '2026-12-31', vote_until: '2027-01-07', status: 'final', has_older: true,
+  starts_on: '2026-12-01', ends_on: '2026-12-31', vote_until: '2027-01-07', status: 'final',
   players: [player('Jarif', 90, 1), player('Karim', 70, 3)],
   teams: [{ id: 'team-1', name: 'Alpha XI', logo_url: null, matches: 3, wins: 2, runs: 400, wickets: 20 }], ...over,
 });
@@ -59,13 +59,13 @@ it('shows the system pick and the most voted player on slides of their own, then
   await show();
   expect(await screen.findByLabelText('System pick, Jarif, Alpha XI, 90 pts')).toBeTruthy();
   expect(screen.queryByLabelText(/^Most voted/)).toBeNull();
-  await waitFor(() => expect(position()).toBe('Player of the month, System pick, 1 of 6'));
+  await waitFor(() => expect(position()).toBe('Player of the Month, System pick, 1 of 6'));
   await swipeTo(1);
-  expect(position()).toBe('Player of the month, Most voted, 2 of 6');
+  expect(position()).toBe('Player of the Month, Most voted, 2 of 6');
   expect(screen.queryByLabelText(/^System pick/)).toBeNull();
   await fireEvent.press(screen.getByLabelText('Most voted, Karim, Alpha XI, 75% of votes'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/player/[id]', params: { id: 'id-Karim', name: 'Karim' } });
-  expect(screen.getByText('December 2026')).toBeTruthy();
+  expect(screen.getByText('December, 2026')).toBeTruthy();
   expect(screen.getByText('Voting closed')).toBeTruthy();
   // The most votes first.
   expect(screen.getAllByLabelText(/pts, \d+% of votes$/).map((row) => row.props.accessibilityLabel.split(',')[0])).toEqual(['Karim', 'Jarif']);
@@ -74,21 +74,21 @@ it('shows the system pick and the most voted player on slides of their own, then
 
 it('swipes on from the month to the season and the year, with the tabs and the page following', async () => {
   await show();
-  await waitFor(() => expect(position()).toBe('Player of the month, System pick, 1 of 6'));
+  await waitFor(() => expect(position()).toBe('Player of the Month, System pick, 1 of 6'));
   await swipeTo(2);
-  expect(screen.getByText('Player of the season')).toBeTruthy();
-  expect(screen.getByText('Team of the season')).toBeTruthy();
+  expect(screen.getByText('Player of the Season')).toBeTruthy();
+  expect(screen.getByText('Team of the Season')).toBeTruthy();
   await fireEvent(screen.getByLabelText('Awards'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
-  expect(position()).toBe('Player of the month, Most voted, 2 of 6');
+  expect(position()).toBe('Player of the Month, Most voted, 2 of 6');
   await fireEvent.press(screen.getByText('Year'));
-  expect(position()).toBe('Player of the year, System pick, 5 of 6');
-  expect(screen.getByText('Team of the year')).toBeTruthy();
+  expect(position()).toBe('Player of the Year, System pick, 5 of 6');
+  expect(screen.getByText('Team of the Year')).toBeTruthy();
 });
 
 it('votes in the award on show', async () => {
   current = hall({ status: 'voting' });
   await show();
-  await waitFor(() => expect(position()).toBe('Player of the month, System pick, 1 of 6'));
+  await waitFor(() => expect(position()).toBe('Player of the Month, System pick, 1 of 6'));
   await swipeTo(2);
   await fireEvent.press(screen.getByLabelText('Vote for Jarif'));
   await waitFor(() => expect(fake.rpc).toHaveBeenCalledWith('vote_hall_player', { p_kind: 'season', p_starts_on: '2026-12-01', p_profile: 'id-Jarif', p_vote: true }));
@@ -129,48 +129,37 @@ it('shows the team award under the player award, for a division', async () => {
   current = hall({ starts_on: '2026-09-01' });
   await show();
   await fireEvent.press(await screen.findByText('Season'));
-  expect(await screen.findByText('Sep – Dec 2026')).toBeTruthy();
+  expect(await screen.findByText('Sep – Dec, 2026')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText(/^Place/));
   await fireEvent.press(screen.getByText('Rangpur'));
   await waitFor(() => expect(reads('season').at(-1)).toEqual({ p_kind: 'season', p_back: 1, p_division: 'Rangpur' }));
-  expect(await screen.findByText('Team of the season')).toBeTruthy();
+  expect(await screen.findByText('Team of the Season')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Alpha XI, Won 2 of 3 · 400 runs'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/team/[id]', params: { id: 'team-1' } });
 });
 
 it('opens on the running period when the last one had no winners, and says how to get on the board', async () => {
-  const none = { players: [], teams: [], has_older: false };
+  const none = { players: [], teams: [] };
   fake.rpc.mockImplementation(async (_name, args) => ({
     data: (args as { p_back: number }).p_back === 1 ? hall({ ...none, starts_on: '2026-11-01' }) : hall({ ...none, status: 'running' }), error: null,
   }));
   await show();
-  expect(await screen.findByLabelText('December 2026. This one is wide open. Win tournament matches to get your name on the board.')).toBeTruthy();
-  expect(screen.getByText('December 2026')).toBeTruthy();
+  expect(await screen.findByLabelText('December, 2026. This one is wide open. Win tournament matches to get your name on the board.')).toBeTruthy();
+  expect(screen.getByText('December, 2026')).toBeTruthy();
   expect(screen.getByText('How winners are picked')).toBeTruthy();
   await fireEvent.press(screen.getByText('See tournaments'));
   expect(mockPush).toHaveBeenCalledWith('/tournaments');
 });
 
 it('shows who leads the running period and when the vote opens, without shares', async () => {
+  const running = hall({ status: 'running', players: [player('Jarif', 90, 0)] });
+  fake.rpc.mockImplementation(async (_name, args) => ({
+    data: (args as { p_back: number }).p_back === 1 ? hall({ players: [], teams: [], starts_on: '2026-11-01' }) : running, error: null,
+  }));
   await show();
-  await screen.findByText('December 2026');
-  current = hall({ status: 'running', players: [player('Jarif', 90, 0)] });
-  await fireEvent.press(screen.getByLabelText('Later period'));
   expect(await screen.findByLabelText('Leading so far, Jarif, Alpha XI, 90 pts')).toBeTruthy();
   expect(screen.getByText('Fan vote opens 1 January')).toBeTruthy();
   expect(screen.queryByLabelText(/% of votes/)).toBeNull();
-  expect(screen.queryByLabelText('Later period')).toBeNull();
-});
-
-it('steps to an earlier period, and back to the running one when it is empty', async () => {
-  await show();
-  current = hall({ starts_on: '2026-11-01', ends_on: '2026-11-30', players: [], teams: [], has_older: false });
-  await fireEvent.press(await screen.findByLabelText('Earlier period'));
-  await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'month', p_back: 2 }));
-  expect(await screen.findByLabelText('November 2026. No winners this time. No tournament matches counted in this period.')).toBeTruthy();
-  expect(screen.queryByLabelText('Earlier period')).toBeNull();
-  await fireEvent.press(screen.getByText('See the current period'));
-  await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'month', p_back: 0 }));
 });
 
 it('explains a failed load and tries again', async () => {

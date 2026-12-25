@@ -24,44 +24,39 @@ type Props = {
   halls: Record<HallKind, HallPeriod>;
   photos: Record<string, string>;
   spot: Spot; onSpot: (spot: Spot) => void;
-  /** Shows the period this many back. */
-  onPeriod: (kind: HallKind, back: number) => void;
   /** The place chosen, when it is not the whole country. */
   placeName?: string; onCountry: () => void;
   onTournaments: () => void; onOpen: (player: HallPlayer) => void;
 };
 
 /** Who won the month, the season and the year, by the figures and by the fans' votes: one winner to a slide. */
-export function HallBoard({ halls, photos, spot, onSpot, onPeriod, placeName, onCountry, onTournaments, onOpen }: Props) {
+export function HallBoard({ halls, photos, spot, onSpot, placeName, onCountry, onTournaments, onOpen }: Props) {
   const { t } = useTranslation();
 
   /** What to say and offer when nobody won. */
-  function empty(kind: HallKind, back: number) {
+  function empty(back: number) {
     const label = t(back === 0 ? 'hallOfFame.emptyRunning' : 'hallOfFame.emptyPast');
     if (placeName) return { label: `${label}. ${t('hallOfFame.emptyPlaceNote', { place: placeName })}`, action: t('leaderboard.showCountry'), onAction: onCountry };
-    return back === 0
-      ? { label: `${label}. ${t('hallOfFame.emptyRunningNote')}`, action: t('leaderboard.seeTournaments'), onAction: onTournaments }
-      : { label: `${label}. ${t('hallOfFame.emptyPastNote')}`, action: t('hallOfFame.seeRunning'), onAction: () => onPeriod(kind, 0) };
+    return { label: `${label}. ${t(back === 0 ? 'hallOfFame.emptyRunningNote' : 'hallOfFame.emptyPastNote')}`, action: t('leaderboard.seeTournaments'), onAction: onTournaments };
   }
 
-  function statusOf(hall: Hall, back: number) {
+  function statusOf(hall: Hall) {
     if (hall.status === 'voting') return t('hallOfFame.until', { date: formatDate(hall.voteUntil, 'd MMMM') });
     if (hall.status === 'final') return t('hallOfFame.closed');
-    return back === 0 ? t('hallOfFame.opens', { date: voteOpens(hall) }) : null;
+    return t('hallOfFame.opens', { date: voteOpens(hall) });
   }
 
   function slide(kind: HallKind, pick: HallPick): Slide {
     const { data, error, refetch, back } = halls[kind];
     const won = !!data && data.players.length > 0;
-    const status = won ? statusOf(data, back) : null;
+    const status = won ? statusOf(data) : null;
     const title = t(TITLES[kind]);
     return {
       id: `${kind}-${pick}`, group: kind,
       label: won ? `${title}, ${t(pick === 'voted' ? 'hallOfFame.fanPick' : 'hallOfFame.systemPick')}` : title,
       content: (
         <BoardSlide title={title} period={data ? periodName(kind, data) : ' '}
-          loading={data || error ? undefined : t('hallOfFame.loading')} empty={data && !won ? empty(kind, back) : undefined}
-          onOlder={data?.hasOlder ? () => onPeriod(kind, back + 1) : undefined} onNewer={data && back > 0 ? () => onPeriod(kind, back - 1) : undefined}>
+          loading={data || error ? undefined : t('hallOfFame.loading')} empty={data && !won ? empty(back) : undefined}>
           {error && !data ? (
             <View style={styles.error} accessibilityLiveRegion="polite">
               <Text style={styles.errorText}>{tournamentErrorText(error)}</Text>

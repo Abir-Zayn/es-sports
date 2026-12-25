@@ -15,13 +15,10 @@ import { HallBoard, KINDS, type Spot } from './components/hall-board';
 import { HowItWorks } from './components/how-it-works';
 import { NomineeList } from './components/nominee-list';
 import { TeamAward } from './components/team-award';
-import type { HallKind } from './types';
 import { useHallOfFame } from './use-hall-of-fame';
 
 const TABS = { month: 'hallOfFame.month', season: 'hallOfFame.season', year: 'hallOfFame.year' } as const;
 const TEAM_TITLES = { month: 'hallOfFame.teamMonth', season: 'hallOfFame.teamSeason', year: 'hallOfFame.teamYear' } as const;
-/** No period chosen: each award shows the latest one worth showing. */
-const LATEST = { month: null, season: null, year: null };
 
 /** Players and teams of the month, season and year, for the country, a division or an area: a board to swipe, with the fan vote below. */
 export function HallOfFameScreen() {
@@ -30,12 +27,10 @@ export function HallOfFameScreen() {
   const { t } = useTranslation();
   /** The winner on the board. The rest of the page is about the same award. */
   const [spot, setSpot] = useState<Spot>({ kind: 'month', pick: 'system' });
-  /** How many periods back each award shows. */
-  const [chosen, setChosen] = useState<Record<HallKind, number | null>>(LATEST);
   const [place, setPlace] = useState<PlaceChoice>(NO_PLACE);
   const [pulling, setPulling] = useState(false);
   const where = place.area ? { areaId: place.area.id } : place.division ? { division: place.division } : {};
-  const { halls, photos, profile, setVote } = useHallOfFame(chosen, where);
+  const { halls, photos, profile, setVote } = useHallOfFame(where);
   const placeName = usePlaceName()(place);
   const { kind } = spot;
   const { data } = halls[kind];
@@ -60,7 +55,6 @@ export function HallOfFameScreen() {
           </View>
         </View>
         <HallBoard halls={halls} photos={photos} spot={spot} onSpot={setSpot}
-          onPeriod={(of, back) => setChosen((all) => ({ ...all, [of]: back }))}
           placeName={place.division ? placeName : undefined} onCountry={() => setPlace(NO_PLACE)}
           onTournaments={() => router.push('/tournaments')} onOpen={openPlayer} />
         {data && data.players.length > 0

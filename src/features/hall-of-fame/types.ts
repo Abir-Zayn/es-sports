@@ -19,7 +19,6 @@ export type Hall = {
   startsOn: string; endsOn: string; voteUntil: string;
   /** `running`: not finished, so there are no votes yet. */
   status: 'running' | 'voting' | 'final';
-  hasOlder: boolean;
   /** Best first: up to 5 players and 2 teams. */
   players: HallPlayer[]; teams: HallTeam[];
 };

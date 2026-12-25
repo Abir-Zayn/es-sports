@@ -16,16 +16,15 @@ const RUNNING = 0;
 const hasWinners = (hall: Hall) => hall.players.length + hall.teams.length > 0;
 
 /**
- * One award period for one place. Without a `chosen` period it is the last finished one, or the running one when that
- * had no winners.
+ * One award for one place: its last finished period, or the running one when that had no winners.
  */
-function useHallPeriod(kind: HallKind, chosen: number | null, place: HallPlace) {
+function useHallPeriod(kind: HallKind, place: HallPlace) {
   const { profile } = useProfile();
   const period = (back: number) => ({
     queryKey: ['hall-of-fame', 'period', kind, back, place, profile.id], queryFn: () => fetchHall(kind, back, place), staleTime: 30_000,
   });
-  const last = useQuery({ ...period(LAST), enabled: chosen === null });
-  const back = chosen ?? (last.data && !hasWinners(last.data) ? RUNNING : LAST);
+  const last = useQuery(period(LAST));
+  const back = last.data && !hasWinners(last.data) ? RUNNING : LAST;
   const { data, error, isError, refetch } = useQuery(period(back));
   // Old figures are not shown under an error.
   return { data: isError ? undefined : data, error, refetch, back, key: period(back).queryKey };
@@ -34,14 +33,14 @@ function useHallPeriod(kind: HallKind, chosen: number | null, place: HallPlace) 
 export type HallPeriod = ReturnType<typeof useHallPeriod>;
 
 /** The month, season and year awards of one place, with the nominees' photos, and voting that shows at once. */
-export function useHallOfFame(chosen: Record<HallKind, number | null>, place: HallPlace) {
+export function useHallOfFame(place: HallPlace) {
   const client = useQueryClient();
   const { t } = useTranslation();
   const { profile } = useProfile();
   const halls: Record<HallKind, HallPeriod> = {
-    month: useHallPeriod('month', chosen.month, place),
-    season: useHallPeriod('season', chosen.season, place),
-    year: useHallPeriod('year', chosen.year, place),
+    month: useHallPeriod('month', place),
+    season: useHallPeriod('season', place),
+    year: useHallPeriod('year', place),
   };
 
   const ids = [...new Set(Object.values(halls).flatMap(({ data }) => (data?.players ?? []).map((player) => player.id)))].sort();
