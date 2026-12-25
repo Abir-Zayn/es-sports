@@ -44,7 +44,7 @@ function AppShell() {
   const [splashDone, setSplashDone] = useState(false);
   // Signed-out visitors get the splash as a welcome page. Links (password reset, player claim) go straight through.
   const pathname = usePathname();
-  const welcome = !session && (pathname === '/' || pathname === '/login');
+  const welcome = !session && (pathname === '/' || pathname === '/watch' || pathname === '/login');
   useOutboxRecovery(activeUserId);
   useTeamMembershipUpdates(activeUserId);
   usePushNotifications(activeUserId, !isLoading && active);
@@ -92,6 +92,8 @@ function AppShell() {
           <Stack.Screen name="reset-password" />
           <Stack.Screen name="forgot-password" />
           <Stack.Protected guard={!session}>
+            <Stack.Screen name="watch" />
+            <Stack.Screen name="watch/[id]" />
             <Stack.Screen name="login" />
             <Stack.Screen name="sign-up" />
           </Stack.Protected>

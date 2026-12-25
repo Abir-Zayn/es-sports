@@ -1,10 +1,12 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand/brand-mark';
-import { LanguagePill, Text } from '@/components/ui';
+import { Button, LanguagePill, Text } from '@/components/ui';
+import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, sp, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { AuthTabs, type AuthTab } from './auth-tabs';
@@ -25,6 +27,7 @@ type Props = {
 
 /** Shared frame for every signed-out screen: heading beside the batter, and the form on a sheet below. */
 export function AuthLayout({ title, subtitle, children, tab }: Props) {
+  const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
 
   return (
@@ -45,6 +48,7 @@ export function AuthLayout({ title, subtitle, children, tab }: Props) {
           <SafeAreaView style={styles.sheet} edges={['bottom']}>
             {tab ? <AuthTabs selected={tab} /> : null}
             {children}
+            {tab ? <Button label={t('watch.withoutAccount')} variant="ghost" onPress={() => router.dismissTo('/watch')} /> : null}
           </SafeAreaView>
         </ScrollView>
       </KeyboardAvoidingView>

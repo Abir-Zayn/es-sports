@@ -13,10 +13,12 @@ export const LIVE_MATCH_CARD_WIDTH = dp(300);
 type Props = {
   match: LiveMatch;
   onPress?: () => void;
+  /** Fills its row, for a list instead of a sideways scroller. */
+  fullWidth?: boolean;
 };
 
 /** A match in progress: competition, both scores, what the game needs, and this over's balls. */
-export function LiveMatchCard({ match, onPress }: Props) {
+export function LiveMatchCard({ match, onPress, fullWidth = false }: Props) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
@@ -26,7 +28,7 @@ export function LiveMatchCard({ match, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={`${match.label}. ${first.name} ${first.score}, ${second.name} ${second.score}. ${match.status}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, fullWidth && styles.fullWidth, pressed && styles.pressed]}
     >
       <View style={styles.topRow}>
         <AppBadge dot label={t('matchCard.live')} backgroundColor={colors.live} color={colors.onLive} />
@@ -69,6 +71,7 @@ const createStyles = (colors: Palette) =>
       ...shadows.card,
       gap: spacing.md,
     },
+    fullWidth: { width: '100%' },
     pressed: { transform: [{ scale: 0.95 }] },
     topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
     label: { ...typography.labelUppercase, flexShrink: 1, textAlign: 'right', color: colors.textMuted },

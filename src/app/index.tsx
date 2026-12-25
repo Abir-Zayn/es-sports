@@ -8,6 +8,7 @@ export default function Index() {
   const { session, isLoading } = useAuth();
   const account = useQuery({ ...accountState(session?.user.id), refetchOnMount: false });
   if (isLoading || (session && account.isPending)) return null;
-  if (!session) return <Redirect href="/login" />;
+  // Fans can follow scores without an account, so the login form is not the first thing they meet.
+  if (!session) return <Redirect href="/watch" />;
   return <Redirect href={isAccountActive(session, account.data?.status, account.error) ? '/home' : '/account-recovery'} />;
 }

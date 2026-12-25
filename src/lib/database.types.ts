@@ -1872,6 +1872,39 @@ export type Database = {
           wins: number
         }[]
       }
+      public_matches: {
+        Args: { p_list: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          match_days: number | null
+          overs_limit: number
+          result_summary: string | null
+          scheduled_at: string | null
+          started_at: string | null
+          status: string
+          team_a_balls: number | null
+          team_a_image_url: string | null
+          team_a_name: string
+          team_a_runs: number | null
+          team_a_short: string
+          team_a_tone: string
+          team_a_wickets: number | null
+          team_b_balls: number | null
+          team_b_image_url: string | null
+          team_b_name: string
+          team_b_runs: number | null
+          team_b_short: string
+          team_b_tone: string
+          team_b_wickets: number | null
+          toss_decision: string | null
+          toss_winner_side: string | null
+          tournament_name: string | null
+          winner_side: string | null
+        }[]
+      }
+      public_scorecard: { Args: { p_match: string }; Returns: Json }
       tournament_player_stats: {
         Args: { p_since?: string; p_tournament?: string }
         Returns: {

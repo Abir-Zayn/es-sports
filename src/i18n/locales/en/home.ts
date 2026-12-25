@@ -64,4 +64,18 @@ export const enHome = {
   'home.repo.teamsCount': '{{count}} teams',
   'home.repo.startsOn': 'Starts {{date}}',
   'home.repo.inProgress': 'In progress',
+
+  'watch.title': 'Cricket scores',
+  'watch.live': 'Live',
+  'watch.previous': 'Previous',
+  'watch.emptyLive': 'No match is live right now',
+  'watch.emptyLiveBody': 'Scores show up here as soon as a match starts.',
+  'watch.seePrevious': 'See previous matches',
+  'watch.emptyUpcoming': 'No upcoming matches.',
+  'watch.emptyPrevious': 'No previous matches yet.',
+  'watch.outOfDate': 'Couldn’t refresh. These scores may be out of date.',
+  'watch.pitch': 'Log in for live match details, tournaments, teams and leaderboards.',
+  'watch.sheetTitle': 'Log in to see more',
+  'watch.sheetBody': 'Live match details, tournaments, teams and leaderboards need an account. It’s free.',
+  'watch.withoutAccount': 'See scores without an account',
 } as const;

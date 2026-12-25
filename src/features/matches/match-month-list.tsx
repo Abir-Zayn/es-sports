@@ -16,8 +16,14 @@ const screenFor: Record<FixtureState, MatchState> = {
   forfeited: 'result',
 };
 
+type Props = {
+  fixtures: Fixture[]; newestFirst: boolean;
+  /** Replaces opening the match. */
+  onOpen?: (fixture: Fixture) => void;
+};
+
 /** Month headings over flat match bars. */
-export function MatchMonthList({ fixtures, newestFirst }: { fixtures: Fixture[]; newestFirst: boolean }) {
+export function MatchMonthList({ fixtures, newestFirst, onOpen }: Props) {
   const openMatch = useOpenMatch();
   const styles = useThemedStyles(createStyles);
   return (
@@ -26,7 +32,7 @@ export function MatchMonthList({ fixtures, newestFirst }: { fixtures: Fixture[];
         <View key={slice.key} style={styles.slice}>
           {slice.heading ? <Text style={styles.heading}>{slice.heading}</Text> : null}
           {slice.fixtures.map((fixture) => (
-            <FixtureTile key={fixture.id} fixture={fixture} onPress={() => openMatch(fixture.id, screenFor[fixture.state])} />
+            <FixtureTile key={fixture.id} fixture={fixture} onPress={() => (onOpen ? onOpen(fixture) : openMatch(fixture.id, screenFor[fixture.state]))} />
           ))}
         </View>
       ))}
