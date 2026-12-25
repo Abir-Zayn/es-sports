@@ -13,7 +13,8 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
   useLocalSearchParams: () => ({ id: '4be7e326-b00a-4166-96cf-2f9b92ce48d4' }),
 }));
-jest.mock('@/features/scoring/handover/resume-scoring-action', () => {
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('@/features/scoring/handover/components/resume-scoring-action', () => {
   const { Text } = jest.requireActual('react-native');
   return { ResumeScoringAction: () => <Text>Continue scoring</Text> };
 });
