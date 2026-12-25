@@ -4,7 +4,7 @@ import type { Hall, HallPlayer } from '../types';
 const player = (id: string, votes: number, voted = false): HallPlayer =>
   ({ id, name: id, team: 'T', points: 10, average: null, runs: 10, wickets: 0, votes, voted });
 const hall = (players: HallPlayer[]): Hall =>
-  ({ startsOn: '2026-12-01', endsOn: '2026-12-31', voteUntil: '2027-01-07', status: 'voting', hasOlder: false, players, teams: [] });
+  ({ startsOn: '2026-12-01', endsOn: '2026-12-31', voteUntil: '2027-01-07', status: 'voting', players, teams: [] });
 
 it('gives the fan pick to the most votes, level votes to the better placed, and nobody without votes', () => {
   expect(fanPick([player('Jarif', 1), player('Karim', 3)])?.id).toBe('Karim');

@@ -37,7 +37,7 @@ export const sizes = {
   progressBar: dp(10),
   hitSlop: dp(12),
   /** Screen edge padding. */
-  gutter: dp(24),
+  gutter: dp(16),
   cardPadding: dp(24),
   cardPaddingTight: dp(20),
   sectionGap: dp(24),

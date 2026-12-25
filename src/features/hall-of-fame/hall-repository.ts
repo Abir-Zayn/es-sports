@@ -6,7 +6,7 @@ import type { Hall, HallKind, HallPlace } from './types';
 
 /** What `hall_of_fame` returns. */
 type HallRow = {
-  starts_on: string; ends_on: string; vote_until: string; status: Hall['status']; has_older: boolean;
+  starts_on: string; ends_on: string; vote_until: string; status: Hall['status'];
   players: { id: string; name: string; team_name: string | null; points: number; average: number | null; runs: number; wickets: number; votes: number; voted: boolean }[];
   teams: { id: string; name: string; logo_url: string | null; matches: number; wins: number; runs: number; wickets: number }[];
 };
@@ -20,7 +20,7 @@ export async function fetchHall(kind: HallKind, back: number, place: HallPlace):
   if (error) throw toTournamentError(error);
   const row = data as unknown as HallRow;
   return {
-    startsOn: row.starts_on, endsOn: row.ends_on, voteUntil: row.vote_until, status: row.status, hasOlder: row.has_older,
+    startsOn: row.starts_on, endsOn: row.ends_on, voteUntil: row.vote_until, status: row.status,
     players: row.players.map((p) => ({
       id: p.id, name: p.name, team: p.team_name ?? '', points: p.points, average: p.average, runs: p.runs, wickets: p.wickets,
       votes: p.votes, voted: p.voted,
