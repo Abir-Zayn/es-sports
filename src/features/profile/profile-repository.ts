@@ -10,6 +10,8 @@ export type StoredProfile = {
   avatarUrl: string | null;
   area: string | null;
   district: string | null;
+  /** The place: `area` and `district` (the division) are its names, written by the database. */
+  areaId: number | null;
   role: PlayingRole | null;
   battingStyle: BattingStyle | null;
   phone: string | null;
@@ -22,13 +24,14 @@ type ProfileRow = {
   avatar_url: string | null;
   area: string | null;
   district: string | null;
+  area_id: number | null;
   role: PlayingRole | null;
   batting_style: BattingStyle | null;
 };
 
 type PrivateRow = { phone: string | null; national_id: string | null; blood_group: BloodGroup | null };
 
-const PROFILE_COLUMNS = 'full_name, avatar_url, area, district, role, batting_style';
+const PROFILE_COLUMNS = 'full_name, avatar_url, area, district, area_id, role, batting_style';
 const PRIVATE_COLUMNS = 'phone, national_id, blood_group';
 
 export function toStoredProfile(row: ProfileRow, priv: PrivateRow | null): StoredProfile {
@@ -37,6 +40,7 @@ export function toStoredProfile(row: ProfileRow, priv: PrivateRow | null): Store
     avatarUrl: row.avatar_url,
     area: row.area,
     district: row.district,
+    areaId: row.area_id,
     role: row.role,
     battingStyle: row.batting_style,
     phone: priv?.phone ?? null,
@@ -50,8 +54,7 @@ export function toDbPatch(patch: Partial<StoredProfile>): { profile: Partial<Pro
   const profile: Partial<ProfileRow> = {};
   if (patch.fullName !== undefined) profile.full_name = patch.fullName;
   if (patch.avatarUrl !== undefined) profile.avatar_url = patch.avatarUrl;
-  if (patch.area !== undefined) profile.area = patch.area;
-  if (patch.district !== undefined) profile.district = patch.district;
+  if (patch.areaId !== undefined) profile.area_id = patch.areaId;
   if (patch.role !== undefined) profile.role = patch.role;
   if (patch.battingStyle !== undefined) profile.batting_style = patch.battingStyle;
 
@@ -84,7 +87,7 @@ export async function fetchProfile(user: UserRef): Promise<StoredProfile> {
   const { error } = await supabase.from('profiles').upsert(created, { onConflict: 'id', ignoreDuplicates: true });
   if (error) throw error;
   return toStoredProfile(
-    { full_name: created.full_name, avatar_url: created.avatar_url, area: null, district: null, role: null, batting_style: null },
+    { full_name: created.full_name, avatar_url: created.avatar_url, area: null, district: null, area_id: null, role: null, batting_style: null },
     priv.data,
   );
 }

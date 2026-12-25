@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, ErrorSnackbar, Text, TextField, ToneSwatches } from '@/components/ui';
+import { PlaceFields, savedPlace } from '@/features/places';
 import { Sheet } from '@/features/tournament/roster';
 import { resolveTone } from '@/lib/avatar-tone';
 import { spacing, useThemedStyles, type Palette } from '@/theme';
@@ -11,7 +12,7 @@ import type { TeamRecord } from '../data/team-repository';
 
 type Props = { team: TeamRecord | null; busy: boolean; error: string | null; onSave: (input: NewTeamInput) => void; onClose: () => void };
 
-/** The owner's (or an admin's) edit of the team's name, short name, colour and area, checked before it is sent. */
+/** The owner's (or an admin's) edit of the team's name, short name, colour and place, checked before it is sent. */
 export function EditTeamSheet({ team, busy, error, onSave, onClose }: Props) {
   return (
     <Sheet visible={team !== null} title="Edit team" onClose={onClose}>
@@ -22,11 +23,11 @@ export function EditTeamSheet({ team, busy, error, onSave, onClose }: Props) {
 
 function EditBody({ team, busy, error, onSave }: Omit<Props, 'onClose' | 'team'> & { team: TeamRecord }) {
   const s = useThemedStyles(styles);
-  const [input, setInput] = useState<NewTeamInput>({ name: team.name, shortName: team.shortName, tone: team.tone, area: team.area ?? '' });
+  const [input, setInput] = useState<NewTeamInput>({ name: team.name, shortName: team.shortName, tone: team.tone, place: savedPlace(team) });
   const [problem, setProblem] = useState<string | null>(null);
   const change = (patch: Partial<NewTeamInput>) => { setInput((current) => ({ ...current, ...patch })); setProblem(null); };
   const unchanged = input.name.trim() === team.name && input.shortName === team.shortName && input.tone === team.tone
-    && input.area.trim() === (team.area ?? '');
+    && input.place.area?.id === (team.areaId ?? undefined) && input.place.division === savedPlace(team).division;
   const save = () => {
     const found = teamProblem(input);
     setProblem(found);
@@ -42,7 +43,7 @@ function EditBody({ team, busy, error, onSave }: Omit<Props, 'onClose' | 'team'>
         <Text variant="caption" muted>Team colour</Text>
         <ToneSwatches selected={resolveTone(input.tone, team.shortName)} onSelect={(tone) => change({ tone })} accessibilityLabel="Team colour" />
       </View>
-      <TextField label="Area (optional)" value={input.area} onChangeText={(area) => change({ area })} maxLength={60} />
+      <PlaceFields value={input.place} onChange={(place) => change({ place })} />
       <ErrorSnackbar message={shown} />
       <Button label="Save changes" loading={busy} disabled={unchanged} onPress={save} />
     </View>

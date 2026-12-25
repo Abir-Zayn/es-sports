@@ -24,8 +24,7 @@ export const profileSchema = z.object({
     .trim()
     .min(2, { error: () => t('profile.val.nameMin') })
     .max(40, { error: () => t('profile.val.nameMax') }),
-  area: z.string().trim().max(40, { error: () => t('profile.val.areaMax') }),
-  district: z.string().trim().max(40, { error: () => t('profile.val.districtMax') }),
+  area: z.object({ id: z.number(), division: z.string(), name: z.string() }).nullable(),
   /** Empty means not set. */
   bloodGroup: z.enum(['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']),
   phone: optionalPattern(PHONE, 'profile.val.phoneInvalid'),

@@ -1,10 +1,10 @@
+import { isHalfPlace, type PlaceChoice } from '@/features/places';
 import type { AvatarTone } from '@/theme';
 
-export type NewTeamInput = { name: string; shortName: string; tone: AvatarTone; area: string };
+export type NewTeamInput = { name: string; shortName: string; tone: AvatarTone; place: PlaceChoice };
 
 const NAME = { min: 2, max: 40 };
 const SHORT_NAME = /^[A-Z0-9]{2,4}$/;
-const AREA_MAX = 60;
 
 /** "Chattogram Strikers" suggests "CS"; a one-word name gives its first three letters. */
 export function suggestShortName(name: string): string {
@@ -17,10 +17,10 @@ export function suggestShortName(name: string): string {
 export const cleanShortName = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 
 /** Why these details cannot make a team, or null. The server applies the same checks. */
-export function teamProblem({ name, shortName, area }: NewTeamInput): string | null {
+export function teamProblem({ name, shortName, place }: NewTeamInput): string | null {
   const trimmed = name.trim();
   if (trimmed.length < NAME.min || trimmed.length > NAME.max) return `Enter a team name of ${NAME.min} to ${NAME.max} characters.`;
   if (!SHORT_NAME.test(shortName)) return 'Short name is 2 to 4 letters or digits, e.g. CS.';
-  if (area.trim().length > AREA_MAX) return `Area can be at most ${AREA_MAX} characters.`;
+  if (isHalfPlace(place)) return 'Choose the team’s area too.';
   return null;
 }

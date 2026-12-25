@@ -17,7 +17,7 @@ describe('toStoredProfile', () => {
   it('combines the public and private rows', () => {
     expect(
       toStoredProfile(
-        { full_name: 'Tanvir', avatar_url: 'https://x/a.jpg', area: 'Halishahar', district: 'Chattogram', role: 'bowler', batting_style: 'left' },
+        { full_name: 'Tanvir', avatar_url: 'https://x/a.jpg', area: 'Halishahar', district: 'Chattogram', area_id: 7, role: 'bowler', batting_style: 'left' },
         { phone: '01712345678', national_id: '1990123456789', blood_group: 'B+' },
       ),
     ).toEqual({
@@ -25,6 +25,7 @@ describe('toStoredProfile', () => {
       avatarUrl: 'https://x/a.jpg',
       area: 'Halishahar',
       district: 'Chattogram',
+      areaId: 7,
       role: 'bowler',
       battingStyle: 'left',
       phone: '01712345678',
@@ -35,7 +36,7 @@ describe('toStoredProfile', () => {
 
   it('uses null for the private fields when there is no private row yet', () => {
     const stored = toStoredProfile(
-      { full_name: null, avatar_url: null, area: null, district: null, role: null, batting_style: null },
+      { full_name: null, avatar_url: null, area: null, district: null, area_id: null, role: null, batting_style: null },
       null,
     );
     expect(stored.phone).toBeNull();
@@ -57,9 +58,13 @@ describe('toDbPatch', () => {
   });
 
   it('leaves out fields that were not given, so they are not overwritten', () => {
-    expect(toDbPatch({ area: 'Agrabad' })).toEqual({ profile: { area: 'Agrabad' }, private: {} });
+    expect(toDbPatch({ fullName: 'New' })).toEqual({ profile: { full_name: 'New' }, private: {} });
     expect(toDbPatch({})).toEqual({ profile: {}, private: {} });
   });
+});
+
+it('sends the place as the area id only; the database writes its names', () => {
+  expect(toDbPatch({ areaId: 7, area: 'Halishahar', district: 'Chattogram' })).toEqual({ profile: { area_id: 7 }, private: {} });
 });
 
 describe('isLocalImage', () => {

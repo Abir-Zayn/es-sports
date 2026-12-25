@@ -7,8 +7,8 @@ import type { StatLeader } from '@/types/cricket';
 import { supportingFigure } from './stat-leaderboard';
 
 /** Gold, silver and bronze stay the same in both themes. */
-const MEDALS = ['#FFC83D', '#C9D2CE', '#E0915A'] as const;
-const MEDAL_INK = '#0A0E0D';
+export const MEDALS = ['#FFC83D', '#C9D2CE', '#E0915A'] as const;
+export const MEDAL_INK = '#0A0E0D';
 
 type Props = {
   /** The leaderboard, best first. Only the first three are shown. */

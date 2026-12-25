@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, InitialsAvatar, SegmentedControl, Text, TextField } from '@/components/ui';
 import { useAuth } from '@/features/auth';
+import { isHalfPlace, PlaceFields, savedPlace } from '@/features/places';
 import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { dp, sizes, useThemedStyles } from '@/theme';
@@ -19,12 +20,12 @@ import { battingLabels, battingShortLabel, bloodGroups, roleLabels } from './lab
 import { profileSchema, stripSeparators } from './profile-schema';
 import { useProfile } from './profile-provider';
 
-type FieldErrors = { fullName?: string; area?: string; district?: string; phone?: string; nationalId?: string };
+type FieldErrors = { fullName?: string; area?: string; phone?: string; nationalId?: string };
 
 const roles = Object.keys(roleLabels) as PlayingRole[];
 const battingIds = Object.keys(battingLabels) as BattingStyle[];
 
-/** Name, area, district, phone, National ID, blood group, photo and playing style. Saving returns to Profile; leaving with unsaved edits asks first. */
+/** Name, place, phone, National ID, blood group, photo and playing style. Saving returns to Profile; leaving with unsaved edits asks first. */
 export function EditProfileForm() {
   const router = useRouter();
   const { session } = useAuth();
@@ -32,14 +33,11 @@ export function EditProfileForm() {
   const { t } = useTranslation();
   const styles = useThemedStyles(createEditProfileStyles);
   const battingOptions = battingIds.map((id) => ({ id, label: battingShortLabel(id) }));
-  const areaRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const districtRef = useRef<ComponentRef<typeof TextInput>>(null);
   const phoneRef = useRef<ComponentRef<typeof TextInput>>(null);
   const nationalIdRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const [fullName, setFullName] = useState(profile.fullName);
-  const [area, setArea] = useState(profile.area ?? '');
-  const [district, setDistrict] = useState(profile.district ?? '');
+  const [place, setPlace] = useState(() => savedPlace(profile));
   const [bloodGroup, setBloodGroup] = useState<BloodGroup | ''>(profile.bloodGroup ?? '');
   const [phone, setPhone] = useState(profile.phone ?? '');
   const [nationalId, setNationalId] = useState(profile.nationalId ?? '');
@@ -53,8 +51,8 @@ export function EditProfileForm() {
 
   const dirty =
     fullName.trim() !== profile.fullName ||
-    area.trim() !== (profile.area ?? '') ||
-    district.trim() !== (profile.district ?? '') ||
+    place.division !== savedPlace(profile).division ||
+    place.area?.id !== profile.areaId ||
     bloodGroup !== (profile.bloodGroup ?? '') ||
     stripSeparators(phone.trim()) !== (profile.phone ?? '') ||
     stripSeparators(nationalId.trim()) !== (profile.nationalId ?? '') ||
@@ -83,13 +81,13 @@ export function EditProfileForm() {
   async function save() {
     if (inFlight.current) return;
     setFormError(null);
-    const parsed = profileSchema.safeParse({ fullName, area, district, bloodGroup, phone, nationalId, role, battingStyle });
-    if (!parsed.success) {
-      const flat = parsed.error.flatten().fieldErrors;
+    const parsed = profileSchema.safeParse({ fullName, area: place.area, bloodGroup, phone, nationalId, role, battingStyle });
+    const areaError = isHalfPlace(place) ? t('places.areaRequired') : undefined;
+    if (!parsed.success || areaError) {
+      const flat = parsed.error?.flatten().fieldErrors ?? {};
       setErrors({
         fullName: flat.fullName?.[0],
-        area: flat.area?.[0],
-        district: flat.district?.[0],
+        area: areaError,
         phone: flat.phone?.[0],
         nationalId: flat.nationalId?.[0],
       });
@@ -148,32 +146,12 @@ export function EditProfileForm() {
               autoComplete="name"
               textContentType="name"
               returnKeyType="next"
-              onSubmitEditing={() => areaRef.current?.focus()}
-            />
-            <TextField
-              ref={areaRef}
-              label={t('profile.edit.area')}
-              value={area}
-              editable={!saving}
-              onChangeText={setArea}
-              error={errors.area}
-              placeholder={t('profile.edit.areaPlaceholder')}
-              autoCapitalize="words"
-              returnKeyType="next"
-              onSubmitEditing={() => districtRef.current?.focus()}
-            />
-            <TextField
-              ref={districtRef}
-              label={t('profile.edit.district')}
-              value={district}
-              editable={!saving}
-              onChangeText={setDistrict}
-              error={errors.district}
-              placeholder={t('profile.edit.districtPlaceholder')}
-              autoCapitalize="words"
-              returnKeyType="next"
               onSubmitEditing={() => phoneRef.current?.focus()}
             />
+            <View style={styles.field}>
+              <PlaceFields value={place} onChange={(next) => { if (!saving) setPlace(next); }} />
+              {errors.area ? <Text variant="caption" style={styles.error} accessibilityLiveRegion="polite">{errors.area}</Text> : null}
+            </View>
             <TextField
               ref={phoneRef}
               label={t('profile.edit.phone')}

@@ -13,6 +13,7 @@ import { accountState, isAccountActive, isSessionRevokedError } from '@/features
 import { AuthProvider, signOut, useAuth } from '@/features/auth';
 import { PostAuthInvitePrompt } from '@/features/invitations';
 import { usePushNotifications } from '@/features/notifications';
+import { PlacePrompt } from '@/features/profile/components/place-prompt';
 import { ProfileProvider } from '@/features/profile/profile-provider';
 import { useOutboxRecovery } from '@/features/scoring/use-outbox-recovery';
 import { useTeamMembershipUpdates } from '@/features/team/data/use-team-membership-updates';
@@ -146,8 +147,12 @@ function AppShell() {
       {!splashDone && (
         <WelcomeSplash ready={appReady} waitForTap={welcome} onShown={hideNativeSplash} onDone={endSplash} />
       )}
-      {splashDone && appReady && active ? <AutoOpenWhatsNew /> : null}
-      {splashDone && appReady && active ? <PostAuthInvitePrompt /> : null}
+      {splashDone && appReady && active ? (
+        <PlacePrompt>
+          <AutoOpenWhatsNew />
+          <PostAuthInvitePrompt />
+        </PlacePrompt>
+      ) : null}
       <SnackbarHost />
     </ProfileProvider>
   );

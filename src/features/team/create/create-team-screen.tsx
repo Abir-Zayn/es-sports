@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIconTile, Button, ErrorSnackbar, Text, TextField, ToneSwatches } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { localEventId } from '@/features/scoring/local-id';
+import { NO_PLACE, PlaceFields } from '@/features/places';
 import { resolveTone } from '@/lib/avatar-tone';
 import { dp, radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
@@ -31,11 +32,11 @@ export function CreateTeamScreen() {
   const [shortName, setShortName] = useState('');
   const [shortEdited, setShortEdited] = useState(false);
   const [tone, setTone] = useState(() => resolveTone('neutral', teamId));
-  const [area, setArea] = useState('');
+  const [place, setPlace] = useState(NO_PLACE);
   const [problem, setProblem] = useState<string | null>(null);
   const [logoUri, setLogoUri] = useState<string | null>(null);
   const [logoError, setLogoError] = useState('');
-  const input: NewTeamInput = { name, shortName, tone, area };
+  const input: NewTeamInput = { name, shortName, tone, place };
   const mutation = useMutation({
     mutationFn: async () => {
       await createTeam(teamId, input);
@@ -50,7 +51,7 @@ export function CreateTeamScreen() {
   });
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   function submit() {
-    const found = teamProblem(input);
+    const found = teamProblem(input) ?? (place.area ? null : 'Choose the team’s division and area.');
     setProblem(found);
     if (!found && userId) mutation.mutate();
   }
@@ -77,7 +78,8 @@ export function CreateTeamScreen() {
         <ErrorSnackbar message={logoError} />
         <TextField label="Team name" value={name} onChangeText={changeName} placeholder="e.g. Chattogram Strikers" maxLength={40} autoCapitalize="words" />
         <TextField label="Short name" value={shortName} onChangeText={changeShortName} placeholder="e.g. CS" maxLength={4} autoCapitalize="characters" />
-        <TextField label="Area (optional)" value={area} onChangeText={setArea} placeholder="e.g. Halishahar" maxLength={60} />
+        <PlaceFields value={place} onChange={(next) => { setPlace(next); setProblem(null); }} />
+        <Text variant="caption" muted>The team ranks on this place’s leaderboards, wherever its players are from.</Text>
         <ErrorSnackbar message={shown} />
         <Button label="Create team" loading={mutation.isPending} disabled={!userId} onPress={submit} />
         <Text variant="caption" muted>You become the owner. Invite at least 3 players next; once they accept, register the team (4 to 16 players).</Text>

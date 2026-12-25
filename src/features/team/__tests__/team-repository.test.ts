@@ -12,7 +12,8 @@ jest.mock('@/lib/supabase', () => ({
   },
 }));
 
-const input = { name: ' Halishahar Strikers ', shortName: 'HSS', tone: 'blue' as const, area: ' Halishahar ' };
+const input = { name: ' Halishahar Strikers ', shortName: 'HSS', tone: 'blue' as const,
+  place: { division: 'Chattogram', area: { id: 7, division: 'Chattogram', name: 'Halishahar' } } };
 const row = { id: 't1', name: 'Strikers', short_name: 'HSS', tone: 'blue', logo_url: null, area: null, district: null };
 const T1 = 'a0000000-0000-4000-8000-000000000001';
 
@@ -40,13 +41,13 @@ describe('createTeam', () => {
     mockRpc.mockResolvedValue({ data: 'team-id', error: null });
     await expect(createTeam('team-id', input)).resolves.toBe('team-id');
     expect(mockRpc).toHaveBeenCalledWith('create_team', {
-      p_id: 'team-id', p_name: 'Halishahar Strikers', p_short_name: 'HSS', p_tone: 'blue', p_area: 'Halishahar',
+      p_id: 'team-id', p_name: 'Halishahar Strikers', p_short_name: 'HSS', p_tone: 'blue', p_area: 'Halishahar', p_district: 'Chattogram',
     });
   });
 
   it('leaves the area out when it is empty', async () => {
     mockRpc.mockResolvedValue({ data: 'team-id', error: null });
-    await createTeam('team-id', { ...input, area: '  ' });
+    await createTeam('team-id', { ...input, place: { division: '', area: null } });
     expect(mockRpc.mock.calls[0][1].p_area).toBeUndefined();
   });
 
@@ -73,7 +74,7 @@ describe('reading teams', () => {
   it('maps a team row and returns null when there is none', async () => {
     mockEq.mockReturnValueOnce({ maybeSingle: mockMaybeSingle });
     mockMaybeSingle.mockResolvedValueOnce({ data: { ...row, creator: { full_name: ' Rana ' } }, error: null });
-    await expect(fetchTeam(T1)).resolves.toEqual({ id: 't1', name: 'Strikers', shortName: 'HSS', tone: 'blue', logoUrl: null, area: null, district: null, registeredAt: null, creatorName: 'Rana' });
+    await expect(fetchTeam(T1)).resolves.toEqual({ id: 't1', name: 'Strikers', shortName: 'HSS', tone: 'blue', logoUrl: null, area: null, district: null, areaId: null, registeredAt: null, creatorName: 'Rana' });
     mockEq.mockReturnValueOnce({ maybeSingle: mockMaybeSingle });
     mockMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
     await expect(fetchTeam('a0000000-0000-4000-8000-00000000dead')).resolves.toBeNull();

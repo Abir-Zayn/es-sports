@@ -60,6 +60,12 @@ export type Database = {
         }
         Relationships: []
       }
+      areas: {
+        Row: { division: string; id: number; name: string }
+        Insert: { division: string; id?: never; name: string }
+        Update: { division?: string; id?: never; name?: string }
+        Relationships: []
+      }
       ball_events: {
         Row: {
           angle: number | null
@@ -597,6 +603,7 @@ export type Database = {
       profiles: {
         Row: {
           area: string | null
+          area_id: number | null
           avatar_url: string | null
           batting_style: string | null
           created_at: string
@@ -608,6 +615,7 @@ export type Database = {
         }
         Insert: {
           area?: string | null
+          area_id?: number | null
           avatar_url?: string | null
           batting_style?: string | null
           created_at?: string
@@ -619,6 +627,7 @@ export type Database = {
         }
         Update: {
           area?: string | null
+          area_id?: number | null
           avatar_url?: string | null
           batting_style?: string | null
           created_at?: string
@@ -778,6 +787,7 @@ export type Database = {
       teams: {
         Row: {
           area: string | null
+          area_id: number | null
           created_at: string
           created_by: string | null
           district: string | null
@@ -791,6 +801,7 @@ export type Database = {
         }
         Insert: {
           area?: string | null
+          area_id?: number | null
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -804,6 +815,7 @@ export type Database = {
         }
         Update: {
           area?: string | null
+          area_id?: number | null
           created_at?: string
           created_by?: string | null
           district?: string | null
@@ -1813,6 +1825,52 @@ export type Database = {
       tournament_team_clash: {
         Args: { p_profile: string; p_role: string; p_team: string }
         Returns: string
+      }
+      leaderboard_players: {
+        Args: { p_area_id?: number; p_division?: string; p_limit?: number; p_metric: string; p_min_balls?: number; p_since?: string }
+        Returns: {
+          balls_bowled: number
+          balls_faced: number
+          best_overs: number | null
+          best_runs: number | null
+          best_wickets: number | null
+          dots: number
+          fours: number
+          highest: number | null
+          highest_balls: number | null
+          highest_not_out: boolean | null
+          highest_overs: number | null
+          innings: number
+          matches: number
+          name: string
+          outs: number
+          profile_id: string
+          rank: number
+          runs: number
+          runs_conceded: number
+          sixes: number
+          team_name: string
+          team_short: string
+          wickets: number
+        }[]
+      }
+      leaderboard_teams: {
+        Args: { p_area_id?: number; p_division?: string; p_limit?: number; p_metric: string; p_since?: string }
+        Returns: {
+          area: string | null
+          division: string | null
+          logo_url: string | null
+          losses: number
+          matches: number
+          mine: boolean
+          name: string
+          rank: number
+          runs: number
+          short_name: string
+          team_id: string
+          wickets: number
+          wins: number
+        }[]
       }
       tournament_player_stats: {
         Args: { p_since?: string; p_tournament?: string }
