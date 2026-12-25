@@ -1,61 +1,75 @@
+import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand/brand-mark';
 import { LanguagePill, Text } from '@/components/ui';
-import { dp, sizes, spacing, useThemedStyles } from '@/theme';
+import { dp, radius, sizes, sp, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+
+import { AuthTabs, type AuthTab } from './auth-tabs';
+
+// The splash's batter, so signing in feels like the next step of the same screen.
+const batter = require('../../../../assets/images/splash/batter.webp');
+// The picture is 900×1132. Only the top part shows: the sheet covers the legs.
+const BATTER_WIDTH = dp(212);
+const BATTER_HEIGHT = Math.round((BATTER_WIDTH * 1132) / 900);
 
 type Props = {
   title: string;
   subtitle: string;
   children: ReactNode;
-  /** Off by default: a screen that fits one page stays fixed. Turn on for longer forms. */
-  scrollable?: boolean;
+  /** Shows the Log in / Create account switch on top of the sheet, with this one selected. */
+  tab?: AuthTab;
 };
 
-/** Shared frame for the login and sign-up screens: mark, heading, keyboard-aware body. */
-export function AuthLayout({ title, subtitle, children, scrollable = false }: Props) {
+/** Shared frame for every signed-out screen: heading beside the batter, and the form on a sheet below. */
+export function AuthLayout({ title, subtitle, children, tab }: Props) {
   const styles = useThemedStyles(createStyles);
-  const body = (
-    <>
-      <View style={styles.topBar}>
-        <LanguagePill />
-      </View>
-      <View style={styles.logo}>
-        <BrandMark size={dp(88)} />
-      </View>
-      <View style={styles.heading}>
-        <Text variant="title" accessibilityRole="header">
-          {title}
-        </Text>
-        <Text muted>{subtitle}</Text>
-      </View>
-      {children}
-    </>
-  );
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.flex} edges={['top']}>
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
-        {scrollable ? (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            {body}
-          </ScrollView>
-        ) : (
-          <View style={[styles.content, styles.flex]}>{body}</View>
-        )}
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <View style={styles.hero}>
+            <Image source={batter} style={styles.batter} contentFit="contain" accessible={false} />
+            <View style={styles.topBar}>
+              <BrandMark size={dp(30)} />
+              <LanguagePill />
+            </View>
+            <View style={styles.heading}>
+              <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.2}>{title}</Text>
+              <Text muted>{subtitle}</Text>
+            </View>
+          </View>
+          <SafeAreaView style={styles.sheet} edges={['bottom']}>
+            {tab ? <AuthTabs selected={tab} /> : null}
+            {children}
+          </SafeAreaView>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-const createStyles = () =>
+const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    safe: { flex: 1 },
     flex: { flex: 1 },
-    content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.xl },
-    topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
-    logo: { paddingTop: spacing.lg },
-    heading: { gap: spacing.sm },
+    content: { flexGrow: 1 },
+    hero: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, paddingBottom: spacing.xl, overflow: 'hidden' },
+    batter: { position: 'absolute', top: dp(52), right: -dp(26), width: BATTER_WIDTH, height: BATTER_HEIGHT },
+    topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    // Keeps the words clear of the batter. The height fits a two-line title and subtitle, so the sheet stays put between tabs.
+    heading: { width: '56%', minHeight: dp(172), justifyContent: 'flex-end', gap: spacing.sm, paddingTop: spacing.xl },
+    title: { ...typography.displayMd, fontSize: sp(34), lineHeight: sp(39) },
+    sheet: {
+      flexGrow: 1,
+      gap: spacing.xl,
+      paddingHorizontal: sizes.gutter,
+      paddingTop: sizes.gutter,
+      paddingBottom: spacing.xl,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+      backgroundColor: colors.surface,
+    },
   });

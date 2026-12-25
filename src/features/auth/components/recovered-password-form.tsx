@@ -47,19 +47,19 @@ export function RecoveredPasswordForm({ userId }: { userId: string }) {
   }
 
   if (saved) return (
-    <AuthLayout scrollable title={t('auth.recover.savedTitle')} subtitle={t('auth.recover.savedSubtitle')}>
+    <AuthLayout title={t('auth.recover.savedTitle')} subtitle={t('auth.recover.savedSubtitle')}>
       <Button label={t('common.continue')} onPress={() => router.replace('/home')} />
     </AuthLayout>
   );
 
   if (invalid) return (
-    <AuthLayout scrollable title={t('auth.recover.expiredTitle')} subtitle={formError ?? t('auth.recover.expiredFallback')}>
+    <AuthLayout title={t('auth.recover.expiredTitle')} subtitle={formError ?? t('auth.recover.expiredFallback')}>
       <Button label={t('auth.reset.requestNew')} onPress={() => router.replace('/forgot-password')} />
     </AuthLayout>
   );
 
   return (
-    <AuthLayout scrollable title={t('auth.recover.chooseTitle')} subtitle={t('auth.recover.chooseSubtitle')}>
+    <AuthLayout title={t('auth.recover.chooseTitle')} subtitle={t('auth.recover.chooseSubtitle')}>
       <View style={styles.form}>
         <PasswordField label={t('auth.newPassword')} value={password} onChangeText={setPassword} error={errors.password}
           editable={!loading} autoComplete="new-password" textContentType="newPassword" returnKeyType="next"

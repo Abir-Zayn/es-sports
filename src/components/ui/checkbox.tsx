@@ -52,7 +52,7 @@ const createStyles = (colors: Palette) =>
       height: dp(24),
       borderRadius: radius.sm,
       borderWidth: 2,
-      borderColor: colors.border,
+      borderColor: colors.outline,
       backgroundColor: colors.surfaceRaised,
       alignItems: 'center',
       justifyContent: 'center',

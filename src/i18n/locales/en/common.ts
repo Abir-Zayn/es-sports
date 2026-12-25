@@ -42,8 +42,8 @@ export const enCommon = {
   'routes.hallOfFame': 'Hall of fame',
   'routes.blogs': 'Cricket blogs',
 
-  'splash.titleTop': 'Your Cricket,',
-  'splash.titleBottom': 'Live',
+  'splash.titleTop': 'Your Cricket',
+  'splash.titleBottom': 'Home',
   'splash.tagline': 'Score every ball.\nFollow every match.',
   'splash.scoresEyebrow': 'Ball by ball',
   'splash.scores': 'Live scores',

@@ -2,8 +2,11 @@ import type { enAuth } from '../en/auth';
 
 export const bnAuth: Record<keyof typeof enAuth, string> = {
   'auth.email': 'ইমেইল',
+  'auth.emailAddress': 'ইমেইল ঠিকানা',
   'auth.emailPlaceholder': 'you@example.com',
   'auth.passwordPlaceholder': 'পাসওয়ার্ড দিন',
+  'auth.confirmPlaceholder': 'আবার পাসওয়ার্ড দিন',
+  'auth.tabsA11y': 'লগ ইন করুন বা অ্যাকাউন্ট তৈরি করুন',
   'auth.confirmPassword': 'পাসওয়ার্ড নিশ্চিত করুন',
   'auth.newPassword': 'নতুন পাসওয়ার্ড',
   'auth.confirmNewPassword': 'নতুন পাসওয়ার্ড নিশ্চিত করুন',
@@ -15,11 +18,10 @@ export const bnAuth: Record<keyof typeof enAuth, string> = {
   'auth.login.submit': 'লগ ইন',
   'auth.login.resend': 'নিশ্চিতকরণ ইমেইল আবার পাঠান',
   'auth.login.resentNotice': 'ইনবক্স দেখুন। ইমেইল নিশ্চিত করে এখানে ফিরে লগ ইন করুন।',
-  'auth.login.noAccount': 'অ্যাকাউন্ট নেই?',
-  'auth.login.createOne': 'নতুন খুলুন',
 
   'auth.signUp.title': 'দলে যোগ দিন।',
   'auth.signUp.subtitle': 'টুর্নামেন্ট চালাতে বা অনুসরণ করতে অ্যাকাউন্ট তৈরি করুন।',
+  'auth.signUp.passwordRule': 'কমপক্ষে ৮টি অক্ষর',
   'auth.signUp.agreeA11y': 'আমি শর্তাবলী এবং গোপনীয়তা নীতিতে সম্মত',
   'auth.signUp.agreePrefix': 'আমি ',
   'auth.signUp.terms': 'শর্তাবলী',
@@ -27,7 +29,6 @@ export const bnAuth: Record<keyof typeof enAuth, string> = {
   'auth.signUp.privacy': 'গোপনীয়তা নীতি',
   'auth.signUp.agreeSuffix': ' মেনে নিচ্ছি',
   'auth.signUp.submit': 'অ্যাকাউন্ট তৈরি করুন',
-  'auth.signUp.hasAccount': 'আগে থেকেই অ্যাকাউন্ট আছে?',
   'auth.signUp.logIn': 'লগ ইন',
   'auth.signUp.confirmTitle': 'আপনার ইমেইল দেখুন।',
   'auth.signUp.confirmSubtitle': 'অ্যাকাউন্ট নিশ্চিত করে লগ ইন করতে ES Sports-এ ফিরে আসুন।',
@@ -36,8 +37,6 @@ export const bnAuth: Record<keyof typeof enAuth, string> = {
   'auth.signUp.confirmedPrompt': 'ইমেইল নিশ্চিত করেছেন?',
 
   'auth.social.google': 'Google দিয়ে চালিয়ে যান',
-  'auth.social.phone': 'ফোন নম্বর দিয়ে চালিয়ে যান',
-  'auth.social.phoneSoon': 'ফোন লগ ইন শীঘ্রই আসছে।',
 
   'auth.forgot.title': 'পাসওয়ার্ড রিসেট করুন।',
   'auth.forgot.subtitle': 'আপনার অ্যাকাউন্টের ইমেইল দিন, আমরা রিসেট লিংক পাঠাব।',
