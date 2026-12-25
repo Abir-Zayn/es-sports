@@ -42,13 +42,17 @@ export type MatchRow = {
   record_shots: boolean;
   started_at: string | null;
   completed_at: string | null;
+  /** When it is due to start. Read for spectators only; null for a tournament match, whose fixture has the time. */
+  scheduled_at?: string | null;
+  /** The tournament fixture it was started from: the ground's own date and minutes after midnight. */
+  tournament_fixtures?: { match_date: string; start_min: number }[];
   result_type: ResultType | null;
   /** Id of the last guarded scoring write the match accepted, or null for none. */
   score_head?: string | null;
 };
 
 /** What the app writes when it starts a match. The database fills the rest. */
-export type MatchInsert = Omit<MatchRow, 'tournament_id' | 'created_by' | 'completed_at' | 'result_type' | 'score_head'>;
+export type MatchInsert = Omit<MatchRow, 'tournament_id' | 'created_by' | 'completed_at' | 'scheduled_at' | 'tournament_fixtures' | 'result_type' | 'score_head'>;
 
 export type PlayerRow = {
   match_id: string;

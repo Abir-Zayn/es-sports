@@ -10,6 +10,8 @@ export function sampleLiveView(): LiveMatchViewData {
     source: 'stored',
     tournamentId: null,
     header: { label: matchHeader.label, title: matchHeader.title, subtitle: matchHeader.subtitle, status: 'live', toss: null },
+    startsAt: null,
+    outcome: null,
     sides: liveSnapshot.sides,
     summary: liveSnapshot.target,
     currentRunRate: liveSnapshot.currentRunRate,

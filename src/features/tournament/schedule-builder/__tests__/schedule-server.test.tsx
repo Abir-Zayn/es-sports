@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Share } from 'react-native';
 
 import { ThemeProvider } from '@/theme';
 
@@ -109,6 +110,16 @@ describe('the matches tab of a published tournament', () => {
     expect(screen.getByRole('button', { name: /Cancelled: Rain/ })).toBeTruthy();
     expect(screen.getByText('Cancelled')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Change schedule' })).toBeNull();
+  });
+
+  it('shares an upcoming match from its tile, but not a cancelled one', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await show(false);
+    // Match 2 is the same two teams but cancelled, so only Match 1 can be shared.
+    await fireEvent.press(await screen.findByRole('button', { name: 'Share Alpha vs Bravo' }));
+    expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('Alpha is facing Bravo on Sun, 10 Nov 2999 at 9:00 AM') });
+    expect(mockOpenMatch).not.toHaveBeenCalled();
+    share.mockRestore();
   });
 
   it('opens the linked match using its match id and leaves an unstarted fixture closed', async () => {

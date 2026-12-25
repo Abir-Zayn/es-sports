@@ -7,6 +7,7 @@ import { MatchLoadState, StaleMatchNote } from '../components/match-load-state';
 import { MatchScreenFrame } from '../components/match-screen-frame';
 import { ShotMapCard } from '../components/shot-map/shot-map-card';
 import { useLiveMatchData } from '../server/use-live-match-data';
+import { shareMatch } from '../utils/share-match';
 
 /** Where the runs came from, as the scorer records each shot: the shot map card, updated live. */
 export function MatchWagonScreen() {
@@ -17,7 +18,7 @@ export function MatchWagonScreen() {
   const view = live.data;
   return (
     <MatchScreenFrame matchId={matchId} tab="wagon" title={view?.header.title} subtitle={view?.header.subtitle}
-      live={view?.header.status === 'live'}>
+      live={view?.header.status === 'live'} onShare={view ? () => void shareMatch(view) : undefined}>
       <StaleMatchNote query={live} />
       {!view ? (
         <MatchLoadState query={live} label={t('match.loadingShots')} />

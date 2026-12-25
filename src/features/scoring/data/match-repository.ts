@@ -9,6 +9,8 @@ import { isUuid } from './uuid';
 const MATCH_COLUMNS = 'id, tournament_id, fixture_ref, created_by, title, team_a_name, team_a_short, team_a_tone, team_a_image_url, '
   + 'team_b_name, team_b_short, team_b_tone, team_b_image_url, overs_limit, overs_per_bowler, min_overs_per_bowler, short_pitch, match_days, venue, status, toss_winner_side, toss_decision, record_shots, '
   + 'started_at, completed_at, result_type, score_head';
+/** Also when the match is due to start, which only spectators are shown. */
+const SPECTATOR_COLUMNS = `${MATCH_COLUMNS}, scheduled_at, tournament_fixtures!tournament_fixtures_match_id_fkey(match_date, start_min)`;
 const PLAYER_COLUMNS = 'match_id, key, side, name, role, in_playing_xi, sort_order, profile_id';
 const EVENT_COLUMNS = 'id, match_id, seq, innings, kind, striker_key, non_striker_key, bowler_key, delivery_kind, '
   + 'runs, total_runs, is_legal, dismissal, out_key, next_batter_key, fielder_key, angle, voided_at';
@@ -37,7 +39,7 @@ export async function findMatch(routeId: string, userId: string): Promise<MatchR
  * opens the newest match scored from it by anyone. Null when there is none.
  */
 export async function findSpectatorMatch(id: string): Promise<MatchRow | null> {
-  const query = supabase.from('matches').select(MATCH_COLUMNS);
+  const query = supabase.from('matches').select(SPECTATOR_COLUMNS);
   const { data, error } = isUuid(id)
     ? await query.eq('id', id).maybeSingle<MatchRow>()
     : await query.eq('fixture_ref', id).order('created_at', { ascending: false }).limit(1).maybeSingle<MatchRow>();

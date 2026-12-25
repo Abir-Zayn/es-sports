@@ -13,6 +13,7 @@ import { TossBanner } from '../components/toss-banner';
 import { SquadsSection } from '../components/squads-section';
 import { WatchLiveSection } from '../components/watch-live-section';
 import { useLiveMatchData } from '../server/use-live-match-data';
+import { shareMatch } from '../utils/share-match';
 
 /** Match info for the real match: the toss, format and timing, where to watch, and both squads with the bench. */
 export function MatchInfoScreen() {
@@ -29,7 +30,7 @@ export function MatchInfoScreen() {
   const { info } = view;
   return (
     <MatchScreenFrame matchId={matchId} tab="info" title={view.header.title} subtitle={view.header.subtitle}
-      live={view.header.status === 'live'}>
+      live={view.header.status === 'live'} onShare={() => void shareMatch(view)}>
       <StaleMatchNote query={live} />
       {info.tossNote ? <TossBanner team={info.tossNote.team} decision={info.tossNote.decision} /> : (
         <Text muted>{t('match.toss.notYet')}</Text>
