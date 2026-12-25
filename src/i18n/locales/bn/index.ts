@@ -12,6 +12,7 @@ import { bnNotifications } from './notifications';
 import { bnPlayerInvites } from './player-invites';
 import { bnProfile } from './profile';
 import { bnScoring } from './scoring';
+import { bnScoringCallOff } from './scoring-call-off';
 import { bnScoringHandover } from './scoring-handover';
 import { bnScoringReplace } from './scoring-replace';
 import { bnStreaming } from './streaming';
@@ -31,6 +32,7 @@ export const bn: TranslationDict = {
   ...bnMatch,
   ...bnMatchFriendly,
   ...bnScoring,
+  ...bnScoringCallOff,
   ...bnScoringHandover,
   ...bnScoringReplace,
   ...bnStreaming,

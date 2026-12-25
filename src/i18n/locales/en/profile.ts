@@ -50,8 +50,10 @@ export const enProfile = {
   'profile.recent.bowlPrefix': 'Bowl {{value}}',
   'profile.recent.won': 'WON',
   'profile.recent.lost': 'LOST',
+  'profile.recent.drawn': 'DRAW',
   'profile.recent.wonWord': 'Won',
   'profile.recent.lostWord': 'Lost',
+  'profile.recent.drawnWord': 'Drawn',
   'profile.career.opponentVs': 'vs {{name}}',
   'profile.career.opponentUnknown': 'vs Unknown',
 

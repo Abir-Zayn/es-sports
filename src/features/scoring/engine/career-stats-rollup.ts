@@ -11,10 +11,10 @@ export type MatchPlayerLine = PlayerMatchPerformance & { team: TeamCode; profile
 /**
  * Every playing member's figures from a finished match, added up over every innings they played. A batter
  * counts as having batted once they faced a ball, were out, or were at the crease when the innings ended.
- * Returns an empty list until the match is decided.
+ * Returns an empty list until the match is decided; `over` says it is, for a match that was called off.
  */
-export function matchPerformances(score: ScoreState): MatchPlayerLine[] {
-  if (!matchOutcome(score)) return [];
+export function matchPerformances(score: ScoreState, over = matchOutcome(score) !== null): MatchPlayerLine[] {
+  if (!over) return [];
   const lines = new Map<string, MatchPlayerLine>();
   const line = (team: TeamCode, player: Batter | Bowler): MatchPlayerLine => {
     const existing = lines.get(player.id);

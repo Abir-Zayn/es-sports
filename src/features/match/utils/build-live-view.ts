@@ -1,16 +1,16 @@
-import { formatMatchResult } from '@/features/scoring/data/match-result';
+import { calledOffText, formatMatchResult, storedCallOff } from '@/features/scoring/data/match-result';
 import { setupFromRows } from '@/features/scoring/data/match-rows';
 import { replayEvents } from '@/features/scoring/data/replay';
 import { sideInnings, sideScoreText } from '@/features/scoring/engine/innings-list';
 import { ballsLeft } from '@/features/scoring/engine/match-days';
-import { matchOutcome, nextTarget } from '@/features/scoring/engine/match-outcome';
+import { matchOutcome, nextTarget, type Outcome } from '@/features/scoring/engine/match-outcome';
 import { inningsSides } from '@/features/scoring/result/innings-sides';
 import { daysLabel, standingText } from '@/features/scoring/result/standing';
 import { topPlayersOf } from '@/features/scoring/result/top-players';
 import type { BallEventRow, MatchRow, PlayerRow } from '@/features/scoring/data/types';
 import { battingFirst, otherTeam, teamCodes } from '@/features/scoring/setup-defaults';
 import { newSession } from '@/features/scoring/session-reducer';
-import type { Batter, MatchSetup, ScoreState, TeamCode } from '@/features/scoring/types';
+import type { Batter, CalledOff, MatchSetup, ScoreState, TeamCode } from '@/features/scoring/types';
 import { getLocale, translate, type Locale } from '@/i18n';
 
 import type { LiveSide, WagonBatter } from '../types';
@@ -101,8 +101,9 @@ function startsAtOf({ scheduled_at: scheduled, tournament_fixtures: fixtures }: 
   return `${fixture.match_date}T${two(Math.floor(fixture.start_min / 60))}:${two(fixture.start_min % 60)}:00`;
 }
 
-function outcomeOf(score: ScoreState | null, status: LiveStatus): LiveMatchViewData['outcome'] {
-  const outcome = score && status === 'completed' ? matchOutcome(score) : null;
+function outcomeOf(score: ScoreState | null, status: LiveStatus, calledOff: CalledOff | null): LiveMatchViewData['outcome'] {
+  const outcome: Outcome | null = calledOff ? { type: calledOff.winner ? 'awarded' : 'abandoned', winner: calledOff.winner, margin: null }
+    : score && status === 'completed' ? matchOutcome(score) : null;
   return outcome && { ...outcome, winner: outcome.winner === null ? null : outcome.winner === 'KK' ? 0 : 1 };
 }
 
@@ -120,13 +121,15 @@ export function buildLiveView(
   const header = headerOf(setup, status, toss, locale);
   const unknown = translate(locale, 'match.unknownPlayer');
   const nameOf = (key: string | null) => setup.teams.KK.players.concat(setup.teams.CS.players).find((p) => p.id === key)?.name ?? unknown;
-  const result = score && status !== 'forfeited' ? formatMatchResult(score, locale) : null;
+  const calledOff = storedCallOff(match);
+  const result = calledOff ? calledOffText(calledOff, (code) => setup.teams[code].team.name, locale)
+    : score && status !== 'forfeited' ? formatMatchResult(score, locale) : null;
   const cards = matchCardsOf({ match, players, rows, setup, score, status, result, nameOf, locale });
-  const base = { source: 'stored' as const, tournamentId: match.tournament_id, header, startsAt: startsAtOf(match), outcome: outcomeOf(score, status) };
+  const base = { source: 'stored' as const, tournamentId: match.tournament_id, header, startsAt: startsAtOf(match), outcome: outcomeOf(score, status, calledOff) };
   if (!score) {
     return {
       ...base,
-      summary: status === 'forfeited' ? translate(locale, 'match.forfeited.noWinner') : toss ?? translate(locale, 'match.yetToStart'),
+      summary: status === 'forfeited' ? translate(locale, 'match.forfeited.noWinner') : (calledOff && result) ?? toss ?? translate(locale, 'match.yetToStart'),
       currentRunRate: '0.00', requiredRunRate: null,
       sides: [side(setup, 'KK', null, false, locale), side(setup, 'CS', null, false, locale)],
       crease: null, recentOvers: [], wagonBatters: [], stream: null, topPlayers: [], ...cards,
@@ -143,7 +146,7 @@ export function buildLiveView(
   const bowler = score.bowlers[score.bowlerId];
   return {
     ...base, sides: [a, b],
-    summary: summaryOf(setup, score, status, toss, locale),
+    summary: (calledOff && result) ?? summaryOf(setup, score, status, toss, locale),
     currentRunRate: runRate(score.runs, score.balls),
     requiredRunRate: chasing ? (((score.target ?? 0) - score.runs) / left * 6).toFixed(2) : null,
     crease: {

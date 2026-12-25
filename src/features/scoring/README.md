@@ -21,6 +21,10 @@ Screen files compose smaller components and stay below 200 lines. Routes only ex
 
 `engine/replace-player.ts`: an injured batter leaves without a wicket, and either a bench player takes their place for the rest of the match or a teammate comes in and they may return. A bowler changed mid-over is a normal `bowler` event; an injured one replaced from the bench is a `replace` event. `ScoreState.playingXi` follows the change, `match_players.in_playing_xi` stays the starting side, and `came_on` marks who came on.
 
+## Calling off a match
+
+The scorer can end a match that will not be played any further, before or after its first ball, as a draw or a win for one side. `ScorerSession.calledOff` holds it; it is saved as the match result (`awarded` or `abandoned`), never as a ball, and *Resume match* reopens it. `forfeited` is different: the server sets it after 5 idle hours and it is final.
+
 ## Saving matches
 
 Migration `supabase/migrations/20261029181703_matches.sql` adds `matches`, `match_players`, `match_scorers` and the append-only `ball_events` log. `matches.tournament_id` is nullable (no tournaments table yet, so no foreign key). Teams and players are a per-match snapshot. Anyone signed in can read; only the creator and assigned scorers can write (`can_score_match`).

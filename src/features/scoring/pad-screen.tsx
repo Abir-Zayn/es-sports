@@ -6,6 +6,7 @@ import { AppIconTile, Button, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { radius, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
+import { CallOffButton, CalledOffPage } from './components/call-off';
 import { CreaseSummary } from './components/crease-summary';
 import { ExtrasSheet, type ExtraKind } from './components/extras-sheet';
 import { MatchDayActions, MatchDayBar } from './components/match-day-bar';
@@ -24,12 +25,13 @@ import type { DeliveryInput } from './types';
 import { useScorerRoutes } from './use-scorer-routes';
 
 export function ScorerPadScreen() {
-  const { score, setup, dispatch, history, pendingShot, sync, savedId } = useScorer();
+  const { score, setup, dispatch, history, pendingShot, sync, savedId, calledOff } = useScorer();
   const routes = useScorerRoutes();
   const s = useThemedStyles(styles);
   const { t, locale } = useTranslation();
   const [extra, setExtra] = useState<ExtraKind | null>(null);
   const [replacing, setReplacing] = useState<'batter' | 'bowler' | null>(null);
+  if (calledOff) return <CalledOffPage />;
   if (!score) return <ScorerFrame><ScorerNotice>{t('scoring.pad.needSetup')}</ScorerNotice><Button label={t('scoring.pad.setUpMatch')} onPress={() => routes.replace('setup')} /></ScorerFrame>;
   const record = (input: DeliveryInput) => {
     try {
@@ -97,6 +99,7 @@ export function ScorerPadScreen() {
         onChange={(value) => dispatch({ type: 'record-shots', value, id: localEventId() })} /> : null}
       {setup.preset
         ? <HandoverSection matchId={savedId} ready={!unsaved} onLeave={routes.leave} /> : null}
+      {more || !score.complete ? <CallOffButton /> : null}
     </CreaseSummary>
     {extra ? <ExtrasSheet key={extra} kind={extra} onClose={() => setExtra(null)} onConfirm={record} /> : null}
     {replacing ? <ReplacementSheet key={replacing} kind={replacing} score={score} setup={setup} onClose={() => setReplacing(null)} onConfirm={replace} /> : null}

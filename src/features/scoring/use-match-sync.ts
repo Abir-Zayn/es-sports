@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { auditToOp } from './data/event-rows';
 import type { SavedMark } from './data/load-scorer';
 import { resultKey } from './data/load-scorer';
-import { computeResult } from './data/match-result';
+import { sessionResult } from './data/match-result';
 import { sideOf } from './data/sides';
 import { buildMatchRows } from './data/match-rows';
 import type { OutboxSnapshot } from './data/outbox';
@@ -19,7 +19,7 @@ type Args = { session: ScorerSession; userId: string; matchId: string; fixtureRe
  * Saves every change the scorer accepts. It follows the session's audit trail, so the reducer stays the
  * single place that decides what counts as a ball. Writes go through the match's outbox, which keeps them on
  * the phone until the server has them; the match row is created with the first innings, and the result is
- * written when the chase ends (and cleared again if that last ball is undone).
+ * written when the chase ends or the match is called off (and cleared again if that is undone).
  */
 export function useMatchSync({ session, userId, matchId, fixtureRef, saved }: Args): SyncInfo {
   const outbox = useMemo(() => outboxes.outboxFor(userId, matchId, fixtureRef), [userId, matchId, fixtureRef]);
@@ -58,7 +58,9 @@ export function useMatchSync({ session, userId, matchId, fixtureRef, saved }: Ar
     }
   }, [session.audit, session.setup, outbox, matchId, fixtureRef]);
 
-  const result = useMemo(() => (session.score ? computeResult(session.score) : null), [session.score]);
+  const { setup, score, calledOff } = session;
+  // The setup only matters to a called-off match, so typing in the setup screen writes nothing.
+  const result = useMemo(() => sessionResult({ setup, score, calledOff }), [setup, score, calledOff]);
   useEffect(() => {
     const key = resultKey(result);
     if (!outbox || key === storedResult.current) return;
