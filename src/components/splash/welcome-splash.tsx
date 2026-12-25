@@ -97,7 +97,9 @@ export function WelcomeSplash({ ready, waitForTap, onDone, onShown }: Props) {
       <Glow />
 
       <Animated.View style={textStyle}>
-        <BrandMark size={dp(44)} />
+        <View style={styles.logo}>
+          <BrandMark size={dp(30)} />
+        </View>
         <Text accessibilityRole="header" style={styles.title} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={MAX_FONT_SCALE}>
           {t('splash.titleTop')}
         </Text>
@@ -121,7 +123,7 @@ export function WelcomeSplash({ ready, waitForTap, onDone, onShown }: Props) {
         </Animated.View>
       </View>
 
-      <SplashFooter showContinue={ready && waitForTap} disabled={leaving} barStyle={barStyle} onContinue={leave} />
+      <SplashFooter showContinue={ready && waitForTap} barStyle={barStyle} onContinue={leave} />
     </Animated.View>
   );
 }
@@ -158,6 +160,7 @@ const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, zIndex: 100, paddingHorizontal: sizes.gutter, backgroundColor: colors.background },
   glowTopRight: { position: 'absolute', top: 0, right: 0, width: dp(320), height: dp(320) },
   glowBottomLeft: { position: 'absolute', bottom: 0, left: 0, width: dp(300), height: dp(300) },
+  logo: { marginBottom: spacing.xl },
   title: { ...typography.displayLg, fontSize: sp(44), lineHeight: sp(52), color: colors.text },
   titleAccent: { color: colors.primary },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

@@ -4,10 +4,9 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, ErrorSnackbar, PasswordField, Text, TextField } from '@/components/ui';
 import { useTranslation } from '@/i18n';
-import { spacing, useThemedStyles, type Palette } from '@/theme';
+import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 
 import { AuthLayout } from '../components/auth-layout';
-import { AuthSwitchLink } from '../components/auth-switch-link';
 import { resendConfirmation } from '../server/resend-confirmation';
 import { signInSchema, signInWithEmail } from '../server/sign-in';
 import { SocialOptions } from '../components/social-options';
@@ -64,10 +63,10 @@ export function LoginScreen() {
   }
 
   return (
-    <AuthLayout scrollable title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
+    <AuthLayout tab="login" title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
       <View style={styles.form}>
         <TextField
-          label={t('auth.email')}
+          label={t('auth.emailAddress')}
           value={email}
           editable={!loading}
           onChangeText={setEmail}
@@ -91,11 +90,9 @@ export function LoginScreen() {
           returnKeyType="done"
           onSubmitEditing={submit}
         />
-        <Text variant="caption" style={styles.forgot}>
-          <Link href="/forgot-password" style={styles.forgotAction}>
-            {t('auth.login.forgot')}
-          </Link>
-        </Text>
+        <Link href="/forgot-password" style={styles.forgot}>
+          {t('auth.login.forgot')}
+        </Link>
         <ErrorSnackbar message={formError} />
         {notice ? <Text variant="caption" accessibilityLiveRegion="polite">{notice}</Text> : null}
         <Button label={t('auth.login.submit')} onPress={submit} loading={loading} />
@@ -103,7 +100,6 @@ export function LoginScreen() {
       </View>
 
       <SocialOptions />
-      <AuthSwitchLink prompt={t('auth.login.noAccount')} action={t('auth.login.createOne')} href="/sign-up" />
     </AuthLayout>
   );
 }
@@ -111,7 +107,6 @@ export function LoginScreen() {
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     form: { gap: spacing.lg },
-    formError: { color: colors.danger },
-    forgot: { alignSelf: 'flex-end' },
-    forgotAction: { color: colors.link },
+    // The padding fills the gaps above and below, so the small text is a comfortable tap without taking more room.
+    forgot: { ...typography.bodySm, alignSelf: 'flex-end', color: colors.link, paddingVertical: spacing.lg, marginVertical: -spacing.lg },
   });

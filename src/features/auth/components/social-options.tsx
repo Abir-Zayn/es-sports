@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, ErrorSnackbar, Text } from '@/components/ui';
@@ -9,22 +9,14 @@ import { dp, spacing, useThemedStyles, type Palette } from '@/theme';
 import { signInWithGoogle } from '../server/google-auth';
 
 const googleG = require('../../../../assets/images/google-g.png');
-const phoneIcon = require('../../../../assets/images/phone.png');
 
-/** Google works for both sign-in and first-time sign-up. Phone is a placeholder until an SMS provider is set up. */
+/** Google, for both sign-in and first-time sign-up. Phone login joins it here once an SMS provider is set up. */
 export function SocialOptions() {
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const inFlight = useRef(false);
-
-  useEffect(() => {
-    if (!notice) return;
-    const id = setTimeout(() => setNotice(null), 2500);
-    return () => clearTimeout(id);
-  }, [notice]);
 
   async function google() {
     if (inFlight.current) return;
@@ -40,9 +32,11 @@ export function SocialOptions() {
 
   return (
     <View style={styles.wrap}>
-      <Text variant="caption" muted style={styles.or}>
-        {t('auth.or')}
-      </Text>
+      <View style={styles.divider}>
+        <View style={styles.line} />
+        <Text variant="caption" muted>{t('auth.or')}</Text>
+        <View style={styles.line} />
+      </View>
       <Button
         variant="secondary"
         label={t('auth.social.google')}
@@ -50,31 +44,15 @@ export function SocialOptions() {
         leading={<Image source={googleG} style={styles.logo} contentFit="contain" accessibilityElementsHidden />}
         onPress={google}
       />
-      <Button
-        variant="secondary"
-        label={t('auth.social.phone')}
-        disabled={googleLoading}
-        leading={<Image source={phoneIcon} style={styles.logo} contentFit="contain" accessibilityElementsHidden />}
-        onPress={() => setNotice(t('auth.social.phoneSoon'))}
-      />
       <ErrorSnackbar message={error} />
-      {/* Absolute, so the message never adds height between the phone button and the footer link. */}
-      <View style={styles.noticeSlot} accessibilityLiveRegion="polite">
-        {notice ? (
-          <Text variant="caption" muted>
-            {notice}
-          </Text>
-        ) : null}
-      </View>
     </View>
   );
 }
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    wrap: { gap: spacing.md },
-    or: { textAlign: 'center' },
+    wrap: { gap: spacing.xl },
+    divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    line: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.outline },
     logo: { width: dp(20), height: dp(20) },
-    error: { color: colors.danger, textAlign: 'center' },
-    noticeSlot: { position: 'absolute', left: 0, right: 0, top: '100%', marginTop: spacing.xs, alignItems: 'center' },
   });

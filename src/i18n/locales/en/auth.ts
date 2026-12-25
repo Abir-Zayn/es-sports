@@ -1,7 +1,10 @@
 export const enAuth = {
   'auth.email': 'Email',
+  'auth.emailAddress': 'Email Address',
   'auth.emailPlaceholder': 'you@example.com',
-  'auth.passwordPlaceholder': 'Add password',
+  'auth.passwordPlaceholder': 'Enter password',
+  'auth.confirmPlaceholder': 'Repeat password',
+  'auth.tabsA11y': 'Log in or create an account',
   'auth.confirmPassword': 'Confirm password',
   'auth.newPassword': 'New password',
   'auth.confirmNewPassword': 'Confirm new password',
@@ -13,11 +16,10 @@ export const enAuth = {
   'auth.login.submit': 'Log in',
   'auth.login.resend': 'Resend confirmation email',
   'auth.login.resentNotice': 'Check your inbox. Confirm your email, then return here to log in.',
-  'auth.login.noAccount': 'Don’t have an account?',
-  'auth.login.createOne': 'Create one',
 
   'auth.signUp.title': 'Join the squad.',
   'auth.signUp.subtitle': 'Create an account to run or follow tournaments.',
+  'auth.signUp.passwordRule': 'At least 8 characters',
   'auth.signUp.agreeA11y': 'I agree to the Terms and Conditions and Privacy Policy',
   'auth.signUp.agreePrefix': 'I agree to the ',
   'auth.signUp.terms': 'Terms and Conditions',
@@ -25,7 +27,6 @@ export const enAuth = {
   'auth.signUp.privacy': 'Privacy Policy',
   'auth.signUp.agreeSuffix': '',
   'auth.signUp.submit': 'Create account',
-  'auth.signUp.hasAccount': 'Already have an account?',
   'auth.signUp.logIn': 'Log in',
   'auth.signUp.confirmTitle': 'Check your email.',
   'auth.signUp.confirmSubtitle': 'Confirm your account, then return to ES Sports to log in.',
@@ -34,8 +35,6 @@ export const enAuth = {
   'auth.signUp.confirmedPrompt': 'Confirmed your email?',
 
   'auth.social.google': 'Continue with Google',
-  'auth.social.phone': 'Continue with phone',
-  'auth.social.phoneSoon': 'Phone login is coming soon.',
 
   'auth.forgot.title': 'Reset your password.',
   'auth.forgot.subtitle': 'Enter your account email and we’ll send you a reset link.',

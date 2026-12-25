@@ -21,7 +21,7 @@ export function ResetPasswordScreen() {
   if (state.status === 'ready') return <RecoveredPasswordForm key={revision} userId={state.userId} />;
 
   return (
-    <AuthLayout scrollable title={state.status === 'checking' ? t('auth.reset.checkingTitle') : t('auth.reset.invalidTitle')}
+    <AuthLayout title={state.status === 'checking' ? t('auth.reset.checkingTitle') : t('auth.reset.invalidTitle')}
       subtitle={state.status === 'checking' ? t('auth.reset.checkingSubtitle') : state.message}>
       {state.status === 'checking' ? <Button label={t('auth.reset.checkingBtn')} loading /> : (
         <>

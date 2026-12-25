@@ -61,7 +61,7 @@ export function ForgotPasswordScreen() {
 
   if (sentTo) {
     return (
-      <AuthLayout scrollable title={t('auth.forgot.sentTitle')} subtitle={t('auth.forgot.sentSubtitle')}>
+      <AuthLayout title={t('auth.forgot.sentTitle')} subtitle={t('auth.forgot.sentSubtitle')}>
         <Text accessibilityLiveRegion="polite">
           {t('auth.forgot.sentBody', { email: sentTo })}
         </Text>
@@ -77,7 +77,7 @@ export function ForgotPasswordScreen() {
   }
 
   return (
-    <AuthLayout scrollable title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')}>
+    <AuthLayout title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')}>
       <View style={styles.form}>
         <TextField
           label={t('auth.email')}

@@ -8,8 +8,9 @@ import { spacing, useThemedStyles, type Palette } from '@/theme';
 
 import { AuthLayout } from '../components/auth-layout';
 import { AuthSwitchLink } from '../components/auth-switch-link';
+import { PasswordRule } from '../components/password-rule';
 import { resendConfirmation } from '../server/resend-confirmation';
-import { signUpSchema, signUpWithEmail } from '../server/sign-up';
+import { MIN_PASSWORD, signUpSchema, signUpWithEmail } from '../server/sign-up';
 
 type FieldErrors = { email?: string; password?: string; confirm?: string; accepted?: string };
 
@@ -73,7 +74,7 @@ export function SignUpScreen() {
 
   if (confirmSent) {
     return (
-      <AuthLayout scrollable title={t('auth.signUp.confirmTitle')} subtitle={t('auth.signUp.confirmSubtitle')}>
+      <AuthLayout title={t('auth.signUp.confirmTitle')} subtitle={t('auth.signUp.confirmSubtitle')}>
         <Text accessibilityLiveRegion="polite">{t('auth.signUp.confirmBody', { email: submittedEmail })}</Text>
         {resent ? <Text style={styles.sent} accessibilityLiveRegion="polite">{t('auth.signUp.confirmResent')}</Text> : null}
         <ErrorSnackbar message={formError} />
@@ -84,10 +85,10 @@ export function SignUpScreen() {
   }
 
   return (
-    <AuthLayout scrollable title={t('auth.signUp.title')} subtitle={t('auth.signUp.subtitle')}>
+    <AuthLayout tab="signUp" title={t('auth.signUp.title')} subtitle={t('auth.signUp.subtitle')}>
       <View style={styles.form}>
         <TextField
-          label={t('auth.email')}
+          label={t('auth.emailAddress')}
           value={email}
           editable={!loading}
           onChangeText={setEmail}
@@ -113,10 +114,11 @@ export function SignUpScreen() {
           returnKeyType="next"
           onSubmitEditing={() => confirmRef.current?.focus()}
         />
+        {errors.password ? null : <PasswordRule met={password.length >= MIN_PASSWORD} />}
         <PasswordField
           ref={confirmRef}
           label={t('auth.confirmPassword')}
-          placeholder={t('auth.passwordPlaceholder')}
+          placeholder={t('auth.confirmPlaceholder')}
           value={confirm}
           editable={!loading}
           onChangeText={setConfirm}
@@ -145,8 +147,6 @@ export function SignUpScreen() {
         <ErrorSnackbar message={formError} />
         <Button label={t('auth.signUp.submit')} onPress={submit} loading={loading} />
       </View>
-
-      <AuthSwitchLink prompt={t('auth.signUp.hasAccount')} action={t('auth.signUp.logIn')} href="/login" replace />
     </AuthLayout>
   );
 }
@@ -154,7 +154,6 @@ export function SignUpScreen() {
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     form: { gap: spacing.lg },
-    formError: { color: colors.danger },
     sent: { color: colors.link },
     link: { color: colors.link },
   });
