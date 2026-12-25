@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { Performance, PlayerMatchPerformance } from '@/types/profile';
 
 /** One player's part in a completed match, as the career ledger keeps it. */
-export type LedgerLine = { profileId: string | null; performance: PlayerMatchPerformance; won: boolean; opponent: string };
+export type LedgerLine = { profileId: string | null; performance: PlayerMatchPerformance; won: boolean; drawn?: boolean; opponent: string };
 export type LedgerMatch = { matchId: string; completedAt: string; lines: LedgerLine[] };
 
 /**
@@ -47,7 +47,7 @@ const shortDate = (iso: string) => {
 export function toRecent(match: LedgerMatch, line: LedgerLine): Performance {
   const p = line.performance;
   return {
-    id: `${match.matchId}:${p.playerId}`, date: shortDate(match.completedAt), opponent: `vs ${line.opponent}`, won: line.won,
+    id: `${match.matchId}:${p.playerId}`, date: shortDate(match.completedAt), opponent: `vs ${line.opponent}`, won: line.won, drawn: line.drawn,
     bat: p.batted ? `${p.runs}${p.isNotOut ? '*' : ''} (${p.ballsFaced})` : undefined,
     bowl: p.ballsBowled > 0 ? `${p.wicketsTaken}/${p.runsConceded} (${oversText(p.ballsBowled)})` : undefined,
   };

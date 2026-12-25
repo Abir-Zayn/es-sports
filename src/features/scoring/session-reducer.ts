@@ -1,10 +1,11 @@
 import { t } from '@/i18n';
 import { createInnings } from './engine/create-innings';
 import { declareInnings, endDay } from './engine/match-days';
+import { matchOutcome } from './engine/match-outcome';
 import { changeBowler, replaceBatter, replaceBowler } from './engine/replace-player';
 import { applyDelivery, chooseBowler, swapEnds } from './engine/score-delivery';
 import { initialSetup } from '@/features/scoring/setup-defaults';
-import type { Delivery, DeliveryInput, InningsNumber, MatchSetup, OverlaySettings, ScoreState, ShotDraft } from './types';
+import type { CalledOff, Delivery, DeliveryInput, InningsNumber, MatchSetup, OverlaySettings, ScoreState, ShotDraft } from './types';
 
 /** One accepted state change. The match store saves these, so each carries what a saved row needs. */
 export type AuditEvent =
@@ -24,10 +25,12 @@ export type ScorerSession = {
   history: { score: ScoreState; deliveryId: string }[];
   audit: AuditEvent[];
   pendingShot: ShotDraft | null;
+  /** Set when the match was called off. It is saved as the result, not as a ball, so nothing else can change until it is resumed. */
+  calledOff: CalledOff | null;
   overlay: OverlaySettings;
 };
 export const newSession = (setup: MatchSetup = initialSetup): ScorerSession => ({
-  setup, score: null, history: [], audit: [], pendingShot: null,
+  setup, score: null, history: [], audit: [], pendingShot: null, calledOff: null,
   overlay: { flashes: true, milestones: true, color: 'blue' },
 });
 export type ScorerAction =
@@ -41,12 +44,20 @@ export type ScorerAction =
   | { type: 'replace'; outId: string; inId: string | null; id: string }
   | { type: 'shot'; angle?: number; id: string }
   | { type: 'record-shots'; value: boolean; id: string }
-  | { type: 'overlay'; value: OverlaySettings };
+  | { type: 'overlay'; value: OverlaySettings }
+  /** Ends the match without playing on, before or after the first ball; `resume` takes that back. */
+  | { type: 'call-off'; winner: CalledOff['winner'] }
+  | { type: 'resume' };
 
 export function scorerReducer(state: ScorerSession, action: ScorerAction): ScorerSession {
+  if (action.type === 'resume') return { ...state, calledOff: null };
+  if (action.type === 'call-off') {
+    // A match that was played out keeps its result.
+    return state.calledOff || (state.score && matchOutcome(state.score)) ? state : { ...state, calledOff: { winner: action.winner } };
+  }
   if (action.type === 'setup') return { ...state, setup: action.value };
   if (action.type === 'overlay') return { ...state, overlay: action.value };
-  if (state.audit.some((event) => event.id === action.id)) return state;
+  if (state.calledOff || state.audit.some((event) => event.id === action.id)) return state;
   const log = (event: AuditEvent) => [...state.audit, event];
   if (action.type === 'start') {
     const score = createInnings(state.setup, state.score ?? undefined);

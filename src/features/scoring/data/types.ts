@@ -47,12 +47,14 @@ export type MatchRow = {
   /** The tournament fixture it was started from: the ground's own date and minutes after midnight. */
   tournament_fixtures?: { match_date: string; start_min: number }[];
   result_type: ResultType | null;
+  /** Which side won; missing in rows read before the app asked for it. */
+  winner_side?: Side | null;
   /** Id of the last guarded scoring write the match accepted, or null for none. */
   score_head?: string | null;
 };
 
 /** What the app writes when it starts a match. The database fills the rest. */
-export type MatchInsert = Omit<MatchRow, 'tournament_id' | 'created_by' | 'completed_at' | 'scheduled_at' | 'tournament_fixtures' | 'result_type' | 'score_head'>;
+export type MatchInsert = Omit<MatchRow, 'tournament_id' | 'created_by' | 'completed_at' | 'scheduled_at' | 'tournament_fixtures' | 'result_type' | 'winner_side' | 'score_head'>;
 
 export type PlayerRow = {
   match_id: string;
@@ -92,16 +94,16 @@ export type BallEventInsert = {
 /** A stored event as read back, in `seq` order. */
 export type BallEventRow = Required<BallEventInsert> & { seq: number; voided_at: string | null };
 
-/** The final result written when the match ends. In a Test the totals cover both innings of a side. */
+/** The final result written when the match ends. In a Test the totals cover both innings of a side; null for a side that never batted. */
 export type ResultUpdate = {
   status: 'completed';
   completed_at: string;
-  team_a_runs: number;
-  team_a_wickets: number;
-  team_a_balls: number;
-  team_b_runs: number;
-  team_b_wickets: number;
-  team_b_balls: number;
+  team_a_runs: number | null;
+  team_a_wickets: number | null;
+  team_a_balls: number | null;
+  team_b_runs: number | null;
+  team_b_wickets: number | null;
+  team_b_balls: number | null;
   winner_side: Side | null;
   result_type: ResultType;
   result_margin: number | null;

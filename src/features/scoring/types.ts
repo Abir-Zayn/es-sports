@@ -8,7 +8,10 @@ export type TeamCode = 'KK' | 'CS';
 /** A match of one innings each has two; a Test has up to four. */
 export type InningsNumber = 1 | 2 | 3 | 4;
 /** `innings` (a win by an innings and runs) and `draw` (time ran out) only happen in a Test. */
-export type ResultType = 'runs' | 'wickets' | 'tie' | 'innings' | 'draw';
+/** `awarded` and `abandoned` are matches the scorer called off: given to one side, or shared. */
+export type ResultType = 'runs' | 'wickets' | 'tie' | 'innings' | 'draw' | 'awarded' | 'abandoned';
+/** The scorer called the match off. `winner` is the side given the win, or null for a draw. */
+export type CalledOff = { winner: TeamCode | null };
 /** `profileId` links the player to an app account, so a finished match can update their career. */
 export type ScorerPlayer = { id: string; name: string; role: string; profileId?: string | null };
 export type ScorerTeam = { team: TeamInfo; players: ScorerPlayer[] };

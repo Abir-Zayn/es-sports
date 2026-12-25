@@ -82,6 +82,7 @@ export function buildCareer(
       bat: row.batted ? `${row.runs} (${row.balls_faced})` : undefined,
       bowl: row.balls_bowled > 0 ? `${row.wickets}/${row.runs_conceded} (${oversText(row.balls_bowled)})` : undefined,
       won: Boolean(match && match.winner_side === match.side),
+      drawn: Boolean(match && match.winner_side === null),
     };
   });
   return { batting: toBattingStats(totals), bowling: toBowlingStats(totals), recent, teams: distinctTeams(played) };

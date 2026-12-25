@@ -52,8 +52,10 @@ export const bnProfile: Record<keyof typeof enProfile, string> = {
   'profile.recent.bowlPrefix': 'বল {{value}}',
   'profile.recent.won': 'জয়',
   'profile.recent.lost': 'হার',
+  'profile.recent.drawn': 'ড্র',
   'profile.recent.wonWord': 'জিতেছে',
   'profile.recent.lostWord': 'হেরেছে',
+  'profile.recent.drawnWord': 'ড্র হয়েছে',
   'profile.career.opponentVs': 'বনাম {{name}}',
   'profile.career.opponentUnknown': 'বনাম অজানা দল',
 

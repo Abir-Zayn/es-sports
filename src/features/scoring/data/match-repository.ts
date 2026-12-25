@@ -8,7 +8,7 @@ import { isUuid } from './uuid';
 
 const MATCH_COLUMNS = 'id, tournament_id, fixture_ref, created_by, title, team_a_name, team_a_short, team_a_tone, team_a_image_url, '
   + 'team_b_name, team_b_short, team_b_tone, team_b_image_url, overs_limit, overs_per_bowler, min_overs_per_bowler, short_pitch, match_days, venue, status, toss_winner_side, toss_decision, record_shots, '
-  + 'started_at, completed_at, result_type, score_head';
+  + 'started_at, completed_at, result_type, winner_side, score_head';
 /** Also when the match is due to start, which only spectators are shown. */
 const SPECTATOR_COLUMNS = `${MATCH_COLUMNS}, scheduled_at, tournament_fixtures!tournament_fixtures_match_id_fkey(match_date, start_min)`;
 const PLAYER_COLUMNS = 'match_id, key, side, name, role, in_playing_xi, sort_order, profile_id';

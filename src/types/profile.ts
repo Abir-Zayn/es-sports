@@ -59,6 +59,8 @@ export type Performance = {
   /** Bowling figure, e.g. "2/24 (4)". Absent when the player did not bowl. */
   bowl?: string;
   won: boolean;
+  /** Finished without a winner: a tie, a draw or an abandoned match. */
+  drawn?: boolean;
 };
 
 export type ProfileData = {
