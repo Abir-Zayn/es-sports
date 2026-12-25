@@ -86,7 +86,7 @@ export function HallOfFameScreen() {
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.background },
+    safe: { flex: 1 },
     header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: sizes.gutter, paddingVertical: spacing.md },
     content: { paddingHorizontal: sizes.gutter, paddingBottom: spacing.xl * 2, gap: spacing.lg },
     cards: { alignItems: 'center', gap: spacing.xl },

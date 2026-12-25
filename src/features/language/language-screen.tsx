@@ -81,7 +81,7 @@ export function LanguageScreen() {
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.background },
+    safe: { flex: 1 },
     header: {
       flexDirection: 'row',
       alignItems: 'center',

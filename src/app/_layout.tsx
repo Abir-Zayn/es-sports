@@ -1,14 +1,14 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { AnimatedSplash } from '@/components/splash/animated-splash';
-import { SnackbarHost } from '@/components/ui';
+import { WelcomeSplash } from '@/components/splash/welcome-splash';
+import { AmbientBackground, SnackbarHost } from '@/components/ui';
 import { accountState, isAccountActive, isSessionRevokedError } from '@/features/account';
 import { AuthProvider, signOut, useAuth } from '@/features/auth';
 import { PostAuthInvitePrompt } from '@/features/invitations';
@@ -41,6 +41,9 @@ function AppShell() {
   // Making something new rises from the bottom, where the create button is.
   const rise = { animation: reduceMotion ? 'none' : 'slide_from_bottom' } as const;
   const [splashDone, setSplashDone] = useState(false);
+  // Signed-out visitors get the splash as a welcome page. Links (password reset, player claim) go straight through.
+  const pathname = usePathname();
+  const welcome = !session && (pathname === '/' || pathname === '/login');
   useOutboxRecovery(activeUserId);
   useTeamMembershipUpdates(activeUserId);
   usePushNotifications(activeUserId, !isLoading && active);
@@ -69,10 +72,17 @@ function AppShell() {
 
   return (
     <ProfileProvider enabled={active}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={({ route }) => ({
-        headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: pageAnimation(route.params, reduceMotion),
-      })}>
+      <StatusBar style={!splashDone || scheme === 'dark' ? 'light' : 'dark'} />
+      {/* Screen readers skip the page under the splash until it is gone. */}
+      <View style={styles.root} importantForAccessibility={splashDone ? 'auto' : 'no-hide-descendants'}>
+      <Stack
+        screenLayout={({ route, children }) =>
+          route.name === 'whats-new' ? children : <AmbientBackground>{children}</AmbientBackground>
+        }
+        screenOptions={({ route }) => ({
+          headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: pageAnimation(route.params, reduceMotion),
+        })}
+      >
           <Stack.Screen name="index" />
           <Stack.Screen name="terms" />
           <Stack.Screen name="privacy" />
@@ -132,8 +142,9 @@ function AppShell() {
             <Stack.Screen name="tournament/[id]/teams" />
           </Stack.Protected>
         </Stack>
+      </View>
       {!splashDone && (
-        <AnimatedSplash ready={appReady} onShown={hideNativeSplash} onDone={endSplash} />
+        <WelcomeSplash ready={appReady} waitForTap={welcome} onShown={hideNativeSplash} onDone={endSplash} />
       )}
       {splashDone && appReady && active ? <AutoOpenWhatsNew /> : null}
       {splashDone && appReady && active ? <PostAuthInvitePrompt /> : null}

@@ -70,7 +70,7 @@ export function DeletedTournamentsScreen() {
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1 },
   content: { paddingHorizontal: sizes.gutter, gap: spacing.lg, maxWidth: dp(600), width: '100%', alignSelf: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: sizes.cardPadding, gap: spacing.sm, alignItems: 'flex-start', ...shadows.card },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, alignSelf: 'stretch' },

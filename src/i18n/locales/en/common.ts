@@ -42,6 +42,16 @@ export const enCommon = {
   'routes.hallOfFame': 'Hall of fame',
   'routes.blogs': 'Cricket blogs',
 
+  'splash.titleTop': 'Your Cricket,',
+  'splash.titleBottom': 'Live',
+  'splash.tagline': 'Score every ball.\nFollow every match.',
+  'splash.scoresEyebrow': 'Ball by ball',
+  'splash.scores': 'Live scores',
+  'splash.tournamentsEyebrow': 'Local',
+  'splash.tournaments': 'Tournaments',
+  'splash.statsEyebrow': 'Player',
+  'splash.stats': 'Career stats',
+
   'language.title': 'Choose language',
   'language.subtitle': 'Select the language you want to use across ES Sports.',
   'language.enDescription': 'App interface in English',

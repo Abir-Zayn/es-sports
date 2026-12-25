@@ -109,7 +109,7 @@ export function SettingsScreen() {
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.background },
+    safe: { flex: 1 },
     content: { paddingHorizontal: sizes.gutter, paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: sizes.sectionGap },
     group: { gap: spacing.md },
     actions: { gap: spacing.lg },

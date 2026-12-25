@@ -11,7 +11,7 @@ import { useOpenTeam } from '@/features/team';
 import { useTranslation } from '@/i18n';
 import { comingSoon } from '@/lib/coming-soon';
 import { initialsOf } from '@/lib/initials';
-import { sizes, spacing, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { sizes, spacing, useTheme, useThemedStyles } from '@/theme';
 
 import { loadStatusOf } from './components/section-status';
 import { useHomeData } from './data/use-home-data';
@@ -97,8 +97,8 @@ export function HomeScreen() {
   );
 }
 
-const createStyles = (colors: Palette) =>
+const createStyles = () =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1 },
     content: { gap: sizes.sectionGap },
   });

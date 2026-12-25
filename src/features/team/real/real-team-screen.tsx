@@ -103,7 +103,7 @@ function Members({ members, loading, failed }: { members: TeamMemberRecord[] | u
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1 },
   content: { paddingBottom: spacing.xxl + spacing.xl },
   tabs: { marginTop: spacing.xs },
   body: { paddingHorizontal: sizes.gutter, paddingTop: spacing.lg, gap: sizes.sectionGap },

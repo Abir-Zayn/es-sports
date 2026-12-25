@@ -46,21 +46,21 @@ export type Palette = {
 };
 
 const light: Palette = {
-  background: '#F8F8FB',
+  background: '#FAF8F7',
   surface: '#FFFFFF',
-  surfaceRaised: '#F0F0F3',
-  border: '#E5E5EA',
-  outline: '#C7C7CC',
-  text: '#2C2C2E',
-  // Spec #8E8E93 is 3.1:1 on the page; darkened to pass WCAG AA for small text.
-  textMuted: '#6E6E73',
-  primary: '#FF6B50',
+  surfaceRaised: '#F2ECE8',
+  border: '#E6DDD8',
+  outline: '#C7BBB4',
+  text: '#161316',
+  // Darkened warm neutral to pass WCAG AA for small text on light surfaces.
+  textMuted: '#6E625D',
+  primary: '#FF6D29',
   primaryText: '#FFFFFF',
-  primarySoft: '#FFEBE8',
-  primaryTint: '#FF9F8C',
-  primaryDeep: '#E5502F',
-  // Spec coral is 2.8:1 as text; this shade is 4.8:1 on the page.
-  link: '#C73E26',
+  primarySoft: '#FDEEE6',
+  primaryTint: '#FF9B6B',
+  primaryDeep: '#D95214',
+  // Darkened orange for WCAG AA legibility as text/links on light surfaces.
+  link: '#C84B0E',
   live: '#FF3B30',
   onLive: '#FFFFFF',
   accent: '#8A5A00',
@@ -72,24 +72,24 @@ const light: Palette = {
   danger: '#FF3B30',
   dangerSoft: '#FFE5E3',
   dangerSoftText: '#C4271D',
-  overlay: 'rgba(248, 248, 251, 0.85)',
+  overlay: 'rgba(250, 248, 247, 0.85)',
 };
 
-/** Dark counterpart derived from the light spec so the app keeps following the device setting. */
+/** Signature dark palette: obsidian base (#161316), espresso surface (#453027), vibrant orange (#FF6D29). */
 const dark: Palette = {
-  background: '#121214',
-  surface: '#1C1C1E',
-  surfaceRaised: '#2C2C2E',
-  border: '#38383A',
-  outline: '#636366',
-  text: '#F2F2F7',
-  textMuted: '#A1A1A6',
-  primary: '#FF6B50',
+  background: '#161316',
+  surface: '#221C1E',
+  surfaceRaised: '#2E2422',
+  border: '#3B2D28',
+  outline: '#6B5750',
+  text: '#FFFFFF',
+  textMuted: '#BABABA',
+  primary: '#FF6D29',
   primaryText: '#FFFFFF',
-  primarySoft: '#3D2420',
-  primaryTint: '#FF9F8C',
-  primaryDeep: '#E5502F',
-  link: '#FF8A73',
+  primarySoft: '#453027',
+  primaryTint: '#FF9B6B',
+  primaryDeep: '#D95214',
+  link: '#FF854D',
   live: '#FF453A',
   onLive: '#FFFFFF',
   accent: '#EAB308',
@@ -101,7 +101,7 @@ const dark: Palette = {
   danger: '#FF453A',
   dangerSoft: '#3A1A1A',
   dangerSoftText: '#FF8A80',
-  overlay: 'rgba(18, 18, 20, 0.85)',
+  overlay: 'rgba(22, 19, 22, 0.85)',
 };
 
 export const palettes = { dark, light } as const;

@@ -131,7 +131,7 @@ function EditTournamentForm({ record, userId, onDone }: { record: TournamentReco
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: sizes.gutter, paddingTop: spacing.sm, paddingBottom: spacing.lg },
   title: { flex: 1, ...typography.headlineLg, textAlign: 'center' },
   content: { paddingHorizontal: sizes.gutter, gap: spacing.lg, maxWidth: 600, width: '100%', alignSelf: 'center' },
