@@ -1,0 +1,17 @@
+export const enScoringCallOff = {
+  'scoring.callOff.button': 'Call off match',
+  'scoring.callOff.title': 'Call off match',
+  'scoring.callOff.notice': 'Use this when the match will not be played any further. Choose how it ends.',
+  'scoring.callOff.draw': 'Draw',
+  'scoring.callOff.drawDetail': 'No winner. In a tournament the points are shared.',
+  'scoring.callOff.wins': '{{team}} wins',
+  'scoring.callOff.winsDetail': 'Counts as a win, with the points for it in a tournament.',
+  'scoring.callOff.confirm': 'End match',
+  'scoring.callOff.keep': 'The runs and wickets so far stay on the scorecard, but do not change the net run rate.',
+  'scoring.callOff.pageTitle': 'Match called off',
+  'scoring.callOff.resume': 'Resume match',
+  'scoring.callOff.resumeDetail': 'Called off by mistake? Resuming removes this result.',
+  'scoring.callOff.done': 'Done',
+  'scoring.callOff.drawn': 'Match abandoned · Drawn',
+  'scoring.callOff.awarded': 'Match abandoned · {{team}} awarded the win',
+} as const;

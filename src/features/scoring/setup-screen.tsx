@@ -5,6 +5,7 @@ import { Button } from '@/components/ui';
 import { countLabel } from '@/features/match/utils/live-view';
 import { useTranslation } from '@/i18n';
 
+import { CallOffButton, CalledOffPage } from './components/call-off';
 import { OpeningPlayers, normalizeOpeners } from './components/opening-players';
 import { PlayingXiEditor } from './components/playing-xi-editor';
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
@@ -24,7 +25,7 @@ import { useScorerRoutes } from './use-scorer-routes';
  * shot-direction switch. When the toss and sides are settled here, those come first as numbered steps.
  */
 export function ScorerSetupScreen() {
-  const { setup, score, dispatch, fixtureRef } = useScorer();
+  const { setup, score, dispatch, fixtureRef, calledOff, stored } = useScorer();
   const tournament = fixtureRef?.startsWith('tournament-') ?? false;
   const routes = useScorerRoutes();
   const { t, locale } = useTranslation();
@@ -47,6 +48,7 @@ export function ScorerSetupScreen() {
       Alert.alert(t('scoring.setup.alertTitle'), error instanceof Error ? error.message : t('scoring.setup.alertFallback'));
     }
   };
+  if (calledOff) return <CalledOffPage />;
   if (score && !chase) return <ScorerFrame>
     <ScorerHeader title={t(score.complete ? 'scoring.setup.completeTitle' : 'scoring.setup.inProgressTitle')} onBack={routes.back} />
     <ScorerNotice>{t(score.complete ? 'scoring.setup.completeNotice' : 'scoring.setup.resumeNotice')}</ScorerNotice>
@@ -77,5 +79,6 @@ export function ScorerSetupScreen() {
     <OpeningPlayers setup={normalized} batting={batting} onChange={configure} tossWinner={setup.preset && !chase ? setup.tossWinner : undefined} />
     <SwitchRow title={t('scoring.setup.recordShotsTitle')} detail={t('scoring.setup.recordShotsDetail')} value={setup.recordShots}
       onChange={(recordShots) => configure({ ...normalized, recordShots })} />
+    {stored ? <CallOffButton /> : null}
   </ScorerFrame>;
 }

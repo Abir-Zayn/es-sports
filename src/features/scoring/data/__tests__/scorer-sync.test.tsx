@@ -93,6 +93,39 @@ describe('saving a scoring session', () => {
     expect(repo.applyOp).toHaveBeenLastCalledWith(match.id, { kind: 'void', fromId: 'b2', id: expect.any(String) }, expect.any(String), 'b2');
   });
 
+  it('saves a called-off match as a result, reopens it on resume, and starts it as usual after that', async () => {
+    const rows = buildMatchRows('77777777-7777-4777-8777-777777777777', 'friendly-2', { ...initialSetup, preset: true }, new Date());
+    repo.findMatch.mockResolvedValueOnce({ ...rows.match, status: 'scheduled', started_at: null,
+      tournament_id: null, created_by: 'user-1', completed_at: null, result_type: null });
+    repo.fetchPlayers.mockResolvedValueOnce(rows.players);
+    repo.fetchEvents.mockResolvedValueOnce([]);
+    const { hook, send, saved } = await openScorer();
+    expect(hook.result.current.stored).toBe(true);
+    await send({ type: 'call-off', winner: 'CS' });
+    await saved();
+    expect(repo.saveResult).toHaveBeenCalledTimes(1);
+    expect(repo.saveResult.mock.calls[0][1]).toMatchObject({ status: 'completed', result_type: 'awarded', winner_side: 'b' });
+    await send({ type: 'resume' });
+    await saved();
+    expect(repo.reopenMatch).toHaveBeenCalledTimes(1);
+    await send({ type: 'start', id: 'start-again' });
+    await saved();
+    expect(repo.startSavedMatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens a called-off match as called off, without writing anything', async () => {
+    const rows = buildMatchRows('88888888-8888-4888-8888-888888888888', 'friendly-3', { ...initialSetup, preset: true }, new Date());
+    repo.findMatch.mockResolvedValueOnce({ ...rows.match, status: 'completed', tournament_id: null, created_by: 'user-1',
+      completed_at: '2026-12-25T00:00:00Z', result_type: 'abandoned', winner_side: null });
+    repo.fetchPlayers.mockResolvedValueOnce(rows.players);
+    repo.fetchEvents.mockResolvedValueOnce([]);
+    const { hook, saved } = await openScorer();
+    await saved();
+    expect(hook.result.current.calledOff).toEqual({ winner: null });
+    expect(repo.saveResult).not.toHaveBeenCalled();
+    expect(repo.reopenMatch).not.toHaveBeenCalled();
+  });
+
   it('saves the result when the chase ends, and clears it when that ball is undone', async () => {
     const calls: string[] = [];
     repo.applyOp.mockImplementation(async (_match, op) => { calls.push(op.kind); });

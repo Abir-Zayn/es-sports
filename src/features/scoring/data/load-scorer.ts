@@ -2,7 +2,7 @@ import { t } from '@/i18n';
 
 import { MIN_SIDE } from '../engine/create-innings';
 import { newSession, type ScorerSession } from '../session-reducer';
-import { computeResult } from './match-result';
+import { sessionResult, storedCallOff, type MatchResult } from './match-result';
 import { canScoreMatch, fetchEvents, fetchPlayers, fetchTournamentIntroMeta, findMatch, isUuid } from './match-repository';
 import { FRIENDLY_REF_PREFIX, setupFromRows } from './match-rows';
 import { outboxes } from './outboxes';
@@ -22,7 +22,7 @@ export type SavedMark = {
 };
 export type LoadedScorer = { userId: string; matchId: string; fixtureRef: string; session: ScorerSession; saved: SavedMark };
 
-export const resultKey = (result: ReturnType<typeof computeResult>): string | null =>
+export const resultKey = (result: MatchResult | null): string | null =>
   result ? JSON.stringify(result) : null;
 
 /** Opens the stored match for a scorer route, or prepares a fresh one that is created when scoring starts. */
@@ -59,8 +59,11 @@ export async function loadScorer(routeId: string, userId: string): Promise<Loade
     if (a < MIN_SIDE || b < MIN_SIDE) throw new Error(t('scoring.errors.setupIncomplete'));
   }
   outbox.rebase(events.map((event) => event.id), match.score_head ?? null);
-  const session = replayEvents({ ...newSession(), setup: setupFromRows(match, players, tournamentMeta) }, events);
-  const stored = match.status === 'completed' && session.score ? resultKey(computeResult(session.score)) : null;
+  const session = {
+    ...replayEvents({ ...newSession(), setup: setupFromRows(match, players, tournamentMeta) }, events),
+    calledOff: storedCallOff(match),
+  };
+  const stored = match.status === 'completed' ? resultKey(sessionResult(session)) : null;
   return {
     userId, matchId: match.id, fixtureRef: match.fixture_ref ?? routeId, session,
     saved: { matchExists: true, auditLength: session.audit.length, resultKey: stored },
