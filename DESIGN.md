@@ -54,7 +54,7 @@ Text 18px and larger has tracking tightened to -0.01/-0.02em. Single-line labels
 ## Spacing, sizes and radius
 
 - `spacing`: xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32
-- `sizes`: gutter 24 · sectionGap 24 · cardPadding 24 · cardPaddingTight 20 · control 52 · field 56 · iconButton/avatar 40 · icon 24 · iconSmall 16 · tabIcon 28 · tabBar 80 · topBar 64 · progressBar 10
+- `sizes`: gutter 16 · sectionGap 24 · cardPadding 24 · cardPaddingTight 20 · control 52 · field 56 · iconButton/avatar 40 · icon 24 · iconSmall 16 · tabIcon 28 · tabBar 80 · topBar 64 · progressBar 10
 - `radius`: sm 8 (micro) · md 16 (inputs, nested tiles) · lg 20 (every card) · xl 24 · pill 999 (buttons, chips, badges, avatars, progress)
 
 Any interactive element that isn't a card is a pill. Cards are 20; tiles nested in a card are 16.
