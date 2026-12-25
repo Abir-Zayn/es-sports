@@ -69,7 +69,7 @@ it('shows the system pick and the most voted player on slides of their own, then
   expect(screen.getByText('Voting closed')).toBeTruthy();
   // The most votes first.
   expect(screen.getAllByLabelText(/pts, \d+% of votes$/).map((row) => row.props.accessibilityLabel.split(',')[0])).toEqual(['Karim', 'Jarif']);
-  expect(screen.queryByText('Vote')).toBeNull();
+  expect(screen.queryByLabelText(/^Vote for/)).toBeNull();
 });
 
 it('swipes on from the month to the season and the year, with the tabs and the page following', async () => {
@@ -176,7 +176,7 @@ it('lists all ten nominees, and explains the rules in a sheet', async () => {
   current = hall({ status: 'voting', players: Array.from({ length: 10 }, (_, i) => player(`Player ${i}`, 90 - i, 1)) });
   await show();
   expect(await screen.findByLabelText('Vote for Player 9')).toBeTruthy();
-  expect(screen.getAllByText('Vote')).toHaveLength(10);
+  expect(screen.getAllByLabelText(/^Vote for/)).toHaveLength(10);
   expect(screen.queryByText('The top 10 go to a vote')).toBeNull();
   await fireEvent.press(screen.getByText('How winners are picked'));
   expect(screen.getByText('The top 10 go to a vote')).toBeTruthy();

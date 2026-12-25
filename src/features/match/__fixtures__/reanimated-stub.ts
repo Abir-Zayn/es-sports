@@ -18,3 +18,4 @@ export const useReducedMotion = () => true;
 export const useSharedValue = (value: number) => ({ value, get: () => value, set: () => undefined });
 export const withTiming = same;
 export const withSpring = same;
+export const withSequence = (...steps: number[]) => steps.at(-1);
