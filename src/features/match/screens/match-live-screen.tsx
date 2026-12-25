@@ -21,6 +21,7 @@ import { ThisOverCard } from '../components/this-over-card';
 import { TopPlayersCard } from '../components/top-players-card';
 import type { LiveMatchViewData } from '../utils/live-view';
 import { useLiveMatchData } from '../server/use-live-match-data';
+import { shareMatch } from '../utils/share-match';
 import { useMatchRoutes } from '../utils/use-match-routes';
 
 /** The match as it happens: scores and chase or result, batters, bowler and the over being bowled. */
@@ -38,18 +39,19 @@ export function MatchLiveScreen() {
     // The frame keeps the back button and tabs, so a match that failed to load is never a dead end.
     return <MatchScreenFrame matchId={matchId} tab="live"><MatchLoadState query={live} label={t('match.loadingMatch')} /></MatchScreenFrame>;
   }
+  const view = live.data;
   // Only a pull shows the spinner: Realtime and polling refresh quietly, so a new ball never jolts the page.
   const onPull = () => { setPulling(true); void live.refetch().finally(() => setPulling(false)); };
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPull} tintColor={colors.textMuted} />}>
-        <LiveHero view={live.data} onBack={goBack} onShare={() => comingSoon(t('match.shareFeature'))} />
+        <LiveHero view={view} onBack={goBack} onShare={() => void shareMatch(view)} />
         <MatchTabs matchId={matchId} selected="live" />
         <View style={styles.stale}><StaleMatchNote query={live} /></View>
-        <LiveBody view={live.data} matchId={matchId} />
+        <LiveBody view={view} matchId={matchId} />
       </ScrollView>
-      <BallMoment view={live.data} />
+      <BallMoment view={view} />
     </View>
   );
 }

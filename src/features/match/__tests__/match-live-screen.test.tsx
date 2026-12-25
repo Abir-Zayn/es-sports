@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { Share } from 'react-native';
 
 import { ThemeProvider } from '@/theme';
 
@@ -43,6 +44,15 @@ async function show(ui: ReactNode) {
 
 describe('live spectator screen', () => {
   beforeEach(() => { mockView = undefined; });
+
+  it.each([['live', <MatchLiveScreen key="live" />], ['wagon', <MatchWagonScreen key="wagon" />]])('shares the current score from the %s tab', async (_tab, ui) => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    showing(liveChase());
+    await show(ui);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Share match' }));
+    expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('is currently live') });
+    share.mockRestore();
+  });
 
   it('shows the chase, the toss, the crease and the colour-coded over', async () => {
     showing(liveChase());

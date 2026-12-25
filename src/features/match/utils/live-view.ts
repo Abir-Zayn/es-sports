@@ -1,3 +1,4 @@
+import type { ResultType } from '@/features/scoring/types';
 import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { getLocale, translate, type Locale } from '@/i18n';
 
@@ -20,6 +21,10 @@ export type LiveMatchViewData = {
     /** e.g. "Halishahar Strikers won the toss and chose to bat", or null before the toss. */
     toss: string | null;
   };
+  /** When it is due to start, as an ISO date and time; null when no time was set. */
+  startsAt: string | null;
+  /** How a completed match ended; `winner` indexes `sides`, null for a tie or draw. Null while it is on or forfeited. */
+  outcome: { type: ResultType; winner: 0 | 1 | null; margin: number | null } | null;
   /** Team A first. */
   sides: [LiveSide, LiveSide];
   /** The line under the scores: the chase, the result, or what happens next. */

@@ -3,7 +3,7 @@ import { setupFromRows } from '@/features/scoring/data/match-rows';
 import { replayEvents } from '@/features/scoring/data/replay';
 import { sideInnings, sideScoreText } from '@/features/scoring/engine/innings-list';
 import { ballsLeft } from '@/features/scoring/engine/match-days';
-import { nextTarget } from '@/features/scoring/engine/match-outcome';
+import { matchOutcome, nextTarget } from '@/features/scoring/engine/match-outcome';
 import { inningsSides } from '@/features/scoring/result/innings-sides';
 import { daysLabel, standingText } from '@/features/scoring/result/standing';
 import { topPlayersOf } from '@/features/scoring/result/top-players';
@@ -93,6 +93,19 @@ function summaryOf(setup: MatchSetup, score: ScoreState, status: LiveStatus, tos
   return toss ?? translate(locale, 'match.battingFirstSummary', { team: nickname(team(score.battingTeam)), overs: score.oversLimit });
 }
 
+/** When the match is due to start. A fixture's time is the ground's own clock, so it carries no time zone. */
+function startsAtOf({ scheduled_at: scheduled, tournament_fixtures: fixtures }: MatchRow): string | null {
+  const fixture = fixtures?.[0];
+  if (!fixture) return scheduled ?? null;
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${fixture.match_date}T${two(Math.floor(fixture.start_min / 60))}:${two(fixture.start_min % 60)}:00`;
+}
+
+function outcomeOf(score: ScoreState | null, status: LiveStatus): LiveMatchViewData['outcome'] {
+  const outcome = score && status === 'completed' ? matchOutcome(score) : null;
+  return outcome && { ...outcome, winner: outcome.winner === null ? null : outcome.winner === 'KK' ? 0 : 1 };
+}
+
 /** The spectator view of a saved match, replayed from its ball log with the scorer's own rules. */
 export function buildLiveView(
   match: MatchRow,
@@ -109,9 +122,10 @@ export function buildLiveView(
   const nameOf = (key: string | null) => setup.teams.KK.players.concat(setup.teams.CS.players).find((p) => p.id === key)?.name ?? unknown;
   const result = score && status !== 'forfeited' ? formatMatchResult(score, locale) : null;
   const cards = matchCardsOf({ match, players, rows, setup, score, status, result, nameOf, locale });
+  const base = { source: 'stored' as const, tournamentId: match.tournament_id, header, startsAt: startsAtOf(match), outcome: outcomeOf(score, status) };
   if (!score) {
     return {
-      source: 'stored', tournamentId: match.tournament_id, header,
+      ...base,
       summary: status === 'forfeited' ? translate(locale, 'match.forfeited.noWinner') : toss ?? translate(locale, 'match.yetToStart'),
       currentRunRate: '0.00', requiredRunRate: null,
       sides: [side(setup, 'KK', null, false, locale), side(setup, 'CS', null, false, locale)],
@@ -128,7 +142,7 @@ export function buildLiveView(
   };
   const bowler = score.bowlers[score.bowlerId];
   return {
-    source: 'stored', tournamentId: match.tournament_id, header, sides: [a, b],
+    ...base, sides: [a, b],
     summary: summaryOf(setup, score, status, toss, locale),
     currentRunRate: runRate(score.runs, score.balls),
     requiredRunRate: chasing ? (((score.target ?? 0) - score.runs) / left * 6).toFixed(2) : null,
@@ -150,7 +164,7 @@ export function stagedLiveView(setup: MatchSetup, locale: Locale = getLocale()):
   const toss = tossLine(setup, true, locale);
   const batting = setup.teams[battingFirst(setup)].team.name;
   return {
-    source: 'staged', tournamentId: null, header: headerOf(setup, 'scheduled', toss, locale),
+    source: 'staged', tournamentId: null, header: headerOf(setup, 'scheduled', toss, locale), startsAt: null, outcome: null,
     sides: [side(setup, 'KK', null, false, locale), side(setup, otherTeam('KK'), null, false, locale)],
     summary: setup.matchDays ? translate(locale, 'testMatch.battingFirst', { team: nickname(batting), daysText: daysLabel(setup.matchDays, locale) })
       : translate(locale, 'match.batFirstSummary', { team: nickname(batting), overs: setup.oversLimit }),

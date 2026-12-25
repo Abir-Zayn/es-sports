@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FixtureTile } from '@/components/match/fixture-tile';
 import { Text } from '@/components/ui';
+import { shareFixture } from '@/features/match/utils/share-match';
 import { useOpenMatch } from '@/features/match/utils/use-match-routes';
 import { spacing, typography, useThemedStyles, type Palette } from '@/theme';
 import type { Fixture } from '@/types/cricket';
@@ -43,6 +44,8 @@ export function ScheduleGroupSection({ group, showTitle, showBadge = false, badg
               fixture={fixture}
               showBadge={showBadge || Boolean(badgeFor?.(fixture))}
               badgeLabel={badgeFor?.(fixture) ?? badgeLabel}
+              // Live and finished matches are shared from their own page, which has the full score.
+              onShare={fixture.state === 'upcoming' && !badgeFor?.(fixture) ? () => void shareFixture(fixture) : undefined}
               onPress={openable && (!matchIdFor || matchIdFor(fixture)) ? () => openMatch(matchIdFor?.(fixture) ?? fixture.id, openState(fixture.state)) : undefined}
             />
           ))}

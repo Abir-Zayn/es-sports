@@ -1,12 +1,17 @@
+import Share2 from 'lucide-react-native/icons/share-2';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppBadge, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { dateParts } from '@/lib/date-parts';
-import { dp, radius, spacing, sp, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { dp, radius, sizes, spacing, sp, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 import type { Fixture, FixtureSide } from '@/types/cricket';
 
-type Props = { fixture: Fixture; onPress?: () => void; showBadge?: boolean; badgeLabel?: string };
+type Props = {
+  fixture: Fixture; onPress?: () => void; showBadge?: boolean; badgeLabel?: string;
+  /** Adds a share button at the end of the bar. */
+  onShare?: () => void;
+};
 
 /** "176/6" and "20" become "176/6(20)". A side that has not batted shows nothing. */
 const scoreText = ({ score, overs }: FixtureSide) => (score ? `${score}${overs ? `(${overs})` : ''}` : '');
@@ -19,7 +24,7 @@ const scoreText = ({ score, overs }: FixtureSide) => (score ? `${score}${overs ?
  * horizontal dividing bar spans the full width of the tile with padding on both ends.
  * It has no card of its own, so stack several for a list.
  */
-export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel }: Props) {
+export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel, onShare }: Props) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = useThemedStyles(createStyles);
@@ -57,12 +62,12 @@ export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel }:
     )
   ) : null;
 
-  return (
+  const tile = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${fixture.title}, ${fixture.day}${when}. ${teams}. ${fixture.note}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.bar, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.bar, onShare && styles.barBesideShare, pressed && styles.pressed]}
     >
       <View style={styles.circle}>
         <Text style={styles.day}>{day}</Text>
@@ -98,6 +103,18 @@ export function FixtureTile({ fixture, onPress, showBadge = false, badgeLabel }:
       </View>
     </Pressable>
   );
+  if (!onShare) return tile;
+  // Beside the bar, not inside it: a button within a button cannot be reached by a screen reader.
+  return (
+    <View style={styles.shareRow}>
+      {tile}
+      <Pressable accessibilityRole="button" onPress={onShare}
+        accessibilityLabel={t('match.shareFixtureA11y', { teamA: one.team.name, teamB: two.team.name })}
+        style={({ pressed }) => [styles.share, pressed && styles.pressed]}>
+        <Share2 size={sizes.iconSmall} color={colors.textMuted} strokeWidth={2} />
+      </Pressable>
+    </View>
+  );
 }
 
 const CIRCLE = dp(36);
@@ -106,14 +123,17 @@ const createStyles = (colors: Palette) =>
   StyleSheet.create({
     bar: {
       width: '100%',
-      minHeight: dp(64),
+      minHeight: dp(52),
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: spacing.md,
-      paddingVertical: spacing.lg,
+      paddingVertical: spacing.sm,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
+    barBesideShare: { flex: 1, width: 'auto', borderBottomWidth: 0 },
+    shareRow: { width: '100%', flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border },
+    share: { width: dp(48), height: dp(48), alignItems: 'center', justifyContent: 'center' },
     pressed: { transform: [{ scale: 0.95 }] },
     circle: {
       width: CIRCLE,

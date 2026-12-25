@@ -12,6 +12,7 @@ import { OverCard } from '../components/over-card';
 import { RunsPerOverChart } from '../components/runs-per-over-chart';
 import type { OversData } from '../types';
 import { useLiveMatchData } from '../server/use-live-match-data';
+import { shareMatch } from '../utils/share-match';
 
 /** Ball-by-ball for the real match: a runs-per-over chart, then every over with its balls, newest first. */
 export function MatchOversScreen() {
@@ -23,7 +24,7 @@ export function MatchOversScreen() {
   const played = view?.overs.filter((o) => o.overs.length > 0) ?? [];
   return (
     <MatchScreenFrame matchId={matchId} tab="overs" title={view?.header.title} subtitle={view?.header.subtitle}
-      live={view?.header.status === 'live'}>
+      live={view?.header.status === 'live'} onShare={view ? () => void shareMatch(view) : undefined}>
       <StaleMatchNote query={live} />
       {!view ? (
         <MatchLoadState query={live} label={t('match.loadingOvers')} />
