@@ -56,6 +56,10 @@ export function MatchLiveScreen() {
   );
 }
 
+/** Whether its scorer may still open it: not finished, or called off, which *Resume match* takes back. */
+const scorerCanOpen = ({ header, outcome }: LiveMatchViewData) =>
+  header.status === 'completed' ? outcome?.type === 'awarded' || outcome?.type === 'abandoned' : header.status !== 'forfeited';
+
 function LiveBody({ view, matchId }: { view: LiveMatchViewData; matchId: string }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -64,7 +68,7 @@ function LiveBody({ view, matchId }: { view: LiveMatchViewData; matchId: string 
   const [current = null, ...earlier] = view.recentOvers;
   return (
     <View style={styles.body}>
-      {view.source === 'stored' && view.header.status !== 'completed' && view.header.status !== 'forfeited' && isUuid(matchId) ? <ResumeScoringAction matchId={matchId} /> : null}
+      {view.source === 'stored' && scorerCanOpen(view) && isUuid(matchId) ? <ResumeScoringAction matchId={matchId} /> : null}
       {view.header.status === 'forfeited' ? <Text muted style={styles.note}>{t('match.forfeited.explained')}</Text> : null}
       {view.header.toss && view.header.status !== 'scheduled' ? <Text muted style={styles.note}>{view.header.toss}</Text> : null}
       {view.topPlayers.length > 0 ? (

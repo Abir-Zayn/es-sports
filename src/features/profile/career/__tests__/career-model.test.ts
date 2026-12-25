@@ -55,9 +55,9 @@ describe('buildCareer', () => {
     expect(career.recent[0]?.bat).toBeUndefined();
   });
 
-  it('is not a win when the match has no winner', () => {
+  it('is a draw, not a win or a loss, when the match has no winner', () => {
     const career = buildCareer([figure({ match_id: 'm1' })], [played({ match_id: 'm1', winner_side: null })]);
-    expect(career.recent[0]?.won).toBe(false);
+    expect(career.recent[0]).toMatchObject({ won: false, drawn: true });
   });
 });
 

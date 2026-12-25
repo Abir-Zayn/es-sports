@@ -22,7 +22,7 @@ export function useCareerRollup(session: ScorerSession, matchId: string): void {
       return;
     }
     const lines = matchPerformances(score, true).map(({ team, profileId, ...performance }) => ({
-      profileId, performance, won: result.winner_side === sideOf[team], opponent: score.teams[otherTeam(team)].name,
+      profileId, performance, won: result.winner_side === sideOf[team], drawn: result.winner_side === null, opponent: score.teams[otherTeam(team)].name,
     }));
     recordMatch({ matchId, completedAt: new Date().toISOString(), lines });
   }, [result, score, matchId]);

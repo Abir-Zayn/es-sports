@@ -5,7 +5,7 @@ import { useTranslation } from '@/i18n';
 import { dp, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 import type { Performance } from '@/types/profile';
 
-/** The player's last few matches as flat rows: date, bat and bowl figures, and a win or loss badge. */
+/** The player's last few matches as flat rows: date, bat and bowl figures, and a win, loss or draw badge. */
 export function RecentPerformances({ performances }: { performances: Performance[] }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -26,7 +26,7 @@ export function RecentPerformances({ performances }: { performances: Performance
             <View
               key={p.id}
               accessible
-              accessibilityLabel={`${p.date}, ${p.opponent}. ${figures}. ${p.won ? t('profile.recent.wonWord') : t('profile.recent.lostWord')}`}
+              accessibilityLabel={`${p.date}, ${p.opponent}. ${figures}. ${t(p.won ? 'profile.recent.wonWord' : p.drawn ? 'profile.recent.drawnWord' : 'profile.recent.lostWord')}`}
               style={[styles.row, i < performances.length - 1 && styles.divider]}
             >
               <Text style={styles.date}>{p.date}</Text>
@@ -37,9 +37,9 @@ export function RecentPerformances({ performances }: { performances: Performance
                 </Text>
               </View>
               <AppBadge
-                label={p.won ? t('profile.recent.won') : t('profile.recent.lost')}
-                backgroundColor={p.won ? colors.primarySoft : colors.dangerSoft}
-                color={p.won ? colors.link : colors.dangerSoftText}
+                label={t(p.won ? 'profile.recent.won' : p.drawn ? 'profile.recent.drawn' : 'profile.recent.lost')}
+                backgroundColor={p.won ? colors.primarySoft : p.drawn ? colors.surfaceRaised : colors.dangerSoft}
+                color={p.won ? colors.link : p.drawn ? colors.textMuted : colors.dangerSoftText}
               />
             </View>
           );
