@@ -1,30 +1,36 @@
-// Picks the Hall of Fame's gold and silver players from player totals. Pure: no I/O.
-import { average, MIN_INNINGS_FOR_AVERAGE, type PlayerTotals } from '@/features/tournament/data/player-stats';
+// Works out the Hall of Fame's picks and vote shares. Pure: no I/O.
+import type { Hall, HallPlayer } from './types';
 
 export type Tier = 'gold' | 'silver';
-export type HallWinner = { tier: Tier; player: PlayerTotals; points: number; average: number | null };
+export type CardStat = { label: string; value: string };
+/** What a trophy card shows, for a player or a team. */
+export type HallCard = {
+  id: string; tier: Tier;
+  /** Why this one is here, e.g. "Fan pick". */
+  badge: string;
+  name: string; subtitle?: string; photo?: string | null;
+  /** The first is printed largest. */
+  stats: CardStat[];
+};
 
-export const MVP_POINTS_PER_WICKET = 20;
-const TIERS: Tier[] = ['gold', 'silver'];
+const totalVotes = (players: HallPlayer[]) => players.reduce((sum, player) => sum + player.votes, 0);
 
-/** Runs per dismissal, once the player has the 3 innings the average board asks for; otherwise none. */
-const qualifiedAverage = (p: PlayerTotals): number | null => (p.innings >= MIN_INNINGS_FOR_AVERAGE ? average(p) : null);
-
-/** MVP points: a point per run, 20 per wicket, plus the batting average, so one big not-out cannot lead. */
-export function mvpPoints(p: PlayerTotals): number {
-  return p.runs + MVP_POINTS_PER_WICKET * p.wickets + (qualifiedAverage(p) ?? 0);
+/** The player's share of all votes, as a whole percentage; 0 before anyone has voted. */
+export function voteShare(player: HallPlayer, players: HallPlayer[]): number {
+  const total = totalVotes(players);
+  return total > 0 ? Math.round((player.votes / total) * 100) : 0;
 }
 
-/**
- * Gold and silver: the two highest MVP scores, leaving out players with none.
- * Ties go to fewer matches played, then name, then account id, so the order never flickers between loads.
- */
-export function pickWinners(players: PlayerTotals[]): HallWinner[] {
-  return players
-    .map((player) => ({ player, points: mvpPoints(player) }))
-    .filter((entry) => entry.points > 0)
-    .sort((a, b) => b.points - a.points || a.player.matches - b.player.matches 
-      || a.player.name.localeCompare(b.player.name) || a.player.profileId.localeCompare(b.player.profileId))
-    .slice(0, TIERS.length)
-    .map((entry, i) => ({ ...entry, tier: TIERS[i], average: qualifiedAverage(entry.player) }));
+/** The nominee with the most votes; level votes go to the one with better figures. Nobody before the first vote. */
+export function fanPick(players: HallPlayer[]): HallPlayer | null {
+  return players.reduce<HallPlayer | null>((best, player) => (player.votes > (best?.votes ?? 0) ? player : best), null);
+}
+
+/** The hall with the viewer's vote for one player added or taken back; unchanged when it is already so. */
+export function withVote(hall: Hall, playerId: string, vote: boolean): Hall {
+  return {
+    ...hall,
+    players: hall.players.map((player) => (player.id === playerId && player.voted !== vote
+      ? { ...player, voted: vote, votes: Math.max(0, player.votes + (vote ? 1 : -1)) } : player)),
+  };
 }

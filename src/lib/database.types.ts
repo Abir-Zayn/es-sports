@@ -1857,6 +1857,14 @@ export type Database = {
           wickets: number
         }[]
       }
+      hall_of_fame: {
+        Args: { p_area_id?: number; p_back?: number; p_division?: string; p_kind: string }
+        Returns: Json
+      }
+      vote_hall_player: {
+        Args: { p_area_id?: number; p_division?: string; p_kind: string; p_profile: string; p_starts_on: string; p_vote: boolean }
+        Returns: undefined
+      }
       leaderboard_teams: {
         Args: { p_area_id?: number; p_division?: string; p_limit?: number; p_metric: string; p_since?: string }
         Returns: {
