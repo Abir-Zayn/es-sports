@@ -1,9 +1,9 @@
-import type { BallEventRow } from '@/features/scoring/data/types';
-import type { InningsNumber } from '@/features/scoring/types';
 import { getLocale, translate, type Locale } from '@/i18n';
+import { countLabel } from '@/lib/score-text';
+import type { OverSummary } from '@/types/scorecard';
 
-import type { OverSummary } from '../types';
-import { countLabel, padOver } from './live-view';
+import type { BallEventRow } from '../data/types';
+import type { InningsNumber } from '../types';
 
 const LABELS = { wide: 'Wd', 'no-ball': 'Nb', bye: 'B', 'leg-bye': 'Lb', wicket: 'W' } as const;
 
@@ -11,6 +11,11 @@ const LABELS = { wide: 'Wd', 'no-ball': 'Nb', bye: 'B', 'leg-bye': 'Lb', wicket:
 export function ballLabel(row: Pick<BallEventRow, 'delivery_kind' | 'runs'>): string {
   if (!row.delivery_kind || row.delivery_kind === 'runs') return String(row.runs ?? 0);
   return LABELS[row.delivery_kind];
+}
+
+/** Six balls (or more with extras) shown for an over; balls still to come are empty strings. */
+export function padOver(balls: string[], legal: number): string[] {
+  return [...balls, ...Array.from({ length: Math.max(0, 6 - legal) }, () => '')];
 }
 
 /** The deliveries of one innings that still count, in the order they were bowled. */

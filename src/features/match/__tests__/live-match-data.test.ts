@@ -2,12 +2,12 @@ import { findSpectatorMatch } from '@/features/scoring/data/match-repository';
 import { clearStagedSetups, stageMatchSetup } from '@/features/scoring/data/staged-setups';
 import { initialSetup } from '@/features/scoring/__fixtures__/test-setup';
 import { quadrantSplit } from '@/lib/pitch-quadrant';
+import { ballLabel, oversOf, padOver } from '@/features/scoring/result/over-rows';
 
 import { SEED_MATCH_ID as MATCH, seedEvents as events, seedMatch as match, seedPlayers as players } from '../__fixtures__/seed-match';
 import { ballKind, spokenBall } from '../components/live-ball-pill';
 import { buildLiveView, stagedLiveView } from '../utils/build-live-view';
-import { chaseLine, nickname, padOver } from '../utils/live-view';
-import { ballLabel, oversOf } from '../utils/over-rows';
+import { chaseLine, nickname } from '../utils/live-view';
 import { loadLiveMatch, MatchNotFoundError } from '../server/use-live-match-data';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));

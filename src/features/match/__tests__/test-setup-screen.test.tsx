@@ -15,7 +15,7 @@ jest.mock('@/features/scoring/data/friendly-create', () => ({
   FriendlySetupExpiredError: class FriendlySetupExpiredError extends Error {},
 }));
 jest.mock('../server/team-image-sweep', () => ({ sweepOrphanTeamImagesDaily: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]), suggestPlayers: jest.fn().mockResolvedValue([]) }));
+jest.mock('@/features/profile/server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]), suggestPlayers: jest.fn().mockResolvedValue([]) }));
 jest.mock('../components/saved-friendlies', () => ({ SavedFriendlies: () => null }));
 jest.mock('@/features/tournament/data/venues-repository', () => ({
   venuesKey: ['venues'], addVenue: jest.fn().mockResolvedValue(undefined),

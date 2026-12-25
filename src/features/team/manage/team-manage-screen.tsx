@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
 import { invitationErrorText } from '@/features/invitations';
-import { searchPlayers } from '@/features/match';
+import { searchPlayers } from '@/features/profile/server/search-players';
 import { UserSearchSheet } from '@/features/tournament/roster';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 

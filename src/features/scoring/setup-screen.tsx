@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { Button } from '@/components/ui';
-import { countLabel } from '@/features/match/utils/live-view';
+import { countLabel } from '@/lib/score-text';
 import { useTranslation } from '@/i18n';
+import { battingFirst } from '@/features/scoring/setup-defaults';
 
 import { OpeningPlayers, normalizeOpeners } from './components/opening-players';
 import { PlayingXiEditor } from './components/playing-xi-editor';
@@ -14,7 +15,6 @@ import { SwitchRow } from './components/switch-row';
 import { createInnings } from './engine/create-innings';
 import { awaitingInnings, battingLead, canEnforceFollowOn, nextTarget } from './engine/match-outcome';
 import { standingText } from './result/standing';
-import { battingFirst } from '@/features/scoring/setup-defaults';
 import { localEventId, useScorer } from './scorer-provider';
 import type { MatchSetup } from './types';
 import { useScorerRoutes } from './use-scorer-routes';

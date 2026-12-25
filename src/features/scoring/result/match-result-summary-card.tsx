@@ -2,11 +2,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { TeamScoreRow } from '@/components/match/team-score-row';
 import { Text } from '@/components/ui';
-import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { useTranslation } from '@/i18n';
 import { radius, shadows, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
 import type { TeamInfo } from '@/types/cricket';
 
+import type { TopPlayer } from './top-players';
 import { TopPlayersCard } from './top-players-card';
 
 export type ResultTeamLine = { team: TeamInfo; score: string; overs: string; won: boolean };

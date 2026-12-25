@@ -1,9 +1,9 @@
 import { initialSetup } from '@/features/scoring/__fixtures__/test-setup';
+import { bowlerOvers, dismissalText } from '@/features/scoring/result/scorecard-rows';
 
 import { seedEvents, seedMatch, seedPlayers } from '../__fixtures__/seed-match';
 import { buildLiveView, stagedLiveView } from '../utils/build-live-view';
 import { roleLabel } from '../utils/match-details';
-import { bowlerOvers, dismissalText } from '../utils/scorecard-rows';
 
 const view = buildLiveView(seedMatch, seedPlayers, seedEvents);
 const [first, second] = view.innings;

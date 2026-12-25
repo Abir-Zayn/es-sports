@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { InitialsAvatar, Text } from '@/components/ui';
 import { fetchProfilePhotos } from '@/features/profile/profile-photos';
-import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { initialsOf } from '@/lib/initials';
 import { dp, radius, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+
+import type { TopPlayer } from './top-players';
 
 /** One row per top player: photo | award, name, team | figure. Linked players show their profile photo, others initials. */
 export function TopPlayersCard({ players }: { players: TopPlayer[] }) {

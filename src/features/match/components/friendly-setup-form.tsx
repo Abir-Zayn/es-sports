@@ -8,9 +8,9 @@ import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';
 import { useTypedNumber } from '@/lib/use-typed-number';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { countLabel } from '@/lib/score-text';
 
 import { OVERS_MAX, OVERS_MIN, OVERS_OPTIONS } from '../utils/friendly-rules';
-import { countLabel } from '../utils/live-view';
 
 type FormatProps = {
   overs: number;

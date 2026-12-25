@@ -13,7 +13,7 @@ import { sampleRosters } from '../../roster/__fixtures__/sample-rosters';
 let mockParams = { tournamentId: 'hsf-2026', teamId: 'hsf-bb' };
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 // People come from the real player search; here it finds the fixture people by name.
-jest.mock('@/features/match/server/search-players', () => {
+jest.mock('@/features/profile/server/search-players', () => {
   const { sampleUsers } = jest.requireActual('../../roster/__fixtures__/sample-users');
   const left = (exclude: string[]) => sampleUsers.filter((u: { id: string }) => !exclude.includes(u.id));
   return {

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { InitialsAvatar, Text } from '@/components/ui';
-import { countLabel } from '@/features/match/utils/live-view';
+import { countLabel } from '@/lib/score-text';
 import { getLocale, translate, useTranslation, type Locale } from '@/i18n';
 import { resolveTone } from '@/lib/avatar-tone';
 import { avatarGradients, dp, radius, sp, spacing, typography, useTheme } from '@/theme';

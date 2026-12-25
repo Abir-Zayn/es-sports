@@ -21,3 +21,4 @@ export { SettingsRow } from './settings-row';
 export { Text } from './text';
 export { ToneSwatches } from './tone-swatches';
 export { TextField } from './text-field';
+export { UnderlineTabs, type UnderlineTabItem } from './underline-tabs';

@@ -9,6 +9,7 @@ import { isUuid } from '@/features/scoring/data/match-repository';
 import { ResumeScoringAction } from '@/features/scoring/handover/components/resume-scoring-action';
 import { comingSoon } from '@/lib/coming-soon';
 import { radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
+import { TopPlayersCard } from '@/features/scoring/result/top-players-card';
 
 import { BallMoment } from '../components/ball-moment';
 import { LiveBattersCard, LiveBowlerCard } from '../components/live-scoring-tables';
@@ -18,7 +19,6 @@ import { MatchScreenFrame } from '../components/match-screen-frame';
 import { MatchTabs } from '../components/match-tabs';
 import { StreamLinkCard } from '../components/stream-link-card';
 import { ThisOverCard } from '../components/this-over-card';
-import { TopPlayersCard } from '../components/top-players-card';
 import type { LiveMatchViewData } from '../utils/live-view';
 import { useLiveMatchData } from '../server/use-live-match-data';
 import { useMatchRoutes } from '../utils/use-match-routes';

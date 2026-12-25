@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIconTile, Button, Card, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { InviteShareSheet, playerInviteErrorText, type InviteSharePayload } from '@/features/invitations';
-import { searchPlayers, suggestPlayers } from '@/features/match/server/search-players';
+import { searchPlayers, suggestPlayers } from '@/features/profile/server/search-players';
 import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 

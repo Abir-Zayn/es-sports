@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { radius, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import type { Shot } from '@/types/scorecard';
 
-import type { Shot } from '../../types';
-import { sideSplit } from '../../utils/wagon-geometry';
+import { sideSplit } from './wagon-geometry';
 
 /** Shots, runs, fours and sixes for what the map shows, side by side under the field. */
 export function KeyFigures({ shots }: { shots: Shot[] }) {

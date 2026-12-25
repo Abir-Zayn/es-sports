@@ -11,9 +11,9 @@ import { VenueField } from '@/features/tournament/create/venue-field';
 import { addVenue, venuesKey } from '@/features/tournament/data/venues-repository';
 import { useTranslation } from '@/i18n';
 import { dp, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import { countLabel } from '@/lib/score-text';
 
 import { DAYS_OPTIONS, DAY_OVERS_OPTIONS } from '../utils/friendly-rules';
-import { countLabel } from '../utils/live-view';
 import { OversPills } from './friendly-setup-form';
 
 type FormatProps = { days: number; overs: number; onDays: (days: number) => void; onOvers: (overs: number) => void };

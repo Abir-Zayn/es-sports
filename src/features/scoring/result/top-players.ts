@@ -1,4 +1,4 @@
-import { countLabel } from '@/features/match/utils/live-view';
+import { countLabel } from '@/lib/score-text';
 import { getLocale, translate, type Locale } from '@/i18n';
 import type { TeamInfo } from '@/types/cricket';
 

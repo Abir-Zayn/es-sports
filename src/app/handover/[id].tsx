@@ -1,1 +1,1 @@
-export { HandoverScreen as default } from '@/features/scoring/handover/handover-screen';
+export { HandoverScreen as default } from '@/features/match';

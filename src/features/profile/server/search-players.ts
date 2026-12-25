@@ -1,6 +1,6 @@
 import { traceApi, traceFlow } from '@/lib/api-log';
 import { supabase } from '@/lib/supabase';
-import type { UserSummary } from '@/features/tournament/roster';
+import type { UserSummary } from '@/types/profile';
 
 const LIMIT = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

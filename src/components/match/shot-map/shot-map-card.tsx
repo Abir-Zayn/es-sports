@@ -5,13 +5,13 @@ import { AppTabs, Card, SegmentedControl, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
 import { quadrantSplit } from '@/lib/pitch-quadrant';
 import { dp, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import type { ShotMapTeam, WagonBatter } from '@/types/scorecard';
 
-import type { ShotMapTeam, WagonBatter } from '../../types';
-import { matchesFilter, type ShotFilter } from '../../utils/wagon-geometry';
-import { QuadrantSplitCards } from '../quadrant-split-cards';
-import { WagonLegend } from '../wagon-legend';
-import { WagonWheel } from '../wagon-wheel';
+import { QuadrantSplitCards } from './quadrant-split-cards';
 import { KeyFigures, SideBar } from './shot-figures';
+import { matchesFilter, type ShotFilter } from './wagon-geometry';
+import { WagonLegend } from './wagon-legend';
+import { WagonWheel } from './wagon-wheel';
 
 type Props = {
   batters: WagonBatter[];

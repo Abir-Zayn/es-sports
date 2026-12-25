@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import { searchPlayers } from '@/features/match';
+import { searchPlayers } from '@/features/profile/server/search-players';
 import { fetchTeamDirectory } from '@/features/team/data/team-lifecycle';
 import { useTranslation } from '@/i18n';
 import { initialsOf } from '@/lib/initials';

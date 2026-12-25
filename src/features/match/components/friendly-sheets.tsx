@@ -8,7 +8,7 @@ import { AddGuestSheet } from '@/features/tournament/squad';
 import { useTranslation } from '@/i18n';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 
-import { searchPlayers, suggestPlayers } from '../server/search-players';
+import { searchPlayers, suggestPlayers } from '@/features/profile/server/search-players';
 import { SQUAD_MAX } from '../utils/friendly-rules';
 import { roleLabel } from '../utils/match-details';
 import type { FriendlyMatchSetup, FriendlySide } from '../types';

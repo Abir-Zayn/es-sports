@@ -1,4 +1,4 @@
-import { countLabel } from '@/features/match/utils/live-view';
+import { countLabel } from '@/lib/score-text';
 import { translate, type Locale } from '@/i18n';
 
 import { battingLead } from '../engine/match-outcome';

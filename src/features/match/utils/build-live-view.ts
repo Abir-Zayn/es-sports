@@ -12,12 +12,13 @@ import { battingFirst, otherTeam, teamCodes } from '@/features/scoring/setup-def
 import { newSession } from '@/features/scoring/session-reducer';
 import type { Batter, MatchSetup, ScoreState, TeamCode } from '@/features/scoring/types';
 import { getLocale, translate, type Locale } from '@/i18n';
+import { countLabel, oversText } from '@/lib/score-text';
+import { oversOf, partnershipOf } from '@/features/scoring/result/over-rows';
 
 import type { LiveSide, WagonBatter } from '../types';
-import { chaseLine, countLabel, nickname, oversText, runRate, type LiveMatchViewData, type LiveStatus } from './live-view';
+import { chaseLine, nickname, runRate, type LiveMatchViewData, type LiveStatus } from './live-view';
 import { matchCardsOf } from './match-cards';
 import { stagedInfoOf } from './match-details';
-import { oversOf, partnershipOf } from './over-rows';
 
 /** "Halishahar Strikers won the toss and chose to bat", or null before the toss. */
 export function tossLine(setup: MatchSetup, tossed: boolean, locale: Locale = getLocale()): string | null {

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { searchPlayers } from '@/features/match';
+import { searchPlayers } from '@/features/profile/server/search-players';
 import { fetchTeamDirectory } from '@/features/team/data/team-lifecycle';
 import { ThemeProvider } from '@/theme';
 
@@ -13,7 +13,7 @@ const mockPush = jest.fn();
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: mockBack, replace: jest.fn(), canGoBack: () => true }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock('@/features/match/server/search-players', () => ({ searchPlayers: jest.fn() }));
+jest.mock('@/features/profile/server/search-players', () => ({ searchPlayers: jest.fn() }));
 jest.mock('@/features/team/data/team-lifecycle', () => ({ fetchTeamDirectory: jest.fn() }));
 jest.mock('../search-repository', () => ({ searchTournaments: jest.fn() }));
 

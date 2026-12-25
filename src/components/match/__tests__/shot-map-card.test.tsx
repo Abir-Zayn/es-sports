@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@/theme';
+import type { WagonBatter } from '@/types/scorecard';
 
-import { ShotMapCard } from '../components/shot-map/shot-map-card';
-import type { WagonBatter } from '../types';
+import { ShotMapCard } from '../shot-map/shot-map-card';
 
 const ck = { key: 'KK', name: 'Chittagong Kings', short: 'CK' };
 const rl = { key: 'CS', name: 'Rajshahi Lions', short: 'RL' };

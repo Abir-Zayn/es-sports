@@ -94,3 +94,6 @@ export type PlayerCareerStatsUpdate = {
   /** Career runs per dismissal, e.g. "34.0", or "-" before the first dismissal. */
   avg: string;
 };
+
+/** The public part of a profile, enough to find and invite someone. */
+export type UserSummary = { id: string; name: string; area: string | null; avatarUrl: string | null };

@@ -1,4 +1,4 @@
-import type { ShotMapTeam, WagonBatter } from '@/features/match/types';
+import type { ShotMapTeam, WagonBatter } from '@/types/scorecard';
 
 import type { ScoreState, TeamCode } from '../types';
 import type { InningsSide } from './innings-sides';

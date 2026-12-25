@@ -5,9 +5,9 @@ import { AccessibilityInfo } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
 import { createFriendlyMatch } from '@/features/scoring/data/friendly-create';
-import { uploadTeamImage } from '../server/team-images';
-import { searchPlayers } from '../server/search-players';
+import { searchPlayers } from '@/features/profile/server/search-players';
 import { ThemeProvider } from '@/theme';
+import { uploadTeamImage } from '../server/team-images';
 
 import { fillFriendlyForm, quickAdd, sideAction } from '../__fixtures__/friendly-steps';
 import { FriendlySetupScreen } from '../screens/friendly-setup-screen';
@@ -18,7 +18,7 @@ jest.mock('@/features/scoring/data/friendly-create', () => ({
   FriendlySetupExpiredError: class FriendlySetupExpiredError extends Error {},
 }));
 jest.mock('../server/team-image-sweep', () => ({ sweepOrphanTeamImagesDaily: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('../server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]), suggestPlayers: jest.fn().mockResolvedValue([]) }));
+jest.mock('@/features/profile/server/search-players', () => ({ searchPlayers: jest.fn().mockResolvedValue([]), suggestPlayers: jest.fn().mockResolvedValue([]) }));
 jest.mock('../components/saved-friendlies', () => ({ SavedFriendlies: () => null }));
 jest.mock('../server/team-images', () => ({
   uploadTeamImage: jest.fn().mockResolvedValue('https://example.com/team.png'),

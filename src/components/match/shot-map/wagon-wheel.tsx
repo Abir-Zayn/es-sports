@@ -3,9 +3,9 @@ import Svg, { Circle, G, Line, Rect, Text as SvgText } from 'react-native-svg';
 
 import { useTranslation } from '@/i18n';
 import { useTheme } from '@/theme';
+import type { Shot } from '@/types/scorecard';
 
-import type { Shot } from '../types';
-import { matchesFilter, shotEnd, WHEEL_SIZE, type ShotFilter } from '../utils/wagon-geometry';
+import { matchesFilter, shotEnd, WHEEL_SIZE, type ShotFilter } from './wagon-geometry';
 
 type Props = { shots: Shot[]; filter?: ShotFilter; accessibilityLabel: string };
 

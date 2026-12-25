@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorSnackbar, SearchField, Text } from '@/components/ui';
-import { searchPlayers } from '@/features/match/server/search-players';
+import { searchPlayers } from '@/features/profile/server/search-players';
 import { dp, radius, spacing, useTheme } from '@/theme';
 
 import type { UserSummary } from '../types';

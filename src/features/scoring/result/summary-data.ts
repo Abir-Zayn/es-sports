@@ -1,13 +1,13 @@
-import type { FallOfWicket, Partnership } from '@/features/match/types';
-import { inningsDeliveries } from '@/features/match/utils/over-rows';
-import { inningsScorecard } from '@/features/match/utils/scorecard-rows';
 import type { Locale } from '@/i18n';
+import type { FallOfWicket, Partnership } from '@/types/scorecard';
 
 import { auditToOp } from '../data/event-rows';
 import type { BallEventRow } from '../data/types';
 import type { AuditEvent } from '../session-reducer';
 import type { InningsNumber, MatchSetup, ScoreState } from '../types';
 import { inningsSides, type InningsSide } from './innings-sides';
+import { inningsDeliveries } from './over-rows';
+import { inningsScorecard } from './scorecard-rows';
 
 /** A point on the worm: legal balls bowled and the total at that ball. */
 export type WormPoint = { balls: number; runs: number };

@@ -14,7 +14,7 @@ jest.mock('../permissions', () => ({ ...jest.requireActual('../permissions'), IN
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 // People come from the real player search; here it finds the fixture people by name.
-jest.mock('@/features/match/server/search-players', () => {
+jest.mock('@/features/profile/server/search-players', () => {
   const { sampleUsers } = jest.requireActual('../__fixtures__/sample-users');
   const left = (exclude: string[]) => sampleUsers.filter((u: { id: string }) => !exclude.includes(u.id));
   return {

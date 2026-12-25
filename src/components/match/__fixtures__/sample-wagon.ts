@@ -1,5 +1,5 @@
 // Test data only (from the design file): the app never shows it.
-import type { Shot, WagonBatter } from '../types';
+import type { Shot, WagonBatter } from '@/types/scorecard';
 
 const shots = (pairs: [number, number][]): Shot[] => pairs.map(([runs, angle]) => ({ runs, angle }));
 

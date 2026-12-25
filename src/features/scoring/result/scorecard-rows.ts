@@ -1,10 +1,10 @@
-import type { BallEventRow, PlayerRow } from '@/features/scoring/data/types';
-import type { Dismissal, InningsNumber } from '@/features/scoring/types';
 import { getLocale, translate, type Locale } from '@/i18n';
+import { oversText } from '@/lib/score-text';
 import type { TeamInfo } from '@/types/cricket';
+import type { BatterLine, BowlerLine, FallOfWicket, Innings, Partnership } from '@/types/scorecard';
 
-import type { BatterLine, BowlerLine, FallOfWicket, Innings, Partnership } from '../types';
-import { oversText } from './live-view';
+import type { BallEventRow, PlayerRow } from '../data/types';
+import type { Dismissal, InningsNumber } from '../types';
 import { inningsDeliveries } from './over-rows';
 
 const ordinal = (n: number, locale: Locale = getLocale()) => {

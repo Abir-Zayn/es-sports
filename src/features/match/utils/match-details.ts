@@ -2,10 +2,11 @@ import type { BallEventRow, MatchRow, PlayerRow } from '@/features/scoring/data/
 import { daysLabel } from '@/features/scoring/result/standing';
 import type { InningsNumber, MatchSetup, TeamCode } from '@/features/scoring/types';
 import { formatDate, getLocale, translate, type Locale } from '@/i18n';
+import { countLabel } from '@/lib/score-text';
+import { oversOf } from '@/features/scoring/result/over-rows';
 
 import type { MatchInfoData, OversData, SquadPlayer } from '../types';
-import { countLabel, type LiveStatus } from './live-view';
-import { oversOf } from './over-rows';
+import type { LiveStatus } from './live-view';
 
 /**
  * One innings' overs for the Overs tab: runs in each over (oldest first), overs with a wicket, every over newest first.

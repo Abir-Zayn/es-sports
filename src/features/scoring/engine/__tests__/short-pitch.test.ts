@@ -1,5 +1,5 @@
 import { initialSetup } from '@/features/scoring/__fixtures__/test-setup';
-import { dismissalText } from '@/features/match/utils/scorecard-rows';
+import { dismissalText } from '../../result/scorecard-rows';
 import { createInnings } from '../create-innings';
 import { applyDelivery, sixIsOut } from '../score-delivery';
 

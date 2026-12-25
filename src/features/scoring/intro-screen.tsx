@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Line, LinearGradient, Stop } from 'react-native-svg';
 
 import { Button, Text } from '@/components/ui';
-import { countLabel } from '@/features/match/utils/live-view';
+import { countLabel } from '@/lib/score-text';
 import { formatDate, useTranslation } from '@/i18n';
 import { resolveTone } from '@/lib/avatar-tone';
 import { dp, fontWeight, radius, sizes, sp, spacing } from '@/theme';

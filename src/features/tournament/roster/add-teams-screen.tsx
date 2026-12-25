@@ -8,7 +8,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIconTile, Button, ErrorSnackbar, Text } from '@/components/ui';
-import { searchPlayers, suggestPlayers } from '@/features/match/server/search-players';
+import { searchPlayers, suggestPlayers } from '@/features/profile/server/search-players';
 import { isUuid } from '@/features/scoring/data/uuid';
 import { useLastShown } from '@/lib/use-last-shown';
 import { dp, radius, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';

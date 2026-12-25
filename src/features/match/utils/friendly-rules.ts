@@ -1,9 +1,9 @@
 import { MIN_SIDE } from '@/features/scoring/engine/create-innings';
 import { t } from '@/i18n';
 import { normalisePhone, phoneProblem } from '@/lib/phone';
+import { countLabel } from '@/lib/score-text';
 
 import type { FriendlyMatchSetup, FriendlyPlayer, FriendlySide, FriendlyTeamSquad } from '../types';
-import { countLabel } from './live-view';
 
 /** Overs a side: any whole number in this range, the same ceiling the database enforces. */
 export const OVERS_MIN = 1;

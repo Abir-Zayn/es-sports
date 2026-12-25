@@ -4,14 +4,14 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorSnackbar, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth';
-import { useLiveMatchData } from '@/features/match/server/use-live-match-data';
+import { ScorerFrame, ScorerHeader, ScorerNotice, ScorerSection } from '@/features/scoring/components/scorer-ui';
+import { handoverErrorText } from '@/features/scoring/handover/handover-errors';
+import { expiryText, isOpen } from '@/features/scoring/handover/handover-rules';
+import { useAnswerHandover, useIncomingOffers, useNow } from '@/features/scoring/handover/use-handover';
 import { useTranslation } from '@/i18n';
 import { spacing, typography, useTheme } from '@/theme';
 
-import { ScorerFrame, ScorerHeader, ScorerNotice, ScorerSection } from '../components/scorer-ui';
-import { handoverErrorText } from './handover-errors';
-import { expiryText, isOpen } from './handover-rules';
-import { useAnswerHandover, useIncomingOffers, useNow } from './use-handover';
+import { useLiveMatchData } from '../server/use-live-match-data';
 
 /** An offer to score a match: the two teams, the score so far, and Accept or Decline. Accepting opens the scorer. */
 export function HandoverScreen() {

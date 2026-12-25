@@ -3,11 +3,11 @@ import type { BallEventRow, MatchRow, PlayerRow } from '@/features/scoring/data/
 import { inningsList } from '@/features/scoring/engine/innings-list';
 import type { InningsNumber, MatchSetup, ScoreState } from '@/features/scoring/types';
 import { getLocale, type Locale } from '@/i18n';
+import { inningsScorecard } from '@/features/scoring/result/scorecard-rows';
 
 import type { Innings, MatchInfoData, OversData } from '../types';
 import type { LiveStatus } from './live-view';
 import { matchInfoOf, oversDataOf } from './match-details';
-import { inningsScorecard } from './scorecard-rows';
 
 export type MatchCards = { innings: Innings[]; overs: OversData[]; info: MatchInfoData };
 

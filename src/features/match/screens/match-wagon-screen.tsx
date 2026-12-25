@@ -2,10 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
+import { ShotMapCard } from '@/components/match/shot-map/shot-map-card';
 
 import { MatchLoadState, StaleMatchNote } from '../components/match-load-state';
 import { MatchScreenFrame } from '../components/match-screen-frame';
-import { ShotMapCard } from '../components/shot-map/shot-map-card';
 import { useLiveMatchData } from '../server/use-live-match-data';
 
 /** Where the runs came from, as the scorer records each shot: the shot map card, updated live. */

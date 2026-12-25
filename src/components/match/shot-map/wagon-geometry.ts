@@ -1,4 +1,4 @@
-import type { Shot } from '../types';
+import type { Shot } from '@/types/scorecard';
 
 export type ShotFilter = 'all' | 'runs' | 'fours' | 'sixes';
 

@@ -1,7 +1,8 @@
+import { wagonBatters } from '@/components/match/__fixtures__/sample-wagon';
+
 import { matchInfo } from './sample-info';
 import { innings, liveSnapshot, matchHeader } from './sample-match';
 import { oversData } from './sample-overs';
-import { wagonBatters } from './sample-wagon';
 import type { LiveMatchViewData } from '../utils/live-view';
 
 /** A full live match for screen tests. Test data only: the app never shows it. */

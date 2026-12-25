@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
-import { useLiveMatchData } from '@/features/match/server/use-live-match-data';
+import { minutesFromNow, offerFixture, renderWithClient } from '@/features/scoring/handover/__fixtures__/render';
+import { HandoverError } from '@/features/scoring/handover/handover-errors';
+import { acceptHandover, declineHandover, fetchIncomingOffers, type IncomingOffer } from '@/features/scoring/handover/handover-repository';
 
-import { minutesFromNow, offerFixture, renderWithClient } from '../__fixtures__/render';
-import { HandoverError } from '../handover-errors';
-import { acceptHandover, declineHandover, fetchIncomingOffers, type IncomingOffer } from '../handover-repository';
-import { HandoverScreen } from '../handover-screen';
+import { useLiveMatchData } from '../server/use-live-match-data';
+
+import { HandoverScreen } from '../screens/handover-screen';
 
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
@@ -15,8 +16,8 @@ jest.mock('react-native-safe-area-context', () => {
 });
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: 'h1' }) }));
 jest.mock('@/features/auth/components/auth-provider', () => ({ useAuth: () => ({ session: { user: { id: 'u-sam' } } }) }));
-jest.mock('@/features/match/server/use-live-match-data', () => ({ useLiveMatchData: jest.fn() }));
-jest.mock('../handover-repository', () => ({ fetchIncomingOffers: jest.fn(), acceptHandover: jest.fn(), declineHandover: jest.fn() }));
+jest.mock('../server/use-live-match-data', () => ({ useLiveMatchData: jest.fn() }));
+jest.mock('@/features/scoring/handover/handover-repository', () => ({ fetchIncomingOffers: jest.fn(), acceptHandover: jest.fn(), declineHandover: jest.fn() }));
 
 const offer = (over: Partial<IncomingOffer> = {}): IncomingOffer => ({
   ...offerFixture({ toUser: 'u-sam', fromUser: 'u-rafi', matchId: 'm1' }), fromName: 'Rafi', teamA: 'Strikers', teamB: 'Tigers', ...over,

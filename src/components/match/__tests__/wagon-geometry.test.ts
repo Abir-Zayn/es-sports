@@ -1,4 +1,4 @@
-import { matchesFilter, shotEnd, sideSplit } from '../utils/wagon-geometry';
+import { matchesFilter, shotEnd, sideSplit } from '../shot-map/wagon-geometry';
 import { wagonBatters } from '../__fixtures__/sample-wagon';
 
 describe('wagon wheel', () => {

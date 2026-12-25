@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { InitialsAvatar, Text } from '@/components/ui';
-import { countLabel } from '@/features/match/utils/live-view';
-import type { Partnership } from '@/features/match/types';
+import { countLabel } from '@/lib/score-text';
+import type { Partnership } from '@/types/scorecard';
 import { useTranslation } from '@/i18n';
 import { dp, radius, shadows, sizes, spacing, typography, useTheme, useThemedStyles, type Palette } from '@/theme';
 

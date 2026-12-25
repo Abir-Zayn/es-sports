@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '@/components/ui';
-import { MatchResultSummaryCard } from '@/features/match/components/match-result-summary-card';
-import { UnderlineTabs, type UnderlineTabItem } from '@/features/match/components/match-tabs';
+import { ShotMapCard } from '@/components/match/shot-map/shot-map-card';
+import { Button, Text, UnderlineTabs, type UnderlineTabItem } from '@/components/ui';
 import { careerOf, useLedger } from '@/features/profile/career-ledger';
 import { addPerformances, emptyCareer } from '@/lib/career-stats';
 import { dp, radius, shadows, sizes, spacing, typography, useThemedStyles, type Palette } from '@/theme';
+import { useTranslation } from '@/i18n';
 
 import { ScorerFrame, ScorerHeader, ScorerNotice } from './components/scorer-ui';
 import { sideOf } from './data/sides';
@@ -18,15 +18,14 @@ import { useScorer } from './scorer-provider';
 import { useScorerRoutes } from './use-scorer-routes';
 import { BattingTables } from './result/batting-tables';
 import { inningsSides } from './result/innings-sides';
+import { MatchResultSummaryCard } from './result/match-result-summary-card';
 import { topPlayersOf } from './result/top-players';
 import { summaryInnings } from './result/summary-data';
 import { WormChart } from './result/worm-chart';
 import { WicketsCompare } from './result/wickets-compare';
 import { PartnershipsCompare } from './result/partnerships-compare';
 import { teamOf, wagonBattersOf } from './result/shot-map-data';
-import { ShotMapCard } from '@/features/match/components/shot-map/shot-map-card';
 import { computeResult, formatMatchResult } from './data/match-result';
-import { useTranslation } from '@/i18n';
 
 type SummaryTab = 'all' | 'standings' | 'wagon' | 'careers';
 

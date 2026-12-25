@@ -1,5 +1,6 @@
 import type { TopPlayer } from '@/features/scoring/result/top-players';
 import { getLocale, translate, type Locale } from '@/i18n';
+import { countLabel } from '@/lib/score-text';
 
 import type { BowlerLine, Innings, LiveBatter, LiveSide, MatchInfoData, OverSummary, OversData, WagonBatter } from '../types';
 
@@ -43,27 +44,13 @@ export type LiveMatchViewData = {
   stream: { label: string; source: string } | null;
 };
 
-/** Six balls (or more with extras) shown for an over; balls still to come are empty strings. */
-export function padOver(balls: string[], legal: number): string[] {
-  return [...balls, ...Array.from({ length: Math.max(0, 6 - legal) }, () => '')];
-}
-
 /** The word a chase line uses for a team: the last word of its name, e.g. "Halishahar Strikers" → "Strikers". */
 export function nickname(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return words.at(-1) ?? name;
 }
 
-export const oversText = (balls: number) => `${Math.floor(balls / 6)}.${balls % 6}`;
 export const runRate = (runs: number, balls: number) => (balls > 0 ? ((runs / balls) * 6).toFixed(2) : '0.00');
-
-export function countLabel(count: number, unit: 'run' | 'ball' | 'over', locale: Locale = getLocale()): string {
-  const key = unit === 'run'
-    ? (count === 1 ? 'match.runOne' : 'match.runMany')
-    : unit === 'over' ? (count === 1 ? 'friendly.form.overOne' : 'friendly.form.overMany')
-    : (count === 1 ? 'match.ballOne' : 'match.ballMany');
-  return translate(locale, key, { count });
-}
 
 /** "Strikers need 13 runs in 12 balls", or the line once the target is reached or the balls run out. */
 export function chaseLine(

@@ -1,15 +1,15 @@
 import type { AvatarTone } from '@/theme';
+import type { UserSummary } from '@/types/profile';
 
 import type { SquadRules } from '../create/squad-formats';
+
+export type { UserSummary } from '@/types/profile';
 
 /** Who runs a tournament: its author (one) and the moderators they invite. */
 export type TournamentRole = 'owner' | 'moderator';
 
 /** An invite is pending until the person accepts it. A cancelled invite is removed. */
 export type InviteStatus = 'pending' | 'accepted';
-
-/** The public part of a profile, enough to find and invite someone. */
-export type UserSummary = { id: string; name: string; area: string | null; avatarUrl: string | null };
 
 /** A moderator who declined stays listed (server tournaments only) so the owner can re-invite them. */
 export type StaffMember = { user: UserSummary; role: TournamentRole; status: InviteStatus | 'declined' };
