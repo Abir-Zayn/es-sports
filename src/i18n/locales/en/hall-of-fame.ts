@@ -35,8 +35,6 @@ export const enHallOfFame = {
   'hallOfFame.leading': 'Leading so far',
   'hallOfFame.bothPicks': 'System pick and fan pick',
   'hallOfFame.fanLeading': "Fans' favourite so far",
-  'hallOfFame.noVotes': 'No votes yet',
-  'hallOfFame.beFirst': 'Be the first to vote',
   'hallOfFame.ballotTitle': 'Vote for your favourites',
   'hallOfFame.ballotNote': 'Pick as many as you like. Tap again to take a vote back.',
   'hallOfFame.resultsTitle': 'How fans voted',

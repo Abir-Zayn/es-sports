@@ -1,31 +1,32 @@
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { AppIconTile, Text } from '@/components/ui';
 import { useTranslation } from '@/i18n';
-import { dp, radius, shadows, sizes, spacing, typography } from '@/theme';
+import { dp, radius, shadows, spacing, typography } from '@/theme';
 
+import { BatterArt } from './batter-art';
 import { BOARD } from './board-colors';
 
-/** Varnish, and a lamp over the portraits. */
-function BoardArt() {
+/** The night ground, with light spilling from the batter. */
+function BoardGround() {
   return (
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" pointerEvents="none">
       <Defs>
-        <LinearGradient id="hall-wood" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id="hall-night" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={BOARD.top} />
           <Stop offset="1" stopColor={BOARD.bottom} />
         </LinearGradient>
-        <RadialGradient id="hall-lamp" cx="50" cy="38" r="46" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor={BOARD.gilt} stopOpacity={0.2} />
-          <Stop offset="1" stopColor={BOARD.gilt} stopOpacity={0} />
+        <RadialGradient id="hall-light" cx="78" cy="30" r="60" gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor={BOARD.glow} stopOpacity={0.3} />
+          <Stop offset="1" stopColor={BOARD.glow} stopOpacity={0} />
         </RadialGradient>
       </Defs>
-      <Rect width="100" height="100" fill="url(#hall-wood)" />
-      <Rect width="100" height="100" fill="url(#hall-lamp)" />
+      <Rect width="100" height="100" fill="url(#hall-night)" />
+      <Rect width="100" height="100" fill="url(#hall-light)" />
     </Svg>
   );
 }
@@ -35,28 +36,42 @@ type Props = {
   /** The period on show; blank until it is known. */
   period: string;
   onOlder?: () => void; onNewer?: () => void;
-  children: ReactNode;
+  /** Read out in place of the period while it loads. */
+  loading?: string;
+  /** For a board with no winner: what a screen reader hears, and the way forward. */
+  empty?: { label: string; action: string; onAction: () => void };
+  children?: ReactNode;
 };
 
-/** The board the award is written on: its title, the period with arrows to the ones around it, then who won. */
-export function HonoursBoard({ title, period, onOlder, onNewer, children }: Props) {
+/** The board the award is written on: its title and period beside the batter, then who won. */
+export function HonoursBoard({ title, period, onOlder, onNewer, loading, empty, children }: Props) {
   const { t } = useTranslation();
-  const arrow = (icon: typeof ChevronLeft, label: string, onPress?: () => void) => (
-    // Its place is kept when there is nowhere to go, so the period stays centred.
-    <View style={styles.arrow}>
-      {onPress ? <AppIconTile icon={icon} backgroundColor={BOARD.wash} iconColor={BOARD.ink} accessibilityLabel={label} onPress={onPress} /> : null}
-    </View>
-  );
+  // The one that leads nowhere stays, dimmed, so the other never moves under a thumb.
+  const arrow = (icon: typeof ChevronLeft, label: string, onPress?: () => void) => (onPress
+    ? <AppIconTile icon={icon} backgroundColor={BOARD.wash} iconColor={BOARD.ink} accessibilityLabel={label} onPress={onPress} />
+    : <View style={styles.spent}><AppIconTile icon={icon} backgroundColor={BOARD.wash} iconColor={BOARD.ink} /></View>);
   return (
     <View style={styles.shadow}>
       <View style={styles.board}>
-        <BoardArt />
-        <View>
-          <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.title}>{title}</Text>
-          <View style={styles.stepper}>
-            {arrow(ChevronLeft, t('hallOfFame.older'), onOlder)}
-            <Text style={styles.period} numberOfLines={1} accessibilityLiveRegion="polite">{period}</Text>
-            {arrow(ChevronRight, t('hallOfFame.newer'), onNewer)}
+        <BoardGround />
+        <View style={styles.hero}>
+          <View style={styles.art}><BatterArt /></View>
+          <View style={styles.words}>
+            <Text accessibilityRole="header" numberOfLines={3} style={styles.title}>{title}</Text>
+            <Text style={styles.period} numberOfLines={1} accessibilityLiveRegion="polite"
+              accessibilityLabel={loading ?? (empty ? `${period}. ${empty.label}` : period)} accessibilityState={{ busy: !!loading }}>{period}</Text>
+            {onOlder || onNewer ? (
+              <View style={styles.arrows}>
+                {arrow(ChevronLeft, t('hallOfFame.older'), onOlder)}
+                {arrow(ChevronRight, t('hallOfFame.newer'), onNewer)}
+              </View>
+            ) : null}
+            {empty ? (
+              <Pressable accessibilityRole="button" onPress={empty.onAction} hitSlop={dp(8)}
+                style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+                <Text style={styles.actionText}>{empty.action}</Text>
+              </Pressable>
+            ) : null}
           </View>
         </View>
         {children}
@@ -67,9 +82,18 @@ export function HonoursBoard({ title, period, onOlder, onNewer, children }: Prop
 
 const styles = StyleSheet.create({
   shadow: { borderRadius: radius.xl, backgroundColor: BOARD.bottom, ...shadows.card },
-  board: { borderRadius: radius.xl, borderWidth: 1, borderColor: BOARD.edge, overflow: 'hidden', paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
-  title: { ...typography.displayMd, color: BOARD.gilt, textAlign: 'center' },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
-  arrow: { width: sizes.iconButton, height: dp(48), justifyContent: 'center' },
-  period: { ...typography.bodyMd, flex: 1, textAlign: 'center', color: BOARD.ink },
+  board: { borderRadius: radius.xl, borderWidth: 1, borderColor: BOARD.edge, overflow: 'hidden', padding: spacing.lg, gap: spacing.lg },
+  hero: { minHeight: dp(164), justifyContent: 'center' },
+  art: { position: 'absolute', top: -spacing.sm, right: -spacing.sm, bottom: -spacing.sm, width: '56%' },
+  words: { width: '56%', gap: spacing.xs },
+  title: { ...typography.displayMd, color: BOARD.ink },
+  period: { ...typography.bodyMd, color: BOARD.electric },
+  arrows: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  spent: { opacity: 0.35 },
+  action: {
+    alignSelf: 'flex-start', minHeight: dp(34), justifyContent: 'center', marginTop: spacing.sm, paddingHorizontal: dp(14),
+    borderRadius: radius.pill, backgroundColor: BOARD.action,
+  },
+  actionText: { ...typography.labelMd, color: BOARD.actionText },
+  pressed: { transform: [{ scale: 0.95 }] },
 });

@@ -11,15 +11,13 @@ import { usePlaceName } from '@/features/leaderboard/utils/use-place-name';
 import { NO_PLACE, savedPlace, type PlaceChoice } from '@/features/places';
 import { tournamentErrorText } from '@/features/tournament/data/tournament-errors';
 import { formatDate, useTranslation } from '@/i18n';
-import { dp, sizes, spacing, typography, useTheme } from '@/theme';
+import { sizes, spacing, typography, useTheme } from '@/theme';
 
 import { BOARD } from './components/board-colors';
-import { BoardEmpty } from './components/board-empty';
 import { BoardPicks } from './components/board-picks';
 import { HonoursBoard } from './components/honours-board';
 import { HowItWorks } from './components/how-it-works';
 import { NomineeList } from './components/nominee-list';
-import { SeamRing } from './components/seam-ring';
 import { TeamAward } from './components/team-award';
 import { periodName, voteOpens } from './period';
 import type { HallKind } from './types';
@@ -49,14 +47,13 @@ export function HallOfFameScreen() {
   // Only a pull shows the spinner: a vote reads the counts again quietly.
   const onPull = () => { setPulling(true); void hall.refetch().finally(() => setPulling(false)); };
 
+  /** What to say and offer when nobody is on the board. */
   function empty() {
-    if (place.division) {
-      return <BoardEmpty title={t(back === 0 ? 'hallOfFame.emptyRunning' : 'hallOfFame.emptyPast')} note={t('hallOfFame.emptyPlaceNote', { place: placeName })}
-        action={t('leaderboard.showCountry')} onAction={() => setPlace(NO_PLACE)} />;
-    }
+    const label = t(back === 0 ? 'hallOfFame.emptyRunning' : 'hallOfFame.emptyPast');
+    if (place.division) return { label: `${label}. ${t('hallOfFame.emptyPlaceNote', { place: placeName })}`, action: t('leaderboard.showCountry'), onAction: () => setPlace(NO_PLACE) };
     return back === 0
-      ? <BoardEmpty title={t('hallOfFame.emptyRunning')} note={t('hallOfFame.emptyRunningNote')} action={t('leaderboard.seeTournaments')} onAction={() => router.push('/tournaments')} />
-      : <BoardEmpty title={t('hallOfFame.emptyPast')} note={t('hallOfFame.emptyPastNote')} action={t('hallOfFame.seeRunning')} onAction={() => setChosen(0)} />;
+      ? { label: `${label}. ${t('hallOfFame.emptyRunningNote')}`, action: t('leaderboard.seeTournaments'), onAction: () => router.push('/tournaments') }
+      : { label: `${label}. ${t('hallOfFame.emptyPastNote')}`, action: t('hallOfFame.seeRunning'), onAction: () => setChosen(0) };
   }
 
   function board() {
@@ -68,14 +65,7 @@ export function HallOfFameScreen() {
         </View>
       );
     }
-    if (!data) {
-      return (
-        <View style={styles.loading} accessible accessibilityLabel={t('hallOfFame.loading')} accessibilityState={{ busy: true }}>
-          <SeamRing size={dp(152)} color={BOARD.gilt} open>{null}</SeamRing>
-        </View>
-      );
-    }
-    if (data.players.length === 0) return empty();
+    if (!data || data.players.length === 0) return null;
     const status = data.status === 'voting' ? t('hallOfFame.until', { date: formatDate(data.voteUntil, 'd MMMM') })
       : data.status === 'final' ? t('hallOfFame.closed') : back === 0 ? t('hallOfFame.opens', { date: voteOpens(data) }) : null;
     return (
@@ -107,7 +97,8 @@ export function HallOfFameScreen() {
             <PlacePicker place={place} onChange={setPlace} home={savedPlace(profile)} onAddHome={() => router.push('/profile/edit')} />
           </View>
         </View>
-        <HonoursBoard title={t(TITLES[kind].player)} period={data ? periodName(kind, data) : ' '}
+        <HonoursBoard title={t(TITLES[kind].player)} loading={hall.isPending ? t('hallOfFame.loading') : undefined} empty={data?.players.length === 0 ? empty() : undefined}
+          period={data ? periodName(kind, data) : ' '}
           onOlder={data?.hasOlder ? () => setChosen(back + 1) : undefined} onNewer={data && back > 0 ? () => setChosen(back - 1) : undefined}>
           {board()}
         </HonoursBoard>
@@ -128,8 +119,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: sizes.gutter, paddingBottom: spacing.xxl * 2, gap: spacing.xxl },
   filters: { gap: spacing.sm, marginBottom: -spacing.lg },
   place: { flexDirection: 'row' },
-  loading: { alignItems: 'center', minHeight: dp(260) },
-  error: { alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xl },
+  error: { alignItems: 'center', gap: spacing.lg },
   boardText: { color: BOARD.ink, textAlign: 'center' },
   status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   statusText: { ...typography.labelMd, color: BOARD.inkMuted },

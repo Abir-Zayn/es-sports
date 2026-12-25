@@ -119,7 +119,7 @@ it('opens on the running period when the last one had no winners, and says how t
     data: (args as { p_back: number }).p_back === 1 ? hall({ ...none, starts_on: '2026-11-01' }) : hall({ ...none, status: 'running' }), error: null,
   }));
   await show();
-  expect(await screen.findByText('This one is wide open')).toBeTruthy();
+  expect(await screen.findByLabelText('December 2026. This one is wide open. Win tournament matches to get your name on the board.')).toBeTruthy();
   expect(screen.getByText('December 2026')).toBeTruthy();
   expect(screen.getByText('How winners are picked')).toBeTruthy();
   await fireEvent.press(screen.getByText('See tournaments'));
@@ -142,7 +142,7 @@ it('steps to an earlier period, and back to the running one when it is empty', a
   current = hall({ starts_on: '2026-11-01', ends_on: '2026-11-30', players: [], teams: [], has_older: false });
   await fireEvent.press(await screen.findByLabelText('Earlier period'));
   await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'month', p_back: 2 }));
-  expect(await screen.findByText('No winners this time')).toBeTruthy();
+  expect(await screen.findByLabelText('November 2026. No winners this time. No tournament matches counted in this period.')).toBeTruthy();
   expect(screen.queryByLabelText('Earlier period')).toBeNull();
   await fireEvent.press(screen.getByText('See the current period'));
   await waitFor(() => expect(reads().at(-1)).toEqual({ p_kind: 'month', p_back: 0 }));

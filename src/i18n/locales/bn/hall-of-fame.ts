@@ -37,8 +37,6 @@ export const bnHallOfFame: Record<keyof typeof enHallOfFame, string> = {
   'hallOfFame.leading': 'এখন পর্যন্ত এগিয়ে',
   'hallOfFame.bothPicks': 'সিস্টেম ও ভক্ত, দুইয়েরই পছন্দ',
   'hallOfFame.fanLeading': 'এখন পর্যন্ত ভক্তদের পছন্দ',
-  'hallOfFame.noVotes': 'এখনো ভোট নেই',
-  'hallOfFame.beFirst': 'প্রথম ভোটটি আপনি দিন',
   'hallOfFame.ballotTitle': 'পছন্দের খেলোয়াড়কে ভোট দিন',
   'hallOfFame.ballotNote': 'যত জনকে ইচ্ছা ভোট দিন। ভোট তুলে নিতে আবার ট্যাপ করুন।',
   'hallOfFame.resultsTitle': 'ভক্তরা যেভাবে ভোট দিয়েছেন',
